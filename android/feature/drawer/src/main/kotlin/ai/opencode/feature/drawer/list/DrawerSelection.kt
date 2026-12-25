@@ -19,6 +19,7 @@ import ai.opencode.core.ui.SFSymbol
 import ai.opencode.feature.drawer.HomeFeature
 import ai.opencode.feature.drawer.InboxSidebarFeature
 import ai.opencode.feature.drawer.R
+import ai.opencode.feature.drawer.hiddenDrawerRoots
 import ai.opencode.feature.drawer.inboxSidebarArchivedRows
 import ai.opencode.feature.drawer.isHidden
 import ai.opencode.feature.drawer.isMuted
@@ -72,7 +73,7 @@ class DrawerSelection {
         private set
 
     /** Delete asks first when several sessions are chosen ([DeleteSelectionConfirmation]). */
-    var confirmingDelete: Boolean by mutableStateOf(false)
+    var pendingDeleteIDs: List<String> by mutableStateOf(emptyList())
 
     val isActive: Boolean get() = ids.isNotEmpty()
 
@@ -82,7 +83,7 @@ class DrawerSelection {
 
     fun clear() {
         ids = emptySet()
-        confirmingDelete = false
+        pendingDeleteIDs = emptyList()
     }
 
     /** Where the held row's check sat (root pixels, vertical centre) as selection began: the other rows' checks follow out from it ([SelectionLead]). */
@@ -196,8 +197,11 @@ internal fun selectionActions(
     pins: Boolean,
 ): Pair<List<DrawerRowMenuItem>, List<DrawerRowMenuItem>> {
     val state = store.state
-    val ids = selection.ids.toList()
-    val sessions = state.visibleSessions.filter { it.id in selection.ids }
+    val archived = state.inboxSidebarStatus.archivedIDs
+    val roots = if (pins) state.visibleSessions + state.hiddenDrawerRoots else state.visibleSessions
+    val sessions = roots.filter { it.id in selection.ids && it.id !in archived }
+    if (sessions.isEmpty()) return emptyList<DrawerRowMenuItem>() to emptyList()
+    val ids = sessions.map { it.id }
     var anyUnread = false
     var allMuted = true
     var allPinned = true
@@ -235,7 +239,7 @@ internal fun selectionActions(
                 store.send(HomeFeature.Action.DeleteSessionTapped(ids[0]))
                 selection.clear()
             } else {
-                selection.confirmingDelete = true
+                selection.pendingDeleteIDs = ids
             }
         },
     )
@@ -301,7 +305,7 @@ internal fun archivedSelectionActions(
                 store.send(HomeFeature.Action.DeleteSessionTapped(rows[0].id))
                 selection.clear()
             } else {
-                selection.confirmingDelete = true
+                selection.pendingDeleteIDs = rows.map { it.id }
             }
         },
     )
@@ -310,14 +314,15 @@ internal fun archivedSelectionActions(
 /** Deleting several sessions asks once, in the single delete's words (`HomeDeleteConfirmation`). */
 @Composable
 internal fun DeleteSelectionConfirmation(store: StoreOf<HomeFeature.State, HomeFeature.Action>, selection: DrawerSelection) {
-    if (!selection.confirmingDelete) return
+    val ids = selection.pendingDeleteIDs
+    if (ids.isEmpty()) return
     OpenCodeAlertDialog(
-        onDismissRequest = { selection.confirmingDelete = false },
-        title = { Text(pluralStringResource(R.plurals.drawer_delete_sessions_title, selection.ids.size, selection.ids.size)) },
+        onDismissRequest = { selection.pendingDeleteIDs = emptyList() },
+        title = { Text(pluralStringResource(R.plurals.drawer_delete_sessions_title, ids.size, ids.size)) },
         text = { Text(stringResource(R.string.drawer_delete_sessions_message)) },
         confirmButton = {
             TextButton(onClick = {
-                for (id in selection.ids) {
+                for (id in ids) {
                     store.send(HomeFeature.Action.DeleteSessionTapped(id))
                     store.send(HomeFeature.Action.DeleteSessionConfirmed)
                 }
@@ -327,7 +332,7 @@ internal fun DeleteSelectionConfirmation(store: StoreOf<HomeFeature.State, HomeF
             }
         },
         dismissButton = {
-            TextButton(onClick = { selection.confirmingDelete = false }) { Text(stringResource(CoreR.string.common_cancel)) }
+            TextButton(onClick = { selection.pendingDeleteIDs = emptyList() }) { Text(stringResource(CoreR.string.common_cancel)) }
         },
     )
 }

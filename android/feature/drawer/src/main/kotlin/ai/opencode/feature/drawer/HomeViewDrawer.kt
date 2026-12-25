@@ -4,6 +4,7 @@ import ai.opencode.core.R as CoreR
 import ai.opencode.core.motion.MotionRole
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.sharing.ExperimentalFeature
+import ai.opencode.core.sharing.SessionListGrouping
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.ui.OpenCodeSurfaces
@@ -48,10 +49,8 @@ import ai.opencode.feature.drawer.list.SelectionHeaderSwap
 import ai.opencode.feature.drawer.list.rememberInboxSidebarOn
 import ai.opencode.feature.drawer.list.selectionActions
 import ai.opencode.feature.drawer.motion.DrawerSearchPill
-import ai.opencode.feature.drawer.motion.DrawerSearchPillDefaults
 import ai.opencode.feature.drawer.motion.drawerPanList
 import ai.opencode.feature.drawer.motion.drawerSearchFocusFade
-import ai.opencode.feature.drawer.motion.drawerSearchTitleFade
 import ai.opencode.feature.drawer.motion.rememberDrawerShortcutMotion
 import ai.opencode.feature.drawer.style.DrawerEdgeStyle
 import ai.opencode.feature.drawer.style.DrawerFooterBackdrop
@@ -200,6 +199,8 @@ fun HomeDrawer(
     val isDrawerVisible = rememberIsDrawerVisible(store, viewState)
     val selectedSessionID by store.observe { viewState.drawerSelectedSessionID(it) }
     val disconnected by store.observe { it.connectionStatus == HomeConnectionFeature.State.ConnectionStatus.disconnected }
+    val rejected by store.observe { it.credentialsRejected }
+    val phoneDrawer by store.observe { it.showsDrawerLabel }
     val search by store.observe { it.search }
     val failure by store.observe { it.deletionError ?: it.inboxSidebarStatus.archiveError }
     val inboxSidebarOn = rememberInboxSidebarOn()
@@ -289,8 +290,16 @@ fun HomeDrawer(
         }
         listed
     }
+    val canCreate = !disconnected && !rejected && switchingTo == null
+    val tree = !sessionListOn || grouping == SessionListGrouping.Project
     val inputs = DrawerListInputs(
-        sessionList = if (sessionListOn) DrawerSessionListOptions(showsOpen, grouping, otherServers) else null,
+        sessionList = DrawerSessionListOptions(
+            showsOpen = !tree && showsOpen,
+            grouping = if (sessionListOn) grouping else SessionListGrouping.Project,
+            otherServers = if (sessionListOn) otherServers else emptyList(),
+            projectTree = tree,
+        ),
+        canCreateSession = canCreate,
         selectedSessionID = selectedSessionID,
         reducedMotion = reducedMotion,
         increasedContrast = highContrast,
@@ -361,7 +370,7 @@ fun HomeDrawer(
                 .drawerPanList(viewState.panRegions),
         )
 
-        // The title band: the server's name (the switcher) and search, over the list.
+        // Hardware search temporarily replaces the server title.
         Box(
             Modifier
                 .fillMaxWidth()
@@ -395,19 +404,30 @@ fun HomeDrawer(
                         DrawerSelectionBar(count = shownCount, onClose = selection::clear, actions = main, overflow = overflow)
                     },
                 ) {
-                    val titleModifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = DrawerMetrics.textInset, end = DrawerSearchPillDefaults.size + DrawerTunables.searchGap)
-                        .drawerSearchTitleFade(viewState.search)
-                    ServerFlowTitle(store = store, onManage = viewState::manageServers, modifier = titleModifier)
-                    DrawerSearchPill(
-                        state = viewState.search,
-                        text = search,
-                        onTextChange = { store.send(HomeFeature.Action.SearchChanged(it)) },
-                        reducedMotion = reducedMotion,
-                        onEnd = viewState::endSearch,
-                        keyboardHold = viewState.keyboardHold,
-                    )
+                    if (viewState.search.isSearching) {
+                        DrawerSearchPill(
+                            state = viewState.search,
+                            text = search,
+                            onTextChange = { store.send(HomeFeature.Action.SearchChanged(it)) },
+                            reducedMotion = reducedMotion,
+                            onEnd = viewState::endSearch,
+                            keyboardHold = viewState.keyboardHold,
+                        )
+                    } else {
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                            ServerFlowTitle(
+                                store = store,
+                                onManage = viewState::manageServers,
+                                modifier = Modifier.weight(1f).padding(start = DrawerMetrics.textInset),
+                            )
+                            if (phoneDrawer) OpenCodeIconButton(
+                                SFSymbol.Xmark,
+                                contentDescription = stringResource(R.string.drawer_close_description),
+                                onClick = viewState::closeSessionDrawer,
+                                style = OpenCodeIconButtonStyle.Standard,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -480,8 +500,7 @@ fun HomeDrawer(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DrawerNewSessionButton(enabled = !disconnected, onClick = viewState::startNewSessionFromDrawer)
-                Spacer(Modifier.weight(1f))
+                DrawerNewSessionButton(enabled = canCreate, onClick = viewState::startNewSessionFromDrawer, modifier = Modifier.weight(1f))
                 DrawerFooterTrailing(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
             }
             }
@@ -536,7 +555,7 @@ fun HomeDeleteConfirmation(store: StoreOf<HomeFeature.State, HomeFeature.Action>
  * `footerPadding`. Disconnected, the label dims (not the capsule) and it takes no taps.
  */
 @Composable
-private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
+private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = OpenCodeTheme.colors
     // The label caps at accessibility1 (28 sp over 17 sp body).
     val fontScale = min(LocalDensity.current.fontScale, 28f / 17f)
@@ -547,14 +566,10 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
     val tint = if (enabled) colors.text else colors.tertiaryText
     val newSession = stringResource(R.string.drawer_new_session)
     Surface(
-        // The desktop's floating control: the popover fill, hairline ring and a soft shadow, at the
-        // floating panels' radius so the tall footer buttons don't read as keys.
         shape = RoundedCornerShape(OpenCodeRadius.panel),
-        color = OpenCodeSurfaces.color,
-        border = OpenCodeSurfaces.border,
-        shadowElevation = OpenCodeSurfaces.raisedShadow,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = tint,
-        modifier = Modifier
+        modifier = modifier
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .openCodeTapTarget()
             .testTag("drawer-new-session")
@@ -562,7 +577,7 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
                 contentDescription = newSession
                 role = Role.Button
                 if (!enabled) disabled()
-                onClick { onClick(); true }
+                onClick { if (enabled) onClick(); enabled }
             },
     ) {
         Row(
@@ -570,7 +585,7 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
                 .heightIn(min = DrawerTunables.footerHeight)
                 .padding(start = max(4f, (height - glyph) / 2 - bearing).dp, end = DrawerTunables.footerPadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
             OpenCodeIcon(
                 SFSymbol.SquareAndPencil,
@@ -584,6 +599,7 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
                 style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium),
                 color = tint,
                 maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
         }
     }

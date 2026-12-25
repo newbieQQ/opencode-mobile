@@ -2,6 +2,8 @@
 
 Module: `:feature:settings`. iOS folders: `OpenCode/Settings/`. 38 files, 10,562 lines.
 
+`SessionsSettingsView.swift` differs on Android in the optional Session List settings. Project grouping hides the Open Sessions switch and its explanation. Switching back to flat or date grouping restores the saved choice. Server visibility, pairing and manual entry follow their existing flows.
+
 Status values: `todo`, `partial: <what is missing>`, `done`, `n/a: <reason and what it maps to>`. Fill in the Kotlin file(s) as you port; see [README.md](README.md).
 
 | iOS file | Lines | Kotlin file(s) | Status | Notes |

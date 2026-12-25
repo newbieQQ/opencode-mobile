@@ -110,7 +110,8 @@ fun SessionsSettingsView(store: SettingsStore) {
             )
         }
         if (ExperimentalFeature.sessionList.isActive(sessionList)) {
-            settingsSection(key = "session-list", header = sessionListHeader, footer = footerText(openSessionsFooter)) {
+            val tree = grouping == SessionListGrouping.Project
+            settingsSection(key = "session-list", header = sessionListHeader, footer = if (tree) null else footerText(openSessionsFooter)) {
                 SettingsMenuRow(
                     title = stringResource(R.string.settings_sessions_group_by),
                     value = grouping.title,
@@ -118,7 +119,7 @@ fun SessionsSettingsView(store: SettingsStore) {
                     options = SessionListGrouping.entries.map { SettingsMenuOption(it, it.title) },
                     onSelect = { send(HomeSettingsFeature.Action.SessionListGroupingChanged(it)) },
                 )
-                SettingsToggleRow(
+                if (!tree) SettingsToggleRow(
                     stringResource(R.string.settings_sessions_open_sessions),
                     checked = showsOpen,
                     onCheckedChange = { send(HomeSettingsFeature.Action.SessionListShowsOpenChanged(it)) },

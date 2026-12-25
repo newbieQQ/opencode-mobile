@@ -265,6 +265,30 @@ class DrawerPerfGateTests {
         )
     }
 
+    @Test fun projectTreeKeepsHistoryAndPinTargetsAcrossSameNamedProjects() {
+        val state = home(
+            (1..5).map { session("s$it", it.toLong(), "a", "/a") } +
+                session("other", 0, "b", "/b") + session("hidden", 8, "a", "/a"),
+            listOf(OpenCodeProject("a", "Library", "/a"), OpenCodeProject("b", "Library", "/b")),
+        ).copy(
+            pinnedSessionKeys = keys("s1"),
+            hiddenSessionKeys = keys("hidden").toSet(),
+            sessionPages = SessionPages(older = SessionPageCursor(next = "cursor")),
+        )
+        val options = DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.Project, projectTree = true)
+        val model = build(state, options)
+        assertEquals(
+            listOf(
+                "header-Pinned", "session-s1", "projects", "project-a", "leaf-s1", "leaf-s5", "leaf-s4", "leaf-s3", "leaf-s2",
+                "project-b", "leaf-other", "hidden", "session-hidden", "footer",
+            ),
+            sessionKeys(model),
+        )
+        assertEquals(DrawerListFooter.loading, model.footer)
+        val failed = state.copy(sessionPages = SessionPages(older = SessionPageCursor(next = "cursor", failed = true)))
+        assertEquals(DrawerListFooter.failed, build(failed, options).footer)
+    }
+
     @Test fun sessionListGroupsByProjectAndNarrowsToOne() {
         val alpha = OpenCodeProject(id = "pa", name = "Alpha", directory = "/a")
         val beta = OpenCodeProject(id = "pb", name = "Beta", directory = "/b")

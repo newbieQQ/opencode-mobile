@@ -213,6 +213,15 @@ val HomeFeature.State.hiddenSessionIDs: Set<String>
         return ids
     }
 
+internal val HomeFeature.State.hiddenDrawerRoots: List<OpenCodeSession>
+    get() {
+        if (search.isNotEmpty()) return emptyList()
+        val hidden = hiddenSessionIDs
+        if (hidden.isEmpty()) return emptyList()
+        val archived = inboxSidebarStatus.archivedIDs
+        return sessions.filter { it.id in hidden && it.parentID == null && !it.isArchived && it.id !in archived }
+    }
+
 val HomeFeature.State.pinnedSessions: List<OpenCodeSession> get() = drawerSessions.pinned
 
 val HomeFeature.State.recentSessions: List<OpenCodeSession> get() = drawerSessions.recents

@@ -2,6 +2,18 @@
 
 Module: `:feature:drawer`. iOS folders: `OpenCode/Drawer/`. 49 files, 21,699 lines.
 
+## Android project tree
+
+These Android differences supersede the earlier sync notes for the files below.
+
+| Swift source | Current Android behavior |
+| --- | --- |
+| `HomeView.swift`, `HomeView+Drawer.swift` | The modal drawer uses 89% of available width up to 390 dp. The docked sidebar keeps its own width. The phone has a close button. Both use the native server title, with no permanent search button or tab strip. Ctrl+F temporarily replaces the title. New Session, available voice controls and Settings remain below the list. |
+| `DrawerListModel.swift`, `DrawerListController.swift` | The default and Project layouts list every loaded root under its resolved project and keep the global paging and retry footer. A pinned shortcut and its project row share session state with different lazy keys. Hidden roots have a collapsed section. Archived sessions keep their own page. Opt-in flat, date and Inbox layouts remain available. |
+| `DrawerListSupportCells.swift`, `DrawerListSessionCell.swift` | Folder headings collapse by project ID within the server. The local plus uses the project directory. Indented rows omit tiles and rails. A pinned shortcut reveals its project row and requests TalkBack focus. Pin buttons, selection and accessibility actions replace dragging in the tree. Status, timestamp reveal and draft recovery continue through the native row. |
+
+Opening a pinned session expands its project. Adding a pin opens Pinned. Manual collapse persists across status updates. An active draft appears under its project before the first send, then follows the outbox. Empty projects show the localized empty label. The selection bar includes loaded hidden roots and offers Unhide for an all-hidden selection. Pin reordering is available where the list actually shows pin order.
+
 Status values: `todo`, `partial: <what is missing>`, `done`, `n/a: <reason and what it maps to>`. Fill in the Kotlin file(s) as you port; see [README.md](README.md).
 
 | iOS file | Lines | Kotlin file(s) | Status | Notes |

@@ -4,8 +4,6 @@ import ai.opencode.core.ui.OpenCodeIconButton
 import ai.opencode.core.ui.OpenCodeIconButtonStyle
 import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeMinTapTarget
-import ai.opencode.core.ui.OpenCodeRadius
-import ai.opencode.feature.drawer.icons.ProjectAvatarPalette
 import ai.opencode.feature.drawer.style.drawerCanvas
 import ai.opencode.core.R as CoreR
 import ai.opencode.core.motion.MotionPhase
@@ -46,7 +44,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,8 +69,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -85,11 +80,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -365,16 +363,33 @@ private fun Modifier.blockingTouches(): Modifier = pointerInput(Unit) {
     }
 }
 
-/** Session List Options: the tint a project's chip and rail take from its colour. */
-internal fun projectGroupTint(project: OpenCodeProject?, isDark: Boolean): Color {
-    val palette = ProjectAvatarPalette.resolve(project?.icon?.color, isDark)
-    return if (isDark) palette.border else palette.background
+private fun Modifier.disclosure(expanded: Boolean, toggle: () -> Unit) =
+    clickable(role = Role.Button, onClick = toggle)
+        .heightIn(min = OpenCodeMinTapTarget)
+        .semantics {
+            heading()
+            if (expanded) collapse { toggle(); true } else expand { toggle(); true }
+        }
+
+@Composable
+internal fun DrawerTreeHeading(title: String, count: Int? = null, expanded: Boolean = true, toggle: (() -> Unit)? = null) {
+    val colors = OpenCodeTheme.colors
+    Row(
+        Modifier.fillMaxWidth()
+            .then(if (toggle == null) Modifier.heightIn(min = 32.dp) else Modifier.disclosure(expanded, toggle))
+            .padding(horizontal = DrawerMetrics.leadingEdge),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (toggle != null) OpenCodeIcon(
+            if (expanded) SFSymbol.ChevronDown else SFSymbol.ChevronRight,
+            contentDescription = null, size = 18.dp, tint = colors.secondaryText,
+        )
+        DrawerSectionTitle(title, Modifier.weight(1f))
+        if (count != null) Text(count.toString(), style = OpenCodeTextStyles.footnote, color = colors.secondaryText)
+    }
 }
 
-/**
- * Session List Options: a project's name on its tint over the project's sessions, with + for a new
- * session in it. Over a list of the one project ([isScope]), back leads it.
- */
 @Composable
 fun DrawerListProjectHeaderCell(
     project: OpenCodeProject,
@@ -384,9 +399,10 @@ fun DrawerListProjectHeaderCell(
     /** Null for another server's project, which has no + here. */
     onNewSession: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    expanded: Boolean = true,
+    toggle: (() -> Unit)? = null,
 ) {
     val colors = OpenCodeTheme.colors
-    val tint = projectGroupTint(project, colors.isDark)
     Row(
         modifier
             .fillMaxWidth()
@@ -405,21 +421,26 @@ fun DrawerListProjectHeaderCell(
                 iconSize = 20.dp,
             )
         }
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                project.name,
-                style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .background(tint.copy(alpha = 0.22f), RoundedCornerShape(OpenCodeRadius.sm))
-                    .border(1.dp, tint.copy(alpha = 0.8f), RoundedCornerShape(OpenCodeRadius.sm))
-                    .padding(horizontal = 9.dp, vertical = 4.dp)
-                    .semantics { heading() },
+        Row(
+            Modifier.weight(1f).then(if (toggle == null) Modifier else Modifier.disclosure(expanded, toggle)),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            OpenCodeIcon(
+                if (expanded) SFSymbol.Folder else SFSymbol.FolderFill,
+                contentDescription = null, size = 20.dp, tint = colors.secondaryText,
             )
-            if (serverLabel != null) DrawerListServerLabel(serverLabel, Modifier.padding(start = 8.dp, end = 12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    project.name.ifBlank { project.directory },
+                    style = OpenCodeTextStyles.headline,
+                    color = colors.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { heading() },
+                )
+                if (serverLabel != null) DrawerListServerLabel(serverLabel)
+            }
         }
         if (onNewSession != null) {
             CompositionLocalProvider(LocalContentColor provides colors.secondaryText) {
@@ -432,6 +453,30 @@ fun DrawerListProjectHeaderCell(
                 )
             }
         }
+    }
+}
+
+@Composable
+internal fun DrawerProjectMessage(isDraft: Boolean) {
+    val colors = OpenCodeTheme.colors
+    Box(
+        Modifier.fillMaxWidth()
+            .padding(start = DrawerListSessionCell.groupedRowEdge, end = DrawerMetrics.rowEdge)
+            .then(
+                if (isDraft) Modifier
+                    .background(colors.text.copy(alpha = if (colors.isDark) 0.10f else 0.07f), RoundedCornerShape(DrawerMetrics.rowCornerRadius))
+                    .semantics { selected = true }
+                else Modifier,
+            )
+            .heightIn(min = DrawerMetrics.rowHeight)
+            .padding(horizontal = DrawerMetrics.textInset),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            stringResource(if (isDraft) R.string.drawer_new_session else R.string.drawer_empty_title),
+            style = if (isDraft) OpenCodeTextStyles.body else OpenCodeTextStyles.subheadline,
+            color = if (isDraft) colors.text else colors.secondaryText,
+        )
     }
 }
 
@@ -452,17 +497,9 @@ fun DrawerListServerLabel(name: String, modifier: Modifier = Modifier) {
 @Composable
 fun DrawerListShowAllRow(project: OpenCodeProject, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = OpenCodeTheme.colors
-    val rail = projectGroupTint(project, colors.isDark).copy(alpha = 0.8f)
     Row(
         modifier
             .fillMaxWidth()
-            .drawBehind {
-                drawRect(
-                    rail,
-                    topLeft = Offset(DrawerListSessionCell.railStart.toPx(), 0f),
-                    size = Size(DrawerListSessionCell.railWidth.toPx(), size.height),
-                )
-            }
             .padding(start = DrawerListSessionCell.groupedRowEdge, end = DrawerMetrics.rowEdge)
             .clip(RoundedCornerShape(DrawerMetrics.rowCornerRadius))
             .clickable(role = Role.Button, onClick = onClick)

@@ -5,6 +5,9 @@ import ai.opencode.core.motion.MotionRole
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.ui.AccessibilityFocusRequest
 import ai.opencode.core.ui.OpenCodeIcon
+import ai.opencode.core.ui.OpenCodeIconButton
+import ai.opencode.core.ui.OpenCodeIconButtonStyle
+import ai.opencode.core.ui.OpenCodeMinTapTarget
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
@@ -17,6 +20,7 @@ import ai.opencode.feature.drawer.style.DrawerRowEmphasis
 import ai.opencode.feature.drawer.style.DrawerSelectionStyle
 import ai.opencode.feature.drawer.style.DrawerTone
 import ai.opencode.feature.drawer.style.DrawerTunables
+import ai.opencode.feature.settings.R as SettingsR
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -30,9 +34,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -127,10 +133,6 @@ object DrawerListSessionCell {
     /** The status slot (ring or dot). */
     val indicatorSize: Dp = 18.dp
 
-    /** Session List Options: where a project's rail starts, from the list's edge, and its width. */
-    val railStart: Dp = 27.dp
-    val railWidth: Dp = 2.dp
-
     /** Session List Options: from the list's edge to a row under a project. */
     val groupedRowEdge: Dp = 35.dp
 }
@@ -144,6 +146,9 @@ fun DrawerListSessionCell(
     listCoordinates: () -> LayoutCoordinates?,
     modifier: Modifier = Modifier,
     returnFocus: AccessibilityFocusRequest? = null,
+    locate: (() -> Unit)? = null,
+    located: Boolean = false,
+    canMovePin: Boolean = true,
 ) {
     val colors = OpenCodeTheme.colors
     val density = LocalDensity.current
@@ -164,7 +169,8 @@ fun DrawerListSessionCell(
     val closeLabel = stringResource(CoreR.string.common_close)
     val closes = row.closable && row.checked == null
     val closeInset = if (closes) 25.dp else 0.dp
-    val rail = if (row.grouped) projectGroupTint(row.project, colors.isDark).copy(alpha = 0.8f) else null
+    val showLocate = locate != null && row.checked == null
+    val showPin = row.grouped && row.checked == null && row.unsent == null && !row.remote
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     // A row leaving the list mid-drag or mid-landing ends it.
@@ -187,7 +193,7 @@ fun DrawerListSessionCell(
         emphasis == DrawerRowEmphasis.Active && DrawerTunables.unreadTone != DrawerTone.Primary -> DrawerTunables.unreadTone.color
         else -> colors.text.copy(alpha = colors.text.alpha * emphasis.opacity(row.increasedContrast, DrawerTunables.readOpacity))
     }
-    val titleStyle = DrawerListFonts.font(DrawerTunables.rowFont.font, weight)
+    val titleStyle = DrawerListFonts.font(if (row.grouped || locate != null) OpenCodeTextStyles.body else DrawerTunables.rowFont.font, weight)
 
     // The dot and the ring arrive on `MotionRole.MicroIn` and leave on its exit, cross-fading under
     // Reduce Motion, for the same session; another row's arrives in place.
@@ -280,17 +286,6 @@ fun DrawerListSessionCell(
                     blendMode = BlendMode.DstIn,
                 )
             }
-            .drawBehind {
-                if (rail == null) return@drawBehind
-                val railWidth = DrawerListSessionCell.railWidth.toPx()
-                val railStart = DrawerListSessionCell.railStart.toPx()
-                val railX = if (layoutDirection == LayoutDirection.Rtl) size.width - railStart - railWidth else railStart
-                drawRect(
-                    rail,
-                    topLeft = Offset(railX, 0f),
-                    size = Size(railWidth, size.height),
-                )
-            }
             .padding(
                 start = if (row.grouped) DrawerListSessionCell.groupedRowEdge else rowEdge,
                 end = rowEdge,
@@ -302,6 +297,7 @@ fun DrawerListSessionCell(
         Box(
             Modifier
                 .fillMaxWidth()
+                .padding(end = if (showLocate || showPin) OpenCodeMinTapTarget else 0.dp)
                 .heightIn(min = DrawerMetrics.rowHeight)
                 // The held row's shadow, always in the chain (only its elevation changes), so the
                 // hold that raises it mid-gesture never changes the modifiers around the touch handler.
@@ -313,6 +309,9 @@ fun DrawerListSessionCell(
                 }
                 .onGloballyPositioned { rowCoordinates[0] = it }
                 .drawBehind {
+                    if (located && !row.reducedMotion) {
+                        drawRoundRect(colors.accent.copy(alpha = 0.16f), cornerRadius = CornerRadius(cornerRadius.toPx()))
+                    }
                     val tintAlpha = checkedTintAlpha()
                     if (tintAlpha > 0f) drawRoundRect(checkedTint.copy(alpha = checkedTint.alpha * tintAlpha), cornerRadius = CornerRadius(cornerRadius.toPx()))
                     when {
@@ -345,7 +344,7 @@ fun DrawerListSessionCell(
                 // Ahead of the clearing below, which would drop its marker.
                 .accessibilityFocusRequest(returnFocus)
                 .clearAndSetSemantics {
-                    testTag = "drawer-session-row-${row.session.id}"
+                    testTag = if (row.grouped) "drawer-project-session-${row.session.id}" else "drawer-session-row-${row.session.id}"
                     contentDescription = row.session.title
                     // `selected` would make the row checkable, and TalkBack would offer "double-tap
                     // to toggle" on a row that opens. While the drawer selects, the words say
@@ -368,7 +367,7 @@ fun DrawerListSessionCell(
                         }
                         if (row.closable) add(CustomAccessibilityAction(closeLabel) { currentActions.close(); true })
                         if (!row.remote) add(CustomAccessibilityAction(deleteLabel) { currentActions.delete(); true })
-                        if (row.isPinnedSection && !row.remote) {
+                        if (row.isPinnedSection && !row.remote && canMovePin) {
                             add(CustomAccessibilityAction(moveUpLabel) { currentActions.movePinUp(); true })
                             add(CustomAccessibilityAction(moveDownLabel) { currentActions.movePinDown(); true })
                         }
@@ -401,15 +400,15 @@ fun DrawerListSessionCell(
                         .padding(start = DrawerMetrics.textInset, end = DrawerMetrics.trailingInset + closeInset),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // The check takes the project tile's place while the drawer selects.
+                    val showTile = row.project != null && !row.grouped && locate == null
                     val side = DrawerListProjectTile.side(DrawerTunables.projectIconSize, density.fontScale)
                     SelectionLead(
                         checked = row.checked,
-                        restWidth = if (row.project != null) side + DrawerTunables.projectIconGap else 0.dp,
+                        restWidth = if (showTile) side + DrawerTunables.projectIconGap else 0.dp,
                         selectWidth = side + DrawerTunables.projectIconGap,
                         checkSize = 20.dp,
                     ) {
-                        if (row.project != null) {
+                        if (showTile && row.project != null) {
                             DrawerListProjectTile(
                                 project = row.project,
                                 server = row.server,
@@ -473,6 +472,30 @@ fun DrawerListSessionCell(
                         OpenCodeIcon(SFSymbol.Xmark, contentDescription = null, size = 16.dp, tint = colors.tertiaryText)
                     }
                 }
+            }
+        }
+        if (showLocate || showPin) {
+            val tint = when {
+                showLocate -> colors.secondaryText
+                row.isPinnedSection -> colors.accent
+                else -> colors.tertiaryText
+            }
+            CompositionLocalProvider(LocalContentColor provides tint) {
+                OpenCodeIconButton(
+                    symbol = when {
+                        showLocate -> SFSymbol.CameraViewfinder
+                        row.isPinnedSection -> SFSymbol.PinFill
+                        else -> SFSymbol.Pin
+                    },
+                    contentDescription = if (showLocate) {
+                        val project = row.project?.name?.ifBlank { null } ?: row.session.directory
+                        stringResource(SettingsR.string.settings_models_show_provider, project)
+                    } else pinLabel,
+                    onClick = locate ?: actions.togglePin,
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                    style = OpenCodeIconButtonStyle.Standard,
+                    iconSize = 18.dp,
+                )
             }
         }
     }

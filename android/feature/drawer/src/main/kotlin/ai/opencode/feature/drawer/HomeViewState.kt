@@ -119,6 +119,7 @@ class HomeViewState internal constructor(
         keyboardHold?.setDrawerSearching(false)
         if (!search.isSearching && !search.isFocused && state.search.isEmpty()) return
         if (state.search.isNotEmpty()) store.send(HomeFeature.Action.SearchChanged(""))
+        search.isFocused = false
         if (search.isSearching) search.isSearching = false
     }
 
