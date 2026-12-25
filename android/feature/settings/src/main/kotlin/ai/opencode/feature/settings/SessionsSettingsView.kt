@@ -9,6 +9,7 @@ import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.TranscriptVerbosity
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.observe
+import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.server.ServerSharedKeys
 import ai.opencode.server.friendlyName
 import ai.opencode.server.model.AgentDisplayName
@@ -49,6 +50,7 @@ fun SessionsSettingsView(store: SettingsStore) {
     val sessionList by remember { shared(ExperimentalFeature.sessionList.key).flow }.collectAsState()
     val showsOpen by remember { shared(SharedKeys.sessionListShowsOpen).flow }.collectAsState()
     val grouping by remember { shared(SharedKeys.sessionListGrouping).flow }.collectAsState()
+    val isIslands = OpenCodeTheme.isIslands
     val send = { action: HomeSettingsFeature.Action -> store.send(SettingsFeature.Action.Settings(action)) }
     val composerHeader = stringResource(R.string.settings_sessions_composer_header)
     val transcriptHeader = stringResource(R.string.settings_sessions_transcript_header)
@@ -110,7 +112,7 @@ fun SessionsSettingsView(store: SettingsStore) {
             )
         }
         if (ExperimentalFeature.sessionList.isActive(sessionList)) {
-            val tree = grouping == SessionListGrouping.Project
+            val tree = isIslands && grouping == SessionListGrouping.Project
             settingsSection(key = "session-list", header = sessionListHeader, footer = if (tree) null else footerText(openSessionsFooter)) {
                 SettingsMenuRow(
                     title = stringResource(R.string.settings_sessions_group_by),

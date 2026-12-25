@@ -9,6 +9,7 @@ import ai.opencode.core.store.Effect
 import ai.opencode.core.store.PresentationAction
 import ai.opencode.core.store.Reduced
 import ai.opencode.core.store.map
+import ai.opencode.core.ui.ThemeSharedKeys
 import ai.opencode.feature.drawer.HomeFeature.Action
 import ai.opencode.feature.drawer.HomeFeature.DelegateAction
 import ai.opencode.feature.drawer.HomeFeature.State
@@ -125,6 +126,24 @@ internal fun reducePreferences(state: State, action: HomeSettingsFeature.Action)
         Reduced(state, reduced.effect.map { Action.Settings(it) })
     }
 }
+
+/** True when this action changes the persisted theme across the native/islands mode boundary. */
+internal fun HomeFeature.Action.crossesIslandsThemeBoundary(settingsShown: Boolean): Boolean {
+    val newTheme = when (this) {
+        is HomeFeature.Action.Settings -> (action as? HomeSettingsFeature.Action.AppThemeChanged)?.theme
+        is HomeFeature.Action.SettingsScreen -> {
+            if (!settingsShown) return false
+            val presented = (action.action as? PresentationAction.Presented)?.action
+            ((presented as? SettingsFeature.Action.Settings)?.action as? HomeSettingsFeature.Action.AppThemeChanged)?.theme
+        }
+        else -> null
+    } ?: return false
+    return shared(ThemeSharedKeys.appTheme).value.isIslands != newTheme.isIslands
+}
+
+/** Drops a single-project scope that belongs to the other drawer mode. */
+internal fun State.clearingDrawerProject(): State =
+    if (drawerProject == null && drawerProjectServer == null) this else copy(drawerProject = null, drawerProjectServer = null)
 
 /** What the presented Settings asks of Home. Its own actions are reduced by [SettingsFeature] first. */
 internal fun HomeFeature.reduceSettingsScreen(state: State, action: PresentationAction<SettingsFeature.Action>): HomeReduced {

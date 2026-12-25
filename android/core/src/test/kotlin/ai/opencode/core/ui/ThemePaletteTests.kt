@@ -1,8 +1,15 @@
 package ai.opencode.core.ui
 
+import ai.opencode.core.sharing.InMemorySharedBytes
+import ai.opencode.core.sharing.SharedStore
 import ai.opencode.core.testing.TestIsolationRule
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -21,7 +28,7 @@ class ThemePaletteTests {
     fun allCuratedThemesResolveLightAndDarkPalettes() {
         assertEquals(
             listOf(
-                "system", "oc-2", "alabaster", "amoled", "aura", "ayu", "carbonfox", "catppuccin",
+                "system", "oc-2", "islands", "alabaster", "amoled", "aura", "ayu", "carbonfox", "catppuccin",
                 "catppuccin-frappe", "catppuccin-macchiato", "cobalt2", "cursor", "cyberdream", "dracula",
                 "dune", "eink", "espresso", "everforest", "flexoki", "github", "gruvbox", "kanagawa",
                 "lucent-orng", "material", "matrix", "mercury", "modus", "monokai", "nightowl", "nord",
@@ -109,6 +116,104 @@ class ThemePaletteTests {
             val expectedL = 0.5 * (def.dark.canvas.oklab.first + def.dark.text.oklab.first)
             assertTrue(abs(mixed.oklab.first - expectedL) < 0.005)
         }
+    }
+
+    @Test
+    fun islandsThemeIsMarkedAndIsTheDefault() {
+        assertTrue(AppTheme.Islands.isIslands)
+        assertFalse(AppTheme.OpenCode.isIslands)
+        assertFalse(AppTheme.System.isIslands)
+        assertEquals(AppTheme.Islands, ThemeSharedKeys.appTheme.default)
+    }
+
+    @Test
+    fun persistedThemeRawBytesSurviveRestartAndFreshStorageDefaultsToIslands() {
+        val key = ThemeSharedKeys.appTheme
+        val bytes = InMemorySharedBytes()
+        for ((raw, theme) in listOf(
+            "oc-2" to AppTheme.OpenCode,
+            "system" to AppTheme.System,
+            "tokyonight" to AppTheme.TokyoNight,
+        )) {
+            bytes.write(key.storage, key.id, "\"$raw\"".encodeToByteArray())
+            val restarted = SharedStore(bytes)
+            assertEquals(theme, restarted.reference(key).value)
+        }
+
+        val fresh = SharedStore(InMemorySharedBytes())
+        assertEquals(AppTheme.Islands, fresh.reference(key).value)
+    }
+
+    @Test
+    fun islandsSurfaceRolesAndSelectionContrast() {
+        val light = OpenCodeColors.resolve(AppTheme.Islands, isDark = false)
+        val dark = OpenCodeColors.resolve(AppTheme.Islands, isDark = true)
+        val darkHighContrast = OpenCodeColors.resolve(AppTheme.Islands, isDark = true, highContrast = true)
+
+        assertEquals(0xFFF7F7F7.toInt(), light.groupedCanvas.toArgb())
+        assertEquals(0xFFFFFFFF.toInt(), light.groupedCard.toArgb())
+        assertEquals(0xFFFFFFFF.toInt(), light.floating.toArgb())
+
+        assertEquals(0xFF0F1012.toInt(), dark.groupedCanvas.toArgb())
+        assertEquals(0xFF1B1C1F.toInt(), dark.groupedCard.toArgb())
+        assertEquals(0xFF1B1C1F.toInt(), dark.floating.toArgb())
+        assertNotEquals(0xFF1B1C1F.toInt(), dark.userBubble.toArgb())
+        assertNotEquals(0xFF1B1C1F.toInt(), dark.codeBand.toArgb())
+        assertNotEquals(dark.userBubble, dark.codeBand)
+        assertEquals(0xFF333741.toInt(), darkHighContrast.groupedCard.toArgb())
+
+        fun contrastRatio(foreground: Color, background: Color): Double {
+            val fg = ThemeRGBA(foreground.red.toDouble(), foreground.green.toDouble(), foreground.blue.toDouble(), foreground.alpha.toDouble())
+            val bg = ThemeRGBA(background.red.toDouble(), background.green.toDouble(), background.blue.toDouble(), background.alpha.toDouble())
+            return fg.contrastRatio(bg)
+        }
+
+        for ((mode, colors) in listOf("light" to light, "dark" to dark)) {
+            val contrast = contrastRatio(colors.selection, colors.onSelection)
+            assertTrue("Islands ($mode) selection/onSelection contrast $contrast is below 4.5:1", contrast >= 4.5)
+        }
+
+        val darkCard = Color(0xFF1B1C1F)
+        val darkHighContrastCard = Color(0xFF333741)
+        val darkCanvas = Color(0xFF0F1012)
+        val darkFloating = Color(0xFF1B1C1F)
+        for ((mode, colors, card) in listOf(
+            Triple("dark", dark, darkCard),
+            Triple("dark high contrast", darkHighContrast, darkHighContrastCard),
+        )) {
+            val primary = colors.toColorScheme().primary
+            for ((label, foreground) in listOf("accent" to colors.accent, "primary" to primary)) {
+                for ((surfaceName, surface) in listOf("card" to card, "floating" to darkFloating, "canvas" to darkCanvas)) {
+                    val contrast = contrastRatio(foreground, surface)
+                    assertTrue("Islands ($mode) $label/$surfaceName contrast $contrast is below 4.5:1", contrast >= 4.5)
+                }
+            }
+            for ((surfaceName, surface) in listOf("card" to card, "floating" to darkFloating)) {
+                val contrast = contrastRatio(colors.tertiaryText, surface)
+                assertTrue("Islands ($mode) tertiaryText/$surfaceName contrast $contrast is below 4.5:1", contrast >= 4.5)
+            }
+        }
+    }
+
+    @Test
+    fun withCanvasReplacesOnlyCanvasAndPreservesResolver() {
+        val colors = OpenCodeColors.resolve(AppTheme.Islands, isDark = true)
+        assertSame(colors, colors.withCanvas(colors.canvas))
+
+        val replacement = Color(0xFF202124)
+        val replaced = colors.withCanvas(replacement)
+        assertNotSame(colors, replaced)
+        assertEquals(replacement, replaced.canvas)
+        assertEquals(colors.theme, replaced.theme)
+        assertEquals(colors.isDark, replaced.isDark)
+        assertEquals(colors.groupedCanvas, replaced.groupedCanvas)
+        assertEquals(colors.groupedCard, replaced.groupedCard)
+        assertEquals(colors.userBubble, replaced.userBubble)
+        assertEquals(colors.text, replaced.text)
+        assertEquals(colors.defaultBodyText, replaced.defaultBodyText)
+        assertEquals(colors.bodyText(0.92), replaced.bodyText(0.92))
+        assertEquals(colors.bodyText(0.5), replaced.bodyText(0.5))
+        assertEquals(colors.bodyText(0.999), replaced.bodyText(0.999))
     }
 
     @Test

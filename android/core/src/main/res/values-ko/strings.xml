@@ -38,6 +38,7 @@
 
     <!-- Themes and appearance -->
     <string name="core_theme_system_title">시스템</string>
+    <string name="core_theme_islands_title">아일랜드</string>
     <string name="core_appearance_color_scheme_system_title">시스템</string>
     <string name="core_appearance_color_scheme_light_title">라이트</string>
     <string name="core_appearance_color_scheme_dark_title">다크</string>

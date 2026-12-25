@@ -86,6 +86,11 @@ class DrawerSelection {
         pendingDeleteIDs = emptyList()
     }
 
+    /** Ends row selection while keeping a delete confirmation's captured targets. */
+    fun clearSelectionPreservingPendingDelete() {
+        ids = emptySet()
+    }
+
     /** Where the held row's check sat (root pixels, vertical centre) as selection began: the other rows' checks follow out from it ([SelectionLead]). */
     var originY: Float? = null
 }

@@ -271,14 +271,10 @@ private fun SettingsRootPage(store: SettingsStore) {
                     focusRequest = returnFocus.request(SettingsPage.Server),
                 )
             }
-            // Preferences: Appearance, Language, Sessions, Models, Voice and Notifications.
+            // Preferences: Appearance, Sessions, Models, Voice and Notifications.
             settingsSection(key = "preferences") {
                 SettingsRow(stringResource(R.string.settings_appearance_title), "paintpalette.fill", SettingsTint.Purple, modifier = returnFocus.on(SettingsPage.Appearance)) {
                     push(SettingsPage.Appearance)
-                }
-                SettingsDivider(inset = true)
-                SettingsRow(stringResource(R.string.settings_language_title), "globe", SettingsTint.Blue, modifier = returnFocus.on(SettingsPage.Language)) {
-                    push(SettingsPage.Language)
                 }
                 SettingsDivider(inset = true)
                 SettingsRow(stringResource(R.string.settings_sessions_title), "bubble.left.fill", SettingsTint.Blue, modifier = returnFocus.on(SettingsPage.Sessions)) { push(SettingsPage.Sessions) }

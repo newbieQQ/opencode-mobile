@@ -133,6 +133,10 @@ object DrawerListSessionCell {
     /** The status slot (ring or dot). */
     val indicatorSize: Dp = 18.dp
 
+    /** Session List Options: where a project's rail starts, from the list's edge, and its width. */
+    val railStart: Dp = 27.dp
+    val railWidth: Dp = 2.dp
+
     /** Session List Options: from the list's edge to a row under a project. */
     val groupedRowEdge: Dp = 35.dp
 }
@@ -149,6 +153,7 @@ fun DrawerListSessionCell(
     locate: (() -> Unit)? = null,
     located: Boolean = false,
     canMovePin: Boolean = true,
+    islands: Boolean = true,
 ) {
     val colors = OpenCodeTheme.colors
     val density = LocalDensity.current
@@ -169,8 +174,9 @@ fun DrawerListSessionCell(
     val closeLabel = stringResource(CoreR.string.common_close)
     val closes = row.closable && row.checked == null
     val closeInset = if (closes) 25.dp else 0.dp
-    val showLocate = locate != null && row.checked == null
-    val showPin = row.grouped && row.checked == null && row.unsent == null && !row.remote
+    val showLocate = islands && locate != null && row.checked == null
+    val showPin = islands && row.grouped && row.checked == null && row.unsent == null && !row.remote
+    val rail = if (!islands && row.grouped) projectGroupTint(row.project, colors.isDark).copy(alpha = 0.8f) else null
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     // A row leaving the list mid-drag or mid-landing ends it.
@@ -193,7 +199,7 @@ fun DrawerListSessionCell(
         emphasis == DrawerRowEmphasis.Active && DrawerTunables.unreadTone != DrawerTone.Primary -> DrawerTunables.unreadTone.color
         else -> colors.text.copy(alpha = colors.text.alpha * emphasis.opacity(row.increasedContrast, DrawerTunables.readOpacity))
     }
-    val titleStyle = DrawerListFonts.font(if (row.grouped || locate != null) OpenCodeTextStyles.body else DrawerTunables.rowFont.font, weight)
+    val titleStyle = DrawerListFonts.font(if (islands && (row.grouped || locate != null)) OpenCodeTextStyles.body else DrawerTunables.rowFont.font, weight)
 
     // The dot and the ring arrive on `MotionRole.MicroIn` and leave on its exit, cross-fading under
     // Reduce Motion, for the same session; another row's arrives in place.
@@ -286,6 +292,18 @@ fun DrawerListSessionCell(
                     blendMode = BlendMode.DstIn,
                 )
             }
+            .then(rail?.let { railColor ->
+                Modifier.drawBehind {
+                    val railWidth = DrawerListSessionCell.railWidth.toPx()
+                    val railStart = DrawerListSessionCell.railStart.toPx()
+                    val railX = if (layoutDirection == LayoutDirection.Rtl) size.width - railStart - railWidth else railStart
+                    drawRect(
+                        railColor,
+                        topLeft = Offset(railX, 0f),
+                        size = Size(railWidth, size.height),
+                    )
+                }
+            } ?: Modifier)
             .padding(
                 start = if (row.grouped) DrawerListSessionCell.groupedRowEdge else rowEdge,
                 end = rowEdge,
@@ -309,7 +327,7 @@ fun DrawerListSessionCell(
                 }
                 .onGloballyPositioned { rowCoordinates[0] = it }
                 .drawBehind {
-                    if (located && !row.reducedMotion) {
+                    if (islands && located && !row.reducedMotion) {
                         drawRoundRect(colors.accent.copy(alpha = 0.16f), cornerRadius = CornerRadius(cornerRadius.toPx()))
                     }
                     val tintAlpha = checkedTintAlpha()
@@ -344,7 +362,7 @@ fun DrawerListSessionCell(
                 // Ahead of the clearing below, which would drop its marker.
                 .accessibilityFocusRequest(returnFocus)
                 .clearAndSetSemantics {
-                    testTag = if (row.grouped) "drawer-project-session-${row.session.id}" else "drawer-session-row-${row.session.id}"
+                    testTag = if (islands && row.grouped) "drawer-project-session-${row.session.id}" else "drawer-session-row-${row.session.id}"
                     contentDescription = row.session.title
                     // `selected` would make the row checkable, and TalkBack would offer "double-tap
                     // to toggle" on a row that opens. While the drawer selects, the words say
@@ -400,7 +418,7 @@ fun DrawerListSessionCell(
                         .padding(start = DrawerMetrics.textInset, end = DrawerMetrics.trailingInset + closeInset),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val showTile = row.project != null && !row.grouped && locate == null
+                    val showTile = if (islands) row.project != null && !row.grouped && locate == null else row.project != null
                     val side = DrawerListProjectTile.side(DrawerTunables.projectIconSize, density.fontScale)
                     SelectionLead(
                         checked = row.checked,

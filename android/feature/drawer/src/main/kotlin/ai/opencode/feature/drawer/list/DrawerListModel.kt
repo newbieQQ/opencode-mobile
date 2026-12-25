@@ -168,6 +168,7 @@ data class DrawerSessionListOptions(
     /** The other saved servers the list shows, with the sessions last read from each. */
     val otherServers: List<DrawerOtherServer> = emptyList(),
     val projectTree: Boolean = false,
+    val showHiddenSection: Boolean = false,
 )
 
 data class DrawerOtherServer(val server: OpenCodeServer, val snapshot: OpenCodeHomeSnapshot)
@@ -506,7 +507,7 @@ data class DrawerListModel(
                         if (group.size > projectGroupSize || unread) recentItems += DrawerListItem.ShowAll(groupID)
                     }
                 }
-                if (scope == null && hiddenIDs.isNotEmpty()) {
+                if (scope == null && options.showHiddenSection && hiddenIDs.isNotEmpty()) {
                     val hidden = state.hiddenDrawerRoots
                     if (hidden.isNotEmpty()) recentItems += DrawerListItem.Hidden
                     for (session in hidden) {

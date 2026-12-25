@@ -38,6 +38,7 @@
 
     <!-- Themes and appearance -->
     <string name="core_theme_system_title">Система</string>
+    <string name="core_theme_islands_title">Острови</string>
     <string name="core_appearance_color_scheme_system_title">Система</string>
     <string name="core_appearance_color_scheme_light_title">Светлина</string>
     <string name="core_appearance_color_scheme_dark_title">Тъмно</string>

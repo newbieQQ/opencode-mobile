@@ -5,6 +5,8 @@ package ai.opencode.feature.drawer.container
 import ai.opencode.core.motion.rememberFrameDurationSeconds
 import ai.opencode.core.ui.LocalDrawerKeyboardSignals
 import ai.opencode.core.ui.LocalDrawerPanExclusion
+import ai.opencode.core.ui.LocalOpenCodeColors
+import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.feature.drawer.R
 import ai.opencode.feature.drawer.catchup.CatchUpMetrics
@@ -25,10 +27,12 @@ import ai.opencode.feature.drawer.motion.drawerPanCard
 import ai.opencode.feature.drawer.motion.drawerPanDrawer
 import ai.opencode.feature.drawer.motion.rememberDisplayCornerRadius
 import ai.opencode.feature.drawer.motion.rememberDrawerMotionState
+import ai.opencode.feature.drawer.style.LocalDockedIslandDrawer
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,6 +41,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -164,12 +169,29 @@ fun SessionDrawerContainer(
     val displayRadius = rememberDisplayCornerRadius()
     val frameDuration = rememberFrameDurationSeconds()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val isIslands = OpenCodeTheme.isIslands
+    // Android: the phone's drawer is a Material modal drawer. It slides in over the session, which
+    // stays put under a scrim.
+    val modal = sidebarShown == null
+    val dockedIslands = !modal && isIslands
+    val modalShape = RoundedCornerShape(topEnd = OpenCodeTheme.drawerCornerRadius, bottomEnd = OpenCodeTheme.drawerCornerRadius)
 
     val currentContent by rememberUpdatedState(content)
     val currentOnReveal by rememberUpdatedState(onReveal)
     val pushed by rememberUpdatedState(isContentPushed)
     val sheet by rememberUpdatedState(isSheetPresented)
     val currentCatchUp by rememberUpdatedState(catchUp)
+    val baseScheme = MaterialTheme.colorScheme
+    val dockedDarkIsland = !modal && isIslands && isDark
+    val islandCardSurface = OpenCodeSurfaces.color
+    val cardColors = remember(colors, dockedDarkIsland, islandCardSurface) {
+        if (dockedDarkIsland) colors.withCanvas(islandCardSurface) else colors
+    }
+    val cardScheme = remember(baseScheme, dockedDarkIsland, islandCardSurface) {
+        if (dockedDarkIsland) baseScheme.copy(background = islandCardSurface, surface = islandCardSurface) else baseScheme
+    }
+    val currentCardColors by rememberUpdatedState(cardColors)
+    val currentCardScheme by rememberUpdatedState(cardScheme)
 
     // Android only: Back on the shut card opens the session list, as the drawer button does,
     // instead of leaving the app; Back on a list Back opened leaves it. Registered before the card
@@ -217,10 +239,13 @@ fun SessionDrawerContainer(
                     .then(if (keyboardHold.excludesKeyboard) Modifier.consumeWindowInsets(WindowInsets.ime) else Modifier),
             ) {
                 CompositionLocalProvider(
+                    LocalOpenCodeColors provides currentCardColors,
                     LocalDrawerKeyboardSignals provides keyboardHold,
                     LocalDrawerPanExclusion provides panRegions,
                 ) {
-                    currentContent()
+                    MaterialTheme(colorScheme = currentCardScheme) {
+                        currentContent()
+                    }
                 }
             }
         }
@@ -260,7 +285,6 @@ fun SessionDrawerContainer(
     val drawerHidden = rememberUpdatedState(!drawerShows || (sidebarShown != null && !sidebarVisible))
     // Android: the phone's drawer is a Material modal drawer. It slides in over the session, which
     // stays put under a scrim.
-    val modal = sidebarShown == null
     val scrimColor = if (modal) MaterialTheme.colorScheme.scrim.copy(alpha = MODAL_SCRIM_ALPHA) else DrawerScrim.color(isDark, colors.highContrast)
     val closeDrawerDescription = stringResource(R.string.drawer_close_description)
     val chromeBackground = if (isDark) Color(0.04f, 0.04f, 0.04f, 1f) else colors.userBubble
@@ -277,7 +301,7 @@ fun SessionDrawerContainer(
     Box(
         modifier
             .fillMaxSize()
-            .background(colors.canvas)
+            .background(if (dockedIslands) colors.groupedCanvas else colors.canvas)
             .onFocusChanged { holdsFocus = it.hasFocus }
             .drawerDirectionalPan(
                 regions = panRegions,
@@ -342,11 +366,21 @@ fun SessionDrawerContainer(
                         }
                         alpha = if (drawerShows) 1f else 0f
                     }
-                    .then(if (modal) Modifier.clip(ModalDrawerShape) else Modifier)
+                    .then(if (dockedIslands) Modifier.padding(start = DockedIslandInset, top = DockedIslandInset, bottom = DockedIslandInset) else Modifier)
+                    .then(
+                        when {
+                            modal -> Modifier.clip(modalShape)
+                            dockedIslands -> Modifier.clip(DockedIslandShape).border(1.dp, colors.border, DockedIslandShape)
+                            else -> Modifier
+                        },
+                    )
                     .then(if (hiddenFromAccessibility) Modifier.clearAndMergeSemantics() else Modifier),
             ) {
-                CompositionLocalProvider(LocalDrawerHidden provides drawerHidden) { drawer() }
-                if (sidebarShown != null) {
+                CompositionLocalProvider(
+                    LocalDrawerHidden provides drawerHidden,
+                    LocalDockedIslandDrawer provides dockedIslands,
+                ) { drawer() }
+                if (sidebarShown != null && !dockedIslands) {
                     // The sidebar's edge against the session.
                     Box(
                         Modifier
@@ -446,6 +480,7 @@ fun SessionDrawerContainer(
                 Modifier
                     .fillMaxSize()
                     .sidebarLeading(controller)
+                    .then(if (dockedIslands) Modifier.padding(horizontal = DockedIslandInset, vertical = DockedIslandInset) else Modifier)
                     .containerPoseLayer { size, densityPx ->
                         if (!modal) {
                             val offset = motion.offset
@@ -458,7 +493,9 @@ fun SessionDrawerContainer(
                         }
                     }
                     .drawerPanCard(panRegions)
-                    .background(colors.canvas),
+                    .then(if (dockedIslands) Modifier.clip(DockedIslandShape) else Modifier)
+                    .background(cardColors.canvas)
+                    .then(if (dockedIslands) Modifier.border(1.dp, colors.border, DockedIslandShape) else Modifier),
             ) {
                 Box(
                     Modifier
@@ -683,5 +720,6 @@ private const val MODAL_SCRIM_ALPHA = 0.32f
 /** How long after the container first composes the hidden drawer is built (ms). */
 private const val DRAWER_PREWARM_DELAY_MS = 1500L
 
-/** Material's modal drawer: its trailing corners round (the large shape, 16 dp). */
-private val ModalDrawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
+/** Islands docked cards (sidebar and session) and their outer/sidebar gap. */
+private val DockedIslandShape = RoundedCornerShape(14.dp)
+private val DockedIslandInset = 5.dp

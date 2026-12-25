@@ -38,6 +38,7 @@
 
     <!-- Themes and appearance -->
     <string name="core_theme_system_title">ལམ༌ལུགས</string>
+    <string name="core_theme_islands_title">གླིང་ཕྲན་ཚུ་</string>
     <string name="core_appearance_color_scheme_system_title">ལམ༌ལུགས</string>
     <string name="core_appearance_color_scheme_light_title">ཡང་འཕྲོས་འཕྲོས</string>
     <string name="core_appearance_color_scheme_dark_title">གནག་དུང་དུ</string>

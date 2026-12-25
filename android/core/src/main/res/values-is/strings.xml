@@ -38,6 +38,7 @@
 
     <!-- Themes and appearance -->
     <string name="core_theme_system_title">Kerfi</string>
+    <string name="core_theme_islands_title">Eyjar</string>
     <string name="core_appearance_color_scheme_system_title">Kerfi</string>
     <string name="core_appearance_color_scheme_light_title">Ljóst</string>
     <string name="core_appearance_color_scheme_dark_title">Dökkt</string>

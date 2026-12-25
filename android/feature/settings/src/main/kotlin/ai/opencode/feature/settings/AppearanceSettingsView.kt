@@ -112,6 +112,7 @@ import kotlin.math.min
 fun AppearanceSettingsView(store: SettingsStore) {
     val appTheme by remember { shared(ThemeSharedKeys.appTheme).flow }.collectAsState()
     val scheme by remember { shared(ThemeSharedKeys.appearanceColorScheme).flow }.collectAsState()
+    val currentLanguage = rememberAppLanguage()
     val isDark = scheme.resolveIsDark(isSystemInDarkTheme())
     val send = { action: HomeSettingsFeature.Action -> store.send(SettingsFeature.Action.Settings(action)) }
     // Back from the Theme picker puts TalkBack back on the Theme row.
@@ -164,6 +165,16 @@ fun AppearanceSettingsView(store: SettingsStore) {
                     }
                 }
             }
+            SettingsDivider()
+            SettingsChoiceRow(
+                title = stringResource(R.string.settings_language_title),
+                value = currentLanguage?.nativeName ?: stringResource(R.string.settings_language_system_default),
+                modifier = returnFocus.on(SettingsPage.Language),
+                onClick = {
+                    returnFocus.opened(SettingsPage.Language)
+                    store.send(SettingsFeature.Action.PagePushed(SettingsPage.Language))
+                },
+            )
         }
     }
 }

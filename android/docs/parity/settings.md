@@ -2,7 +2,9 @@
 
 Module: `:feature:settings`. iOS folders: `OpenCode/Settings/`. 38 files, 10,562 lines.
 
-`SessionsSettingsView.swift` differs on Android in the optional Session List settings. Project grouping hides the Open Sessions switch and its explanation. Switching back to flat or date grouping restores the saved choice. Server visibility, pairing and manual entry follow their existing flows.
+`SessionsSettingsView.swift` differs on Android in the optional Session List settings. In Islands (`OpenCodeTheme.isIslands`), Project grouping (`tree = isIslands && grouping == Project`) hides the Open Sessions switch and its explanation; the native mode used by the other 48 themes keeps the upstream tree off and shows them. Switching back to flat or date grouping restores the saved choice. Server visibility, pairing and manual entry follow their existing flows.
+
+Settings' root no longer has a separate Language row. Language is merged into `AppearanceSettingsView` below the Theme row and a `SettingsDivider` as a `SettingsChoiceRow` (title Language, value `rememberAppLanguage()?.nativeName` or System Default), so Appearance manages mode, theme and language together while still pushing the existing `SettingsPage.Language` page and returning TalkBack focus through `SettingsReturnFocus`.
 
 Status values: `todo`, `partial: <what is missing>`, `done`, `n/a: <reason and what it maps to>`. Fill in the Kotlin file(s) as you port; see [README.md](README.md).
 
@@ -264,7 +266,7 @@ Status values: `todo`, `partial: <what is missing>`, `done`, `n/a: <reason and w
 
 Also here: `HomeSettingsFeature.kt` (iOS `Drawer/HomeSettingsFeature.swift`, moved down; see drawer.md): every action but `developerModeChanged`/`motionWatchChanged`/`touchProbeChanged`/`voiceDemoModeChanged` (iOS sends them from `DiagnosticsView`; Android's `:devtools` `DevToolsFeature` owns Developer Mode and Demo Call Audio, Motion Watch and Touch Probe are iOS-only) and the Tuning mirrors of `plusMenuSheet`/`composerAutocomplete` (the composer reads the keys). Synced to iOS f657969b: Sound Effects volume/send and `prepare` on enabling (b275ccb6), `welcomeOpened` (7f411b1c), Orb Style gone (e4aeb212); `voiceDelegatorChoiceChanged`, `callSoundPackSelected`, `voiceModelsLoaded(asked:)` and the delegator's session list wait on voice (see the SettingsView row). Settings-owned Android extras: `SettingsPresentation.kt` is the overlay Home wraps itself in. Android removed `onboardingPlaygroundOpened` and `welcomeOpened` with the playground and Welcome Preview.
 
-Android-only: Settings › Language (`LanguageSettingsView.kt`, `AppLanguageClient.kt`, `HomeSettingsFeature.AppLanguageChanged`) sets the app's language through Android's per-app language setting (`LocaleManager`), listing the languages in the generated `LocaleConfig` with a search field and a Suggested group of the phone's languages, as Android's App language screen does; iOS has no language setting.
+Android-only: Settings › Language (`LanguageSettingsView.kt`, `AppLanguageClient.kt`, `HomeSettingsFeature.AppLanguageChanged`) sets the app's language through Android's per-app language setting (`LocaleManager`), listing the languages in the generated `LocaleConfig` with a search field and a Suggested group of the phone's languages, as Android's App language screen does; iOS has no language setting. Its entry row now sits in Settings → Appearance (`AppearanceSettingsView.kt` as a `SettingsChoiceRow` under the Theme row and divider, using the now-`internal rememberAppLanguage()`), rather than on the Settings root; the dedicated `SettingsPage.Language` subpage and `SettingsReturnFocus` return-to-row focus are unchanged.
 
 ## Tests
 

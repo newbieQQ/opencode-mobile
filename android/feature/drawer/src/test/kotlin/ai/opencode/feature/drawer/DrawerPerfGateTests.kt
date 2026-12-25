@@ -19,6 +19,7 @@ import ai.opencode.server.model.OpenCodeProject
 import ai.opencode.server.model.OpenCodeSession
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -275,7 +276,7 @@ class DrawerPerfGateTests {
             hiddenSessionKeys = keys("hidden").toSet(),
             sessionPages = SessionPages(older = SessionPageCursor(next = "cursor")),
         )
-        val options = DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.Project, projectTree = true)
+        val options = DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.Project, projectTree = true, showHiddenSection = true)
         val model = build(state, options)
         assertEquals(
             listOf(
@@ -323,6 +324,79 @@ class DrawerPerfGateTests {
             sessionKeys(narrowed),
         )
         assertFalse(narrowed.rows.getValue("a5").grouped)
+    }
+
+    @Test fun nativeSessionListHasNoHiddenSection() {
+        val state = home(
+            listOf(session("shown", 2, "a", "/a"), session("hidden", 1, "a", "/a")),
+            listOf(OpenCodeProject("a", "Alpha", "/a")),
+        ).copy(hiddenSessionKeys = keys("hidden").toSet())
+
+        val native = DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.Project)
+        val nativeModel = build(state, native)
+        assertFalse("Native project grouping never shows Hidden", nativeModel.items.any { it == DrawerListItem.Hidden })
+        assertFalse("Native project grouping omits hidden sessions", nativeModel.rows.containsKey("hidden"))
+
+        val off = build(state)
+        assertFalse("Session List off never shows Hidden", off.items.any { it == DrawerListItem.Hidden })
+        assertFalse("Session List off omits hidden sessions", off.rows.containsKey("hidden"))
+
+        val islands = DrawerSessionListOptions(
+            showsOpen = false,
+            grouping = SessionListGrouping.Project,
+            projectTree = true,
+            showHiddenSection = true,
+        )
+        val islandsModel = build(state, islands)
+        assertTrue("Islands tree shows Hidden", islandsModel.items.contains(DrawerListItem.Hidden))
+        assertTrue("Islands tree lists hidden sessions", islandsModel.rows.containsKey("hidden"))
+    }
+
+    @Test fun resolveDrawerSessionListOptionsSplitsNativeAndIslandsModes() {
+        val other = OpenCodeServer(url = "http://localhost:10", username = "", password = "")
+        val others = listOf(DrawerOtherServer(other, OpenCodeHomeSnapshot(projects = emptyList(), sessions = emptyList(), activeSessionIDs = emptySet())))
+
+        for (islands in listOf(false, true)) {
+            for (sessionListOn in listOf(false, true)) {
+                for (grouping in SessionListGrouping.entries) {
+                    for (showsOpen in listOf(false, true)) {
+                        val options = resolveDrawerSessionListOptions(
+                            isIslands = islands,
+                            sessionListOn = sessionListOn,
+                            grouping = grouping,
+                            showsOpen = showsOpen,
+                            otherServers = others,
+                        )
+                        when {
+                            !islands && !sessionListOn -> assertNull(options)
+                            !islands -> assertEquals(
+                                DrawerSessionListOptions(
+                                    showsOpen = showsOpen,
+                                    grouping = grouping,
+                                    otherServers = others,
+                                    projectTree = false,
+                                    showHiddenSection = false,
+                                ),
+                                options,
+                            )
+                            else -> {
+                                val tree = !sessionListOn || grouping == SessionListGrouping.Project
+                                assertEquals(
+                                    DrawerSessionListOptions(
+                                        showsOpen = !tree && showsOpen,
+                                        grouping = if (sessionListOn) grouping else SessionListGrouping.Project,
+                                        otherServers = if (sessionListOn) others else emptyList(),
+                                        projectTree = tree,
+                                        showHiddenSection = true,
+                                    ),
+                                    options,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     @Test fun driftFieldDrawsAtThreeQuartersDensityAndThirtyFPS() {

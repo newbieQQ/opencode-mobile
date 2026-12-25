@@ -49,8 +49,10 @@ import ai.opencode.feature.drawer.list.SelectionHeaderSwap
 import ai.opencode.feature.drawer.list.rememberInboxSidebarOn
 import ai.opencode.feature.drawer.list.selectionActions
 import ai.opencode.feature.drawer.motion.DrawerSearchPill
+import ai.opencode.feature.drawer.motion.DrawerSearchPillDefaults
 import ai.opencode.feature.drawer.motion.drawerPanList
 import ai.opencode.feature.drawer.motion.drawerSearchFocusFade
+import ai.opencode.feature.drawer.motion.drawerSearchTitleFade
 import ai.opencode.feature.drawer.motion.rememberDrawerShortcutMotion
 import ai.opencode.feature.drawer.style.DrawerEdgeStyle
 import ai.opencode.feature.drawer.style.DrawerFooterBackdrop
@@ -158,6 +160,37 @@ private val DrawerHeaderTop: Dp = 8.dp
 private val DrawerFooterBottom: Dp = ((ComposerTunables.barHeight - DrawerTunables.footerHeight.value) / 2).dp
 
 /**
+ * Session List Options for the drawer: the islands list is a project tree with its separate
+ * Hidden section, while the native list keeps the upstream grouping and never adds Hidden.
+ */
+internal fun resolveDrawerSessionListOptions(
+    isIslands: Boolean,
+    sessionListOn: Boolean,
+    grouping: SessionListGrouping,
+    showsOpen: Boolean,
+    otherServers: List<DrawerOtherServer>,
+): DrawerSessionListOptions? {
+    if (!isIslands) {
+        if (!sessionListOn) return null
+        return DrawerSessionListOptions(
+            showsOpen = showsOpen,
+            grouping = grouping,
+            otherServers = otherServers,
+            projectTree = false,
+            showHiddenSection = false,
+        )
+    }
+    val tree = !sessionListOn || grouping == SessionListGrouping.Project
+    return DrawerSessionListOptions(
+        showsOpen = !tree && showsOpen,
+        grouping = if (sessionListOn) grouping else SessionListGrouping.Project,
+        otherServers = if (sessionListOn) otherServers else emptyList(),
+        projectTree = tree,
+        showHiddenSection = true,
+    )
+}
+
+/**
  * The session drawer's panel: everything inside the drawer, for the container's `drawer` slot.
  *
  * Size it with [modifier] (the drawer's width, full height); it pads itself by the system bars
@@ -179,6 +212,7 @@ fun HomeDrawer(
 ) {
     val density = LocalDensity.current
     val colors = OpenCodeTheme.colors
+    val isIslands = OpenCodeTheme.isIslands
     val reducedMotion = rememberReduceMotion()
     val highContrast = rememberHighContrast()
     val safe = WindowInsets.systemBars.union(WindowInsets.displayCutout)
@@ -234,7 +268,7 @@ fun HomeDrawer(
     val sessionListStored by remember { shared(ExperimentalFeature.sessionList.key).flow }.collectAsState()
     val sessionListOn = ExperimentalFeature.sessionList.isActive(sessionListStored)
     val listsOneProject by store.observe { it.drawerProject != null }
-    BackHandler(enabled = sessionListOn && listsOneProject && isDrawerVisible) { store.send(HomeFeature.Action.DrawerProjectChanged(null)) }
+    BackHandler(enabled = !isIslands && sessionListOn && listsOneProject && isDrawerVisible) { store.send(HomeFeature.Action.DrawerProjectChanged(null)) }
     BackHandler(enabled = isDrawerVisible && viewState.search.isSearching) { viewState.endSearch() }
     // The Archived page: back (system back, or once the selection has ended) returns to the list,
     // and a predictive back drag moves the page with the finger.
@@ -291,14 +325,24 @@ fun HomeDrawer(
         listed
     }
     val canCreate = !disconnected && !rejected && switchingTo == null
-    val tree = !sessionListOn || grouping == SessionListGrouping.Project
+    val sessionList = resolveDrawerSessionListOptions(
+        isIslands = isIslands,
+        sessionListOn = sessionListOn,
+        grouping = grouping,
+        showsOpen = showsOpen,
+        otherServers = otherServers,
+    )
+    val selectionConfig = isIslands to (sessionList?.projectTree == true)
+    val shownSelectionConfig = remember { arrayOfNulls<Pair<Boolean, Boolean>>(1) }
+    SideEffect {
+        val previous = shownSelectionConfig[0]
+        if (previous != null && previous != selectionConfig && selection.isActive) {
+            selection.clearSelectionPreservingPendingDelete()
+        }
+        shownSelectionConfig[0] = selectionConfig
+    }
     val inputs = DrawerListInputs(
-        sessionList = DrawerSessionListOptions(
-            showsOpen = !tree && showsOpen,
-            grouping = if (sessionListOn) grouping else SessionListGrouping.Project,
-            otherServers = if (sessionListOn) otherServers else emptyList(),
-            projectTree = tree,
-        ),
+        sessionList = sessionList,
         canCreateSession = canCreate,
         selectedSessionID = selectedSessionID,
         reducedMotion = reducedMotion,
@@ -404,7 +448,37 @@ fun HomeDrawer(
                         DrawerSelectionBar(count = shownCount, onClose = selection::clear, actions = main, overflow = overflow)
                     },
                 ) {
-                    if (viewState.search.isSearching) {
+                    if (isIslands) {
+                        if (viewState.search.isSearching) {
+                            DrawerSearchPill(
+                                state = viewState.search,
+                                text = search,
+                                onTextChange = { store.send(HomeFeature.Action.SearchChanged(it)) },
+                                reducedMotion = reducedMotion,
+                                onEnd = viewState::endSearch,
+                                keyboardHold = viewState.keyboardHold,
+                            )
+                        } else {
+                            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                                ServerFlowTitle(
+                                    store = store,
+                                    onManage = viewState::manageServers,
+                                    modifier = Modifier.weight(1f).padding(start = DrawerMetrics.textInset),
+                                )
+                                if (phoneDrawer) OpenCodeIconButton(
+                                    SFSymbol.Xmark,
+                                    contentDescription = stringResource(R.string.drawer_close_description),
+                                    onClick = viewState::closeSessionDrawer,
+                                    style = OpenCodeIconButtonStyle.Standard,
+                                )
+                            }
+                        }
+                    } else {
+                        val titleModifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = DrawerMetrics.textInset, end = DrawerSearchPillDefaults.size + DrawerTunables.searchGap)
+                            .drawerSearchTitleFade(viewState.search)
+                        ServerFlowTitle(store = store, onManage = viewState::manageServers, modifier = titleModifier)
                         DrawerSearchPill(
                             state = viewState.search,
                             text = search,
@@ -413,20 +487,6 @@ fun HomeDrawer(
                             onEnd = viewState::endSearch,
                             keyboardHold = viewState.keyboardHold,
                         )
-                    } else {
-                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                            ServerFlowTitle(
-                                store = store,
-                                onManage = viewState::manageServers,
-                                modifier = Modifier.weight(1f).padding(start = DrawerMetrics.textInset),
-                            )
-                            if (phoneDrawer) OpenCodeIconButton(
-                                SFSymbol.Xmark,
-                                contentDescription = stringResource(R.string.drawer_close_description),
-                                onClick = viewState::closeSessionDrawer,
-                                style = OpenCodeIconButtonStyle.Standard,
-                            )
-                        }
                     }
                 }
             }
@@ -500,8 +560,14 @@ fun HomeDrawer(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DrawerNewSessionButton(enabled = canCreate, onClick = viewState::startNewSessionFromDrawer, modifier = Modifier.weight(1f))
-                DrawerFooterTrailing(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
+                if (isIslands) {
+                    DrawerNewSessionButton(enabled = canCreate, onClick = viewState::startNewSessionFromDrawer, modifier = Modifier.weight(1f))
+                    DrawerFooterTrailing(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
+                } else {
+                    DrawerNewSessionButton(enabled = canCreate, onClick = viewState::startNewSessionFromDrawer)
+                    Spacer(Modifier.weight(1f))
+                    DrawerFooterTrailing(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
+                }
             }
             }
         }
@@ -565,9 +631,12 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit, modifi
     val rise = DrawerTunables.footerGlyphRise.value * glyph / 17f
     val tint = if (enabled) colors.text else colors.tertiaryText
     val newSession = stringResource(R.string.drawer_new_session)
+    val isIslands = OpenCodeTheme.isIslands
     Surface(
-        shape = RoundedCornerShape(OpenCodeRadius.panel),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(if (isIslands) OpenCodeTheme.panelRadius else OpenCodeRadius.panel),
+        color = if (isIslands) MaterialTheme.colorScheme.surfaceContainerHigh else OpenCodeSurfaces.color,
+        border = if (isIslands) null else OpenCodeSurfaces.border,
+        shadowElevation = if (isIslands) 0.dp else OpenCodeSurfaces.raisedShadow,
         contentColor = tint,
         modifier = modifier
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
@@ -585,7 +654,7 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit, modifi
                 .heightIn(min = DrawerTunables.footerHeight)
                 .padding(start = max(4f, (height - glyph) / 2 - bearing).dp, end = DrawerTunables.footerPadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = if (isIslands) Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(6.dp),
         ) {
             OpenCodeIcon(
                 SFSymbol.SquareAndPencil,
@@ -599,7 +668,7 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit, modifi
                 style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium),
                 color = tint,
                 maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                overflow = if (isIslands) androidx.compose.ui.text.style.TextOverflow.Ellipsis else androidx.compose.ui.text.style.TextOverflow.Clip,
             )
         }
     }
@@ -650,7 +719,7 @@ private fun DrawerFooterTrailing(
             }
         }
         Surface(
-            shape = RoundedCornerShape(OpenCodeRadius.panel),
+            shape = RoundedCornerShape(OpenCodeTheme.panelRadius),
             color = OpenCodeSurfaces.color,
             border = OpenCodeSurfaces.border,
             shadowElevation = OpenCodeSurfaces.raisedShadow,

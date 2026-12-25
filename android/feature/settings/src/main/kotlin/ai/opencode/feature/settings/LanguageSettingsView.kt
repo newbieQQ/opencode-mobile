@@ -32,7 +32,7 @@ import java.util.Locale
 
 /** The app's own language, or null when it follows the system. */
 @Composable
-private fun rememberAppLanguage(): Locale? {
+internal fun rememberAppLanguage(): Locale? {
     val locales = LocalConfiguration.current.locales
     return remember(locales) { dependency(AppLanguageClient).current() }
 }

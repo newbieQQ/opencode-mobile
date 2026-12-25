@@ -40,6 +40,8 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -91,7 +93,7 @@ fun OpenCodeTheme(
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = motionScheme,
-            shapes = OpenCodeShapes,
+            shapes = if (theme.isIslands) OpenCodeIslandsShapes else OpenCodeShapes,
             typography = OpenCodeTypography,
             content = content,
         )
@@ -242,6 +244,21 @@ object OpenCodeTheme {
     /** Material roles. */
     val colorScheme: ColorScheme
         @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme
+
+    val isIslands: Boolean
+        @Composable @ReadOnlyComposable get() = colors.theme.isIslands
+
+    /** Panel corner radius: 14 dp in islands, the native panel radius otherwise. */
+    val panelRadius: Dp
+        @Composable @ReadOnlyComposable get() = if (isIslands) 14.dp else OpenCodeRadius.panel
+
+    /** Drawer trailing corner radius: 24 dp in islands, 16 dp otherwise. */
+    val drawerCornerRadius: Dp
+        @Composable @ReadOnlyComposable get() = if (isIslands) 24.dp else 16.dp
+
+    /** Gap between islands panels: 5 dp in islands, none otherwise. */
+    val islandGap: Dp
+        @Composable @ReadOnlyComposable get() = if (isIslands) 5.dp else 0.dp
 
     val textStyles: OpenCodeTextStyles get() = OpenCodeTextStyles
 }

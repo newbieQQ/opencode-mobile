@@ -50,6 +50,37 @@ scripts/check.sh                 # assemble, lint and unit tests for every modul
 
 Needs JDK 17 and the Android SDK with platform 37.
 
+## MYOC GitHub cloud builds and update policy
+
+This checkout does not require a local Android SDK or Gradle installation. Local verification
+is limited to non-compiling static checks: `py -3 scripts/translations.py all`, palette
+colour-contrast checks, and `git diff --check`.
+
+The cloud flow on the MYOC `main` branch (the push target for this checkout) is:
+
+1. **Push to `main`.** An ordinary `main` push does not trigger `ci.yml` automatically and
+   does not build or release an Android APK.
+2. **Full CI quality gate.** Manually dispatch `.github/workflows/ci.yml`
+   (`workflow_dispatch`) for the target commit. It runs the full Android gate via
+   `scripts/check.sh`: translations, `assembleDebug`, `lintDebug` and `testDebugUnitTest`
+   for every module, including `:core:testDebugUnitTest`. A manual `ci.yml` run also checks
+   `relay/` and does not publish the `android/dev-latest` pre-release (that runs only for a
+   `push` to `dev`).
+3. **Unsigned MYOC APK.** After the CI gate passes, manually dispatch
+   `.github/workflows/myoc-android.yml` for the same commit with the default
+   `publish_release = false` and an empty `version`. It derives
+   `0.0.1-dev.<7-character short SHA>` and runs translations, the `settings`, `drawer` and
+   `app` unit tests, `settings` lint and `:app:assembleRelease`. It uploads
+   `MYOC-V<version>-Android-unsigned.apk` as artifact `MYOC-Android-unsigned` (retained 5
+   days). It does **not** run `:core:testDebugUnitTest` and does not publish a release.
+4. **Formal signing and GitHub Release.** This is a separate authorization. Dispatch
+   `myoc-android.yml` on `refs/heads/main` with `publish_release = true` and an increasing
+   `X.Y.Z` version, or push a `vX.Y.Z`, `VX.Y.Z` or `android/vX.Y.Z` tag. The protected
+   `myoc-release` environment signs with the existing keystore, verifies the certificate
+   SHA-256 fingerprint, and publishes `MYOC-V<version>-Android.apk` with its `.sha256` to
+   GitHub Releases for the in-app updater. Do not change the workflows' signing or trigger
+   policy without approval.
+
 ## License
 
 OpenCode Android is licensed under the [MIT License](../LICENSE).

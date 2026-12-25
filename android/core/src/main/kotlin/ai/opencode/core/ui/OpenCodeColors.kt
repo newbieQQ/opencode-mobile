@@ -99,6 +99,52 @@ class OpenCodeColors(
         else -> bodyTextResolver(tone)
     }
 
+    /** A copy of these colours with [canvas] replaced; every other role and [bodyText] stays the same. */
+    fun withCanvas(canvas: Color): OpenCodeColors {
+        if (canvas == this.canvas) return this
+        return OpenCodeColors(
+            theme = theme,
+            isDark = isDark,
+            highContrast = highContrast,
+            strongBorders = strongBorders,
+            variant = variant,
+            canvas = canvas,
+            groupedCanvas = groupedCanvas,
+            groupedCard = groupedCard,
+            codeBand = codeBand,
+            userBubble = userBubble,
+            inlineCodeFill = inlineCodeFill,
+            text = text,
+            strongText = strongText,
+            secondaryText = secondaryText,
+            tertiaryText = tertiaryText,
+            defaultBodyText = defaultBodyText,
+            border = border,
+            accent = accent,
+            sendButtonBackground = sendButtonBackground,
+            sendButtonForeground = sendButtonForeground,
+            link = link,
+            signal = signal,
+            selection = selection,
+            onSelection = onSelection,
+            focusRing = focusRing,
+            rowDivider = rowDivider,
+            syntaxKeyword = syntaxKeyword,
+            syntaxString = syntaxString,
+            syntaxNumber = syntaxNumber,
+            syntaxComment = syntaxComment,
+            syntaxType = syntaxType,
+            diffAddedFill = diffAddedFill,
+            diffRemovedFill = diffRemovedFill,
+            diffAddedText = diffAddedText,
+            diffRemovedText = diffRemovedText,
+            destructive = destructive,
+            danger = danger,
+            warning = warning,
+            bodyTextResolver = bodyTextResolver,
+        )
+    }
+
     companion object {
         /** Resolves every semantic colour for [theme], [isDark] and [highContrast]. */
         fun resolve(theme: AppTheme, isDark: Boolean, highContrast: Boolean = false, strongBorders: Boolean = highContrast): OpenCodeColors {
@@ -123,6 +169,7 @@ class OpenCodeColors(
                 canvas = v.canvas.color,
                 groupedCanvas = (if (isDark) v.canvas else v.canvasWeak).color,
                 groupedCard = when {
+                    theme == AppTheme.Islands && isDark && !highContrast -> BrandPalette.islandsDarkCardSurface
                     !isDark -> v.canvas
                     !system && highContrast -> v.surfaceStrong
                     else -> v.userBubble
@@ -143,12 +190,14 @@ class OpenCodeColors(
                 signal = v.link.color,
                 selection = when {
                     theme == AppTheme.OpenCode -> DesktopAccent.bgAccent
+                    theme == AppTheme.Islands -> if (isDark) BrandPalette.islandsDarkSelection.color else v.accent.color
                     system -> v.link.color
                     else -> v.accent.color
                 },
-                onSelection = if (theme == AppTheme.OpenCode || system) Color.White else v.accent.highContrastForeground.color,
+                onSelection = if (theme == AppTheme.OpenCode || theme == AppTheme.Islands || system) Color.White else v.accent.highContrastForeground.color,
                 focusRing = when {
                     theme == AppTheme.OpenCode -> DesktopAccent.borderFocus
+                    theme == AppTheme.Islands -> v.link.color
                     system -> v.link.color
                     else -> v.accent.color
                 },
@@ -215,7 +264,11 @@ fun OpenCodeColors.toColorScheme(): ColorScheme {
     val error = if (system) SystemColors.red(isDark) else v.diffRemovedText
     val container = v.canvasWeak.mixedInOklab(v.userBubble, 0.5)
     // Desktop floating surfaces (sheets, menus, popovers): white in light, a step up in dark.
-    val floatingSurface = if (isDark) v.darkFloatingFill() else canvas
+    val floatingSurface = when {
+        theme == AppTheme.Islands && isDark -> BrandPalette.islandsDarkCardSurface
+        isDark -> v.darkFloatingFill()
+        else -> canvas
+    }
     val primaryContainer = canvas.mixedInOklab(accent, 0.22)
     val errorContainer = (if (system) SystemColors.red(isDark).withAlpha(0.14) else v.glassDiffRemovedFill).composited(canvas)
     val surfaceBright = if (isDark) v.surfaceStrong else canvas

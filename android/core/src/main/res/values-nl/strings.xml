@@ -38,6 +38,7 @@
 
     <!-- Themes and appearance -->
     <string name="core_theme_system_title">Systeem</string>
+    <string name="core_theme_islands_title">Eilanden</string>
     <string name="core_appearance_color_scheme_system_title">Systeem</string>
     <string name="core_appearance_color_scheme_light_title">Licht</string>
     <string name="core_appearance_color_scheme_dark_title">Donker</string>

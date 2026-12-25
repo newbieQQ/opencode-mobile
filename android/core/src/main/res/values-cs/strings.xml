@@ -38,6 +38,7 @@
 
     <!-- Themes and appearance -->
     <string name="core_theme_system_title">Systém</string>
+    <string name="core_theme_islands_title">Ostrovy</string>
     <string name="core_appearance_color_scheme_system_title">Systém</string>
     <string name="core_appearance_color_scheme_light_title">Světlo</string>
     <string name="core_appearance_color_scheme_dark_title">Tmavý</string>

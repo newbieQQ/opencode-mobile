@@ -38,6 +38,7 @@
 
     <!-- Themes and appearance -->
     <string name="core_theme_system_title">ລະບົບ</string>
+    <string name="core_theme_islands_title">ເກາະ</string>
     <string name="core_appearance_color_scheme_system_title">ລະບົບ</string>
     <string name="core_appearance_color_scheme_light_title">ແສງສະຫວ່າງ</string>
     <string name="core_appearance_color_scheme_dark_title">ມືດ</string>

@@ -6,6 +6,7 @@ import ai.opencode.core.ui.AppTheme
 import ai.opencode.core.ui.OpenCodeColors
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconSize
+import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
@@ -32,6 +33,7 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -585,9 +587,17 @@ private fun EmptyPinHeader(progress: Float, headerHeight: Dp) {
 /** Where shortcut symbols stop growing. */
 internal const val XXXL_FONT_SCALE = 23f / 17f
 
+/** True inside a docked islands sidebar card, whose drawer sits on the floating card surface. */
+internal val LocalDockedIslandDrawer = compositionLocalOf { false }
+
 /**
  * The drawer's canvas: the desktop sidebar's `--v2-background-bg-deep`, a step off the session's
  * canvas. The System theme keeps the plain canvas (its dynamic colours have no such step).
  */
 val OpenCodeColors.drawerCanvas: Color
-    get() = if (theme == AppTheme.System) canvas else variant.canvasWeak.color
+    @Composable @ReadOnlyComposable
+    get() = when {
+        LocalDockedIslandDrawer.current && theme.isIslands -> OpenCodeSurfaces.color
+        theme == AppTheme.System -> canvas
+        else -> variant.canvasWeak.color
+    }

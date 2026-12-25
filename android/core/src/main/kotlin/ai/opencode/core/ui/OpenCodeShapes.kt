@@ -60,6 +60,15 @@ val OpenCodeShapes = Shapes(
     extraLarge = RoundedCornerShape(OpenCodeRadius.sheet),
 )
 
+/** The islands theme's rounder shape scale: 6, 8, 12, 14, 20. */
+val OpenCodeIslandsShapes = Shapes(
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(14.dp),
+    extraLarge = RoundedCornerShape(20.dp),
+)
+
 /**
  * Port of `GlassGeometry`: a rounded rectangle's radius is at most half its height. Clamp
  * hand-computed animated shapes with this.

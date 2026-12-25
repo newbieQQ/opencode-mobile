@@ -6,6 +6,7 @@ import ai.opencode.core.motion.SpringSolver
 import ai.opencode.core.motion.motionFrameLoop
 import ai.opencode.core.motion.rememberFrameDurationSeconds
 import ai.opencode.core.store.StoreOf
+import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.rememberAccessibilityFocusRequest
 import ai.opencode.feature.drawer.DrawerListFooter
 import ai.opencode.feature.drawer.HomeFeature
@@ -389,21 +390,33 @@ fun DrawerListView(
         }
     }
 
-    val tree = inputs.sessionList?.projectTree == true && model.search.isEmpty()
-    var collapsedProjects by remember(model.serverID) { mutableStateOf(emptySet<String>()) }
-    var pinsExpanded by remember(model.serverID) { mutableStateOf(true) }
-    var hiddenExpanded by remember(model.serverID) { mutableStateOf(false) }
-    var locateID by remember(model.serverID) { mutableStateOf<String?>(null) }
+    val isIslands = OpenCodeTheme.isIslands
+    val projectTree = inputs.sessionList?.projectTree == true
+    val tree = projectTree && model.search.isEmpty()
+    var collapsedProjects by remember(model.serverID, isIslands, projectTree) { mutableStateOf(emptySet<String>()) }
+    var pinsExpanded by remember(model.serverID, isIslands, projectTree) { mutableStateOf(true) }
+    var hiddenExpanded by remember(model.serverID, isIslands, projectTree) { mutableStateOf(false) }
+    var locateID by remember(model.serverID, isIslands, projectTree) { mutableStateOf<String?>(null) }
+    val drawerMode = isIslands to projectTree
+    val shownDrawerMode = remember(model.serverID) { arrayOfNulls<Pair<Boolean, Boolean>>(1) }
+    LaunchedEffect(model.serverID, drawerMode) {
+        val previous = shownDrawerMode[0]
+        shownDrawerMode[0] = drawerMode
+        if (previous != null && previous != drawerMode) {
+            locateID = null
+            listState.scrollToItem(0)
+        }
+    }
     val activeDraft = model.activeDraft
-    LaunchedEffect(model.serverID, activeDraft) {
+    LaunchedEffect(model.serverID, isIslands, projectTree, activeDraft) {
         if (activeDraft != null) collapsedProjects = collapsedProjects - activeDraft.projectID
     }
     val selectedPin = inputs.selectedSessionID?.let { model.rows[it] }
         ?.takeIf { tree && it.selected && it.isPinnedSection && !it.hidden }
-    LaunchedEffect(model.serverID, selectedPin?.session?.id, selectedPin?.groupID) {
+    LaunchedEffect(model.serverID, isIslands, projectTree, selectedPin?.session?.id, selectedPin?.groupID) {
         selectedPin?.groupID?.let { collapsedProjects = collapsedProjects - it }
     }
-    LaunchedEffect(model.serverID) {
+    LaunchedEffect(model.serverID, isIslands, projectTree) {
         val prefix = model.serverID + "|"
         var previous = homeState.value.pinnedSessionKeys.toSet()
         snapshotFlow { homeState.value.pinnedSessionKeys }.collect { keys ->
@@ -413,7 +426,7 @@ fun DrawerListView(
     }
     val visibleItems = remember(model, collapsedProjects, pinsExpanded, hiddenExpanded, tree) {
         if (model.search.isNotEmpty()) model.items else model.items.filter { item ->
-            if (item is DrawerListItem.ProjectMessage) return@filter item.projectID !in collapsedProjects
+            if (item is DrawerListItem.ProjectMessage) return@filter !tree || item.projectID !in collapsedProjects
             if (item !is DrawerListItem.Session) return@filter true
             val row = model.rows[item.id] ?: return@filter false
             when {
@@ -426,7 +439,7 @@ fun DrawerListView(
         }
     }
     val locateFocus = rememberAccessibilityFocusRequest(locateID)
-    LaunchedEffect(model.serverID, locateID) {
+    LaunchedEffect(model.serverID, isIslands, projectTree, locateID) {
         val id = locateID ?: return@LaunchedEffect
         val target = visibleItems.indexOf(DrawerListItem.Session(id, inProject = true))
         if (target >= 0) {
@@ -543,6 +556,7 @@ fun DrawerListView(
                             isScope = item.isScope,
                             onBack = { store.send(HomeFeature.Action.DrawerProjectChanged(null)) },
                             onNewSession = directory?.let { { currentActions.newSessionInProject(it) } },
+                            islands = isIslands,
                             expanded = !tree || item.projectID !in collapsedProjects,
                             toggle = if (!tree) null else ({
                                 collapsedProjects = if (item.projectID in collapsedProjects) collapsedProjects - item.projectID
@@ -552,7 +566,7 @@ fun DrawerListView(
                     }
                     is DrawerListItem.ShowAll -> current.projects[item.projectID]?.let { group ->
                         val server = if (group.remote) group.server else null
-                        DrawerListShowAllRow(group.project, onClick = { store.send(HomeFeature.Action.DrawerProjectChanged(group.project, server)) })
+                        DrawerListShowAllRow(group.project, onClick = { store.send(HomeFeature.Action.DrawerProjectChanged(group.project, server)) }, islands = isIslands)
                     }
                     is DrawerListItem.Session -> {
                         val source = current.rows[item.id] ?: return@itemsIndexed
@@ -579,6 +593,7 @@ fun DrawerListView(
                             }) else null,
                             located = item.inProject && item.id == locateID,
                             canMovePin = !row.hidden || current.search.isNotEmpty(),
+                            islands = isIslands,
                         )
                     }
                 }

@@ -38,6 +38,7 @@
 
     <!-- Themes and appearance -->
     <string name="core_theme_system_title">ប្រព័ន្ធ</string>
+    <string name="core_theme_islands_title">កោះ</string>
     <string name="core_appearance_color_scheme_system_title">ប្រព័ន្ធ</string>
     <string name="core_appearance_color_scheme_light_title">ពន្លឺ</string>
     <string name="core_appearance_color_scheme_dark_title">ងងឹត</string>

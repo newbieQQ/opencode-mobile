@@ -122,11 +122,16 @@ fun HomeView(
 
     val settingsShown by store.observe { it.settings != null }
     val settingsAtRoot by store.observe { it.settings?.path?.isEmpty() ?: true }
+    val isIslands = OpenCodeTheme.isIslands
     BoxWithConstraints(modifier.fillMaxSize()) {
         // A large window lists the sessions in a sidebar beside the session and floats
         // Settings over them; anything smaller slides the phone's drawer under it.
         val usesSidebar = maxWidth >= SidebarMetrics.minimumWindowWidth && maxHeight >= SidebarMetrics.minimumWindowHeight
-        val drawerWidth = if (usesSidebar) SidebarMetrics.width else min(maxWidth * 0.89f, 390.dp)
+        val drawerWidth = when {
+            usesSidebar -> SidebarMetrics.width
+            isIslands -> min(maxWidth * 0.89f, 390.dp)
+            else -> min(maxWidth - 56.dp, 360.dp)
+        }
         SettingsPresentation(
             isShown = settingsShown,
             atRoot = settingsAtRoot,

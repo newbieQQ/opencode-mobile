@@ -60,6 +60,7 @@ object OpenCodeSurfaces {
  */
 val OpenCodeColors.floating: Color
     get() = when {
+        theme == AppTheme.Islands && isDark -> BrandPalette.islandsDarkCardSurface.color
         !isDark -> canvas
         theme == AppTheme.System -> codeBand.copy(alpha = 1f)
         else -> variant.darkFloatingFill().color

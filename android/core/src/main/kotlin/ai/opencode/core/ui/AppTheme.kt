@@ -24,6 +24,7 @@ import kotlinx.serialization.Serializable
 enum class AppTheme(val rawValue: String, private val brandTitle: String?) {
     @SerialName("system") System("system", null),
     @SerialName("oc-2") OpenCode("oc-2", "OpenCode"),
+    @SerialName("islands") Islands("islands", null),
     @SerialName("alabaster") Alabaster("alabaster", "Alabaster"),
     @SerialName("amoled") Amoled("amoled", "AMOLED"),
     @SerialName("aura") Aura("aura", "Aura"),
@@ -74,8 +75,15 @@ enum class AppTheme(val rawValue: String, private val brandTitle: String?) {
 
     val id: String get() = rawValue
 
-    /** Brand names stay as they are; only System is translated. */
-    val title: String get() = brandTitle ?: localized(R.string.core_theme_system_title)
+    val isIslands: Boolean get() = this == Islands
+
+    /** Brand names stay as they are; only System and Islands are translated. */
+    val title: String
+        get() = when (this) {
+            System -> localized(R.string.core_theme_system_title)
+            Islands -> localized(R.string.core_theme_islands_title)
+            else -> requireNotNull(brandTitle)
+        }
 
     companion object {
         fun fromRawValue(rawValue: String): AppTheme? = entries.firstOrNull { it.rawValue == rawValue }
@@ -409,6 +417,7 @@ object ThemePalette {
     fun definition(theme: AppTheme): ThemeDefinition = when (theme) {
         AppTheme.System -> system
         AppTheme.OpenCode -> BrandPalette.opencode
+        AppTheme.Islands -> BrandPalette.islands
         AppTheme.Alabaster -> alabaster
         AppTheme.Amoled -> amoled
         AppTheme.Aura -> aura

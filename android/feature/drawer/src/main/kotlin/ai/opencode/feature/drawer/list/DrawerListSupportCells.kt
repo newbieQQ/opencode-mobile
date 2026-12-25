@@ -4,6 +4,8 @@ import ai.opencode.core.ui.OpenCodeIconButton
 import ai.opencode.core.ui.OpenCodeIconButtonStyle
 import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeMinTapTarget
+import ai.opencode.core.ui.OpenCodeRadius
+import ai.opencode.feature.drawer.icons.ProjectAvatarPalette
 import ai.opencode.feature.drawer.style.drawerCanvas
 import ai.opencode.core.R as CoreR
 import ai.opencode.core.motion.MotionPhase
@@ -44,6 +46,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,6 +72,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -94,6 +99,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -363,6 +369,12 @@ private fun Modifier.blockingTouches(): Modifier = pointerInput(Unit) {
     }
 }
 
+/** Session List Options: the tint a project's chip and rail take from its colour. */
+internal fun projectGroupTint(project: OpenCodeProject?, isDark: Boolean): Color {
+    val palette = ProjectAvatarPalette.resolve(project?.icon?.color, isDark)
+    return if (isDark) palette.border else palette.background
+}
+
 private fun Modifier.disclosure(expanded: Boolean, toggle: () -> Unit) =
     clickable(role = Role.Button, onClick = toggle)
         .heightIn(min = OpenCodeMinTapTarget)
@@ -399,10 +411,61 @@ fun DrawerListProjectHeaderCell(
     /** Null for another server's project, which has no + here. */
     onNewSession: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    islands: Boolean = true,
     expanded: Boolean = true,
     toggle: (() -> Unit)? = null,
 ) {
     val colors = OpenCodeTheme.colors
+    if (!islands) {
+        val tint = projectGroupTint(project, colors.isDark)
+        Row(
+            modifier
+                .fillMaxWidth()
+                .padding(top = if (isScope) 14.dp else 4.dp)
+                .padding(start = if (isScope) DrawerMetrics.rowEdge - 4.dp else DrawerMetrics.leadingEdge, end = DrawerMetrics.rowEdge - 6.dp)
+                .heightIn(min = OpenCodeMinTapTarget)
+                .testTag("drawer-project-${project.id}"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (isScope) {
+                OpenCodeIconButton(
+                    SFSymbol.ChevronLeft,
+                    contentDescription = stringResource(R.string.drawer_all_projects),
+                    onClick = onBack,
+                    style = OpenCodeIconButtonStyle.Standard,
+                    iconSize = 20.dp,
+                )
+            }
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    project.name,
+                    style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .background(tint.copy(alpha = 0.22f), RoundedCornerShape(OpenCodeRadius.sm))
+                        .border(1.dp, tint.copy(alpha = 0.8f), RoundedCornerShape(OpenCodeRadius.sm))
+                        .padding(horizontal = 9.dp, vertical = 4.dp)
+                        .semantics { heading() },
+                )
+                if (serverLabel != null) DrawerListServerLabel(serverLabel, Modifier.padding(start = 8.dp, end = 12.dp))
+            }
+            if (onNewSession != null) {
+                CompositionLocalProvider(LocalContentColor provides colors.secondaryText) {
+                    OpenCodeIconButton(
+                        SFSymbol.Plus,
+                        contentDescription = stringResource(R.string.drawer_new_session_in_project, project.name),
+                        onClick = onNewSession,
+                        style = OpenCodeIconButtonStyle.Standard,
+                        iconSize = 20.dp,
+                    )
+                }
+            }
+        }
+        return
+    }
     Row(
         modifier
             .fillMaxWidth()
@@ -495,11 +558,24 @@ fun DrawerListServerLabel(name: String, modifier: Modifier = Modifier) {
 
 /** Session List Options: under a project's first sessions, to list the project alone. */
 @Composable
-fun DrawerListShowAllRow(project: OpenCodeProject, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun DrawerListShowAllRow(project: OpenCodeProject, onClick: () -> Unit, modifier: Modifier = Modifier, islands: Boolean = true) {
     val colors = OpenCodeTheme.colors
+    val rail = if (!islands) projectGroupTint(project, colors.isDark).copy(alpha = 0.8f) else null
     Row(
         modifier
             .fillMaxWidth()
+            .then(rail?.let { railColor ->
+                Modifier.drawBehind {
+                    val railWidth = DrawerListSessionCell.railWidth.toPx()
+                    val railStart = DrawerListSessionCell.railStart.toPx()
+                    val railX = if (layoutDirection == LayoutDirection.Rtl) size.width - railStart - railWidth else railStart
+                    drawRect(
+                        railColor,
+                        topLeft = Offset(railX, 0f),
+                        size = Size(railWidth, size.height),
+                    )
+                }
+            } ?: Modifier)
             .padding(start = DrawerListSessionCell.groupedRowEdge, end = DrawerMetrics.rowEdge)
             .clip(RoundedCornerShape(DrawerMetrics.rowCornerRadius))
             .clickable(role = Role.Button, onClick = onClick)
