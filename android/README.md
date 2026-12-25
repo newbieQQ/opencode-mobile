@@ -58,8 +58,9 @@ colour-contrast checks, and `git diff --check`.
 
 The cloud flow on the MYOC `main` branch (the push target for this checkout) is:
 
-1. **Push to `main`.** An ordinary `main` push does not trigger `ci.yml` automatically and
-   does not build or release an Android APK.
+1. **Merge into `main` before pushing.** All changes must be merged into the `main` branch
+   before pushing to `origin`; then push `main`. An ordinary `main` push does not trigger
+   `ci.yml` automatically and does not build or release an Android APK.
 2. **Full CI quality gate.** Manually dispatch `.github/workflows/ci.yml`
    (`workflow_dispatch`) for the target commit. It runs the full Android gate via
    `scripts/check.sh`: translations, `assembleDebug`, `lintDebug` and `testDebugUnitTest`

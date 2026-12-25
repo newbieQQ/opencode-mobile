@@ -10,6 +10,10 @@ CI (`.github/workflows/ci.yml` at the repo root) runs `scripts/check.sh` on ever
 `.github/workflows/android-release.yml` releases `dev` to Google Play at noon and 6 p.m. Central; run it
 by hand to release sooner (`gh workflow run android-release.yml --ref dev -f bump=patch`).
 
+For the MYOC fork, the default and push branch is `main`: all changes must be merged into the
+`main` branch before pushing to `origin`. The upstream `dev` / Google Play flow above is kept as
+reference.
+
 ## The iOS app is a reference
 
 - The app started as a port of the iOS app, and most of its code still mirrors it. Android may
@@ -246,6 +250,8 @@ Add a new library only with a one-line justification here.
   commit to `dev` directly), one coherent change per commit. The message says what changed,
   why, and what was verified (commands run, emulator checks); call out removed or replaced
   behaviour.
+- MYOC fork rule: all changes must be merged into the `main` branch before pushing to
+  `origin`; the upstream `dev` PR flow above is kept as reference.
 - PRs that change visuals should include videos or images of the change.
 - In this shared checkout stage only the files you own (`git add <paths>`), never `git add -A`.
   Don't amend, rebase, stash, or reset other agents' work.

@@ -9,5 +9,6 @@ work in before changing it; each keeps its own rules, specs and verification.
 - Packages: `packages/*`
 
 - Default branch is `dev`. The apps release by per project tags (`ios/v*`, `android/v*`); the relay deploys from `dev` and `production`.
+- MYOC fork rule: the default and push branch is `main`. All changes must be merged into the `main` branch before pushing to `origin`; the upstream `dev`/Google Play flow above is kept as reference.
 - Push notifications are native in OpenCode (`packages/core/src/push` in anomalyco/opencode). A change
   to the wire format touches that, `relay`, and both apps together.
