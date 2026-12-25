@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">Στρέψτε την κάμερα στον κωδικό QR</string>
     <string name="settings_pairing_paste_link">Επικόλληση συνδέσμου ζευγοποίησης</string>
     <string name="settings_pairing_computer_hint">Στον υπολογιστή σας, ανοίξτε τις Ρυθμίσεις → Ζευγοποίηση του OpenCode ή εκτελέστε %1$s σε ένα τερματικό.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Έλεγχος για ενημερώσεις</string>
+    <string name="settings_update_checking">Έλεγχος για ενημερώσεις…</string>
+    <string name="settings_update_up_to_date">Έχετε την πιο πρόσφατη έκδοση</string>
+    <string name="settings_update_available_summary">Διατίθεται το MYOC %1$s</string>
+    <string name="settings_update_failed">Δεν ήταν δυνατός ο έλεγχος ενημερώσεων. Πατήστε για νέα προσπάθεια.</string>
+    <string name="settings_update_badge">Ενημέρωση</string>
+    <string name="settings_update_dialog_title">Διατίθεται το MYOC %1$s</string>
+    <string name="settings_update_dialog_message">Μια νέα έκδοση του MYOC (%1$s) είναι διαθέσιμη στο GitHub Releases.</string>
+    <string name="settings_update_dialog_download">Λήψη MYOC</string>
+    <string name="settings_update_dialog_later">Αργότερα</string>
 </resources>

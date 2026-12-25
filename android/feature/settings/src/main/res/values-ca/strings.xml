@@ -324,4 +324,16 @@
     <string name="settings_pairing_point_camera">Apunta la càmera al codi QR</string>
     <string name="settings_pairing_paste_link">Enganxa l\'enllaç d\'aparellament</string>
     <string name="settings_pairing_computer_hint">A l\'ordinador, obre Configuració → Aparellament d\'OpenCode, o executa %1$s en un terminal.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Comprova les actualitzacions</string>
+    <string name="settings_update_checking">S’estan comprovant les actualitzacions…</string>
+    <string name="settings_update_up_to_date">Esteu al dia</string>
+    <string name="settings_update_available_summary">Hi ha disponible MYOC %1$s</string>
+    <string name="settings_update_failed">No s’han pogut comprovar les actualitzacions. Toqueu per tornar-ho a provar.</string>
+    <string name="settings_update_badge">Actualització</string>
+    <string name="settings_update_dialog_title">MYOC %1$s disponible</string>
+    <string name="settings_update_dialog_message">Hi ha una versió nova de MYOC (%1$s) disponible a GitHub Releases.</string>
+    <string name="settings_update_dialog_download">Baixa MYOC</string>
+    <string name="settings_update_dialog_later">Més tard</string>
 </resources>

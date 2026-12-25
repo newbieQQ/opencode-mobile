@@ -324,4 +324,16 @@
     <string name="settings_pairing_point_camera">כוון את המצלמה אל קוד ה-QR</string>
     <string name="settings_pairing_paste_link">הדבק קישור צימוד</string>
     <string name="settings_pairing_computer_hint">במחשב שלך, פתח את הגדרות ← צימוד ב-OpenCode, או הרץ %1$s במסוף.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">בדיקת עדכונים</string>
+    <string name="settings_update_checking">בודק עדכונים…</string>
+    <string name="settings_update_up_to_date">הגרסה שלך מעודכנת</string>
+    <string name="settings_update_available_summary">MYOC %1$s זמין</string>
+    <string name="settings_update_failed">לא ניתן היה לבדוק עדכונים. הקישו כדי לנסות שוב.</string>
+    <string name="settings_update_badge">עדכון</string>
+    <string name="settings_update_dialog_title">MYOC %1$s זמין</string>
+    <string name="settings_update_dialog_message">גרסה חדשה של MYOC (%1$s) זמינה ב-GitHub Releases.</string>
+    <string name="settings_update_dialog_download">הורדת MYOC</string>
+    <string name="settings_update_dialog_later">מאוחר יותר</string>
 </resources>

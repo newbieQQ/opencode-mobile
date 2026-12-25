@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">Kamerani QR kodiga qarating</string>
     <string name="settings_pairing_paste_link">Juftlash havolasini joylashtirish</string>
     <string name="settings_pairing_computer_hint">Kompyuteringizda OpenCode ichida Sozlamalar → Juftlash bo‘limini oching yoki terminalda %1$s buyrug‘ini bajaring.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Yangilanishlarni tekshirish</string>
+    <string name="settings_update_checking">Yangilanishlar tekshirilmoqda…</string>
+    <string name="settings_update_up_to_date">Siz eng so‘nggi versiyadasiz</string>
+    <string name="settings_update_available_summary">MYOC %1$s mavjud</string>
+    <string name="settings_update_failed">Yangilanishlarni tekshirib bo‘lmadi. Qayta urinish uchun bosing.</string>
+    <string name="settings_update_badge">Yangilanish</string>
+    <string name="settings_update_dialog_title">MYOC %1$s mavjud</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) ning yangi versiyasi GitHub Releases da mavjud.</string>
+    <string name="settings_update_dialog_download">MYOC yuklab olish</string>
+    <string name="settings_update_dialog_later">Keyinroq</string>
 </resources>

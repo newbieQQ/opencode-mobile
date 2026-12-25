@@ -314,4 +314,16 @@
     <string name="settings_pairing_point_camera">តម្រង់កាមេរ៉ាទៅកូដ QR</string>
     <string name="settings_pairing_paste_link">បិទភ្ជាប់តំណផ្គូផ្គង</string>
     <string name="settings_pairing_computer_hint">នៅលើកុំព្យូទ័រ បើកការកំណត់ → កំពុងផ្គូផ្គង របស់ OpenCode ឬដំណើរការ %1$s ក្នុងស្ថានីយ។</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">ពិនិត្យមើលបច្ចុប្បន្នភាព</string>
+    <string name="settings_update_checking">កំពុងពិនិត្យបច្ចុប្បន្នភាព…</string>
+    <string name="settings_update_up_to_date">អ្នកកំពុងប្រើកំណែថ្មីបំផុត</string>
+    <string name="settings_update_available_summary">MYOC %1$s អាចប្រើបាន</string>
+    <string name="settings_update_failed">មិនអាចពិនិត្យបច្ចុប្បន្នភាពបានទេ។ ចុចដើម្បីព្យាយាមម្តងទៀត។</string>
+    <string name="settings_update_badge">បច្ចុប្បន្នភាព</string>
+    <string name="settings_update_dialog_title">MYOC %1$s អាចប្រើបាន</string>
+    <string name="settings_update_dialog_message">កំណែថ្មីនៃ MYOC (%1$s) មាននៅលើ GitHub Releases។</string>
+    <string name="settings_update_dialog_download">ទាញយក MYOC</string>
+    <string name="settings_update_dialog_later">ក្រោយមក</string>
 </resources>

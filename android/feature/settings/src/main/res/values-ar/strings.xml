@@ -339,4 +339,16 @@
     <string name="settings_pairing_point_camera">وجّه الكاميرا نحو رمز QR</string>
     <string name="settings_pairing_paste_link">لصق رابط الإقران</string>
     <string name="settings_pairing_computer_hint">على جهاز الكمبيوتر، افتح الإعدادات ← الإقران في OpenCode، أو شغّل %1$s في محطة طرفية.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">التحقق من التحديثات</string>
+    <string name="settings_update_checking">جارٍ التحقق من التحديثات…</string>
+    <string name="settings_update_up_to_date">أنت تستخدم أحدث إصدار</string>
+    <string name="settings_update_available_summary">يتوفر MYOC %1$s</string>
+    <string name="settings_update_failed">تعذّر التحقق من التحديثات. انقر لإعادة المحاولة.</string>
+    <string name="settings_update_badge">تحديث</string>
+    <string name="settings_update_dialog_title">MYOC %1$s متوفر</string>
+    <string name="settings_update_dialog_message">يتوفر إصدار جديد من MYOC (%1$s) على GitHub Releases.</string>
+    <string name="settings_update_dialog_download">تنزيل MYOC</string>
+    <string name="settings_update_dialog_later">لاحقًا</string>
 </resources>

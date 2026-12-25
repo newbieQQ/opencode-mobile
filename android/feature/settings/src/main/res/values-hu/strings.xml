@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">Irányítsa a kamerát a QR-kódra</string>
     <string name="settings_pairing_paste_link">Párosítási link beillesztése</string>
     <string name="settings_pairing_computer_hint">A számítógépen nyissa meg az OpenCode Beállítások → Párosítás menüjét, vagy futtassa a terminálban: %1$s.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Frissítések keresése</string>
+    <string name="settings_update_checking">Frissítések keresése…</string>
+    <string name="settings_update_up_to_date">A legújabb verzió van telepítve</string>
+    <string name="settings_update_available_summary">Elérhető a MYOC %1$s</string>
+    <string name="settings_update_failed">Nem sikerült ellenőrizni a frissítéseket. Koppintson az újrapróbálkozáshoz.</string>
+    <string name="settings_update_badge">Frissítés</string>
+    <string name="settings_update_dialog_title">Elérhető a MYOC %1$s</string>
+    <string name="settings_update_dialog_message">A MYOC (%1$s) új verziója elérhető a GitHub Releases oldalon.</string>
+    <string name="settings_update_dialog_download">MYOC letöltése</string>
+    <string name="settings_update_dialog_later">Később</string>
 </resources>

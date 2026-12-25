@@ -314,4 +314,16 @@
     <string name="settings_pairing_point_camera">པར་ཆས་ QR གསང་གྲངས་ལུ་གཏད།</string>
     <string name="settings_pairing_paste_link">ཆ་སྒྲིག་འབྲེལ་མཐུད་སྦྱར།</string>
     <string name="settings_pairing_computer_hint">ཁྱོད་ཀྱི་གློག་རིག་གུ་ OpenCode གི་སྒྲིག་སྟངས་ → ཆ་སྒྲིག་ ཁ་ཕྱེ། ཡང་ན་ ཊར་མི་ནཱལ་ནང་ %1$s གཡོག་བཀོལ།</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">དུས་གསར་བཅོས་ལ་ཞིབ་བཤེར་བྱེད་པ།</string>
+    <string name="settings_update_checking">དུས་གསར་བཅོས་ལ་ཞིབ་བཤེར་བྱེད་བཞིན་པ…</string>
+    <string name="settings_update_up_to_date">ཁྱེད་རང་དུས་གཞི་གསར་ཤོས་ལ་ཡོད།</string>
+    <string name="settings_update_available_summary">MYOC %1$s ཐོབ་ཐུབ།</string>
+    <string name="settings_update_failed">དུས་གསར་བཅོས་ལ་ཞིབ་བཤེར་བྱེད་མ་ཐུབ། བསྐྱར་ཚོད་བྱེད་པར་ཐེབས།</string>
+    <string name="settings_update_badge">དུས་གསར་བཅོས།</string>
+    <string name="settings_update_dialog_title">MYOC %1$s ཐོབ་ཐུབ།</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) གི་བཟོ་ལྟ་གསར་པ་ GitHub Releases ལ་ཐོབ་ཐུབ།</string>
+    <string name="settings_update_dialog_download">MYOC ཕབ་ལེན་བྱེད་པ།</string>
+    <string name="settings_update_dialog_later">ཤུལ་མར།</string>
 </resources>

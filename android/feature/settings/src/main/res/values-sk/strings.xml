@@ -329,4 +329,16 @@
     <string name="settings_pairing_point_camera">Namierte fotoaparát na QR kód</string>
     <string name="settings_pairing_paste_link">Prilepiť odkaz na párovanie</string>
     <string name="settings_pairing_computer_hint">Na počítači otvorte v OpenCode Nastavenia → Párovanie alebo spustite %1$s v termináli.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Skontrolovať aktualizácie</string>
+    <string name="settings_update_checking">Kontrola aktualizácií…</string>
+    <string name="settings_update_up_to_date">Máte najnovšiu verziu</string>
+    <string name="settings_update_available_summary">Je dostupná verzia MYOC %1$s</string>
+    <string name="settings_update_failed">Aktualizácie sa nepodarilo skontrolovať. Ťuknutím to skúste znova.</string>
+    <string name="settings_update_badge">Aktualizácia</string>
+    <string name="settings_update_dialog_title">Je dostupná verzia MYOC %1$s</string>
+    <string name="settings_update_dialog_message">Na GitHub Releases je dostupná nová verzia MYOC (%1$s).</string>
+    <string name="settings_update_dialog_download">Stiahnuť MYOC</string>
+    <string name="settings_update_dialog_later">Neskôr</string>
 </resources>

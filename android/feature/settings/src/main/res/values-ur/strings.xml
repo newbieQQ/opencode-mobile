@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">اپنا کیمرہ QR کوڈ کی طرف کریں</string>
     <string name="settings_pairing_paste_link">جوڑنے کا لنک چسپاں کریں</string>
     <string name="settings_pairing_computer_hint">اپنے کمپیوٹر پر OpenCode کی ترتیبات ← جوڑنا کھولیں، یا ٹرمینل میں %1$s چلائیں۔</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">اپ ڈیٹس چیک کریں</string>
+    <string name="settings_update_checking">اپ ڈیٹس چیک کیے جا رہے ہیں…</string>
+    <string name="settings_update_up_to_date">آپ تازہ ترین ورژن پر ہیں</string>
+    <string name="settings_update_available_summary">MYOC %1$s دستیاب ہے</string>
+    <string name="settings_update_failed">اپ ڈیٹس چیک نہیں ہو سکے۔ دوبارہ کوشش کرنے کے لیے ٹیپ کریں۔</string>
+    <string name="settings_update_badge">اپ ڈیٹ</string>
+    <string name="settings_update_dialog_title">MYOC %1$s دستیاب ہے</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) کا نیا ورژن GitHub Releases پر دستیاب ہے۔</string>
+    <string name="settings_update_dialog_download">MYOC ڈاؤن لوڈ کریں</string>
+    <string name="settings_update_dialog_later">بعد میں</string>
 </resources>

@@ -314,4 +314,16 @@
     <string name="settings_pairing_point_camera">Halakan kamera anda ke kod QR</string>
     <string name="settings_pairing_paste_link">Tampal pautan pemasangan</string>
     <string name="settings_pairing_computer_hint">Pada komputer anda, buka Tetapan → Memasangkan dalam OpenCode, atau jalankan %1$s dalam terminal.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Semak kemas kini</string>
+    <string name="settings_update_checking">Menyemak kemas kini…</string>
+    <string name="settings_update_up_to_date">Anda menggunakan versi terkini</string>
+    <string name="settings_update_available_summary">MYOC %1$s tersedia</string>
+    <string name="settings_update_failed">Tidak dapat menyemak kemas kini. Ketik untuk cuba lagi.</string>
+    <string name="settings_update_badge">Kemas kini</string>
+    <string name="settings_update_dialog_title">MYOC %1$s tersedia</string>
+    <string name="settings_update_dialog_message">Versi baharu MYOC (%1$s) tersedia di GitHub Releases.</string>
+    <string name="settings_update_dialog_download">Muat turun MYOC</string>
+    <string name="settings_update_dialog_later">Kemudian</string>
 </resources>

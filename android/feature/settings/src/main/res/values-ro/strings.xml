@@ -324,4 +324,16 @@
     <string name="settings_pairing_point_camera">Îndreaptă camera spre codul QR</string>
     <string name="settings_pairing_paste_link">Lipește linkul de asociere</string>
     <string name="settings_pairing_computer_hint">Pe computer, deschide Setări → Asociere în OpenCode sau rulează %1$s într-un terminal.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Verifică actualizările</string>
+    <string name="settings_update_checking">Se verifică actualizările…</string>
+    <string name="settings_update_up_to_date">Ai cea mai recentă versiune</string>
+    <string name="settings_update_available_summary">MYOC %1$s este disponibil</string>
+    <string name="settings_update_failed">Nu s-au putut verifica actualizările. Atingeți pentru a reîncerca.</string>
+    <string name="settings_update_badge">Actualizare</string>
+    <string name="settings_update_dialog_title">MYOC %1$s este disponibil</string>
+    <string name="settings_update_dialog_message">O versiune nouă de MYOC (%1$s) este disponibilă pe GitHub Releases.</string>
+    <string name="settings_update_dialog_download">Descărcați MYOC</string>
+    <string name="settings_update_dialog_later">Mai târziu</string>
 </resources>

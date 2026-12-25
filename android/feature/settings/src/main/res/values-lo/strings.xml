@@ -314,4 +314,16 @@
     <string name="settings_pairing_point_camera">ເລັງກ້ອງໄປທີ່ QR code</string>
     <string name="settings_pairing_paste_link">ວາງລິ້ງຈັບຄູ່</string>
     <string name="settings_pairing_computer_hint">ໃນຄອມພິວເຕີ ເປີດການຕັ້ງຄ່າຂອງ OpenCode → ການຈັບຄູ່ ຫຼື ແລ່ນ %1$s ໃນສະຖານີ.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">ກວດສອບການອັບເດດ</string>
+    <string name="settings_update_checking">ກຳລັງກວດສອບການອັບເດດ…</string>
+    <string name="settings_update_up_to_date">ທ່ານໃຊ້ເວີຊັນຫຼ້າສຸດແລ້ວ</string>
+    <string name="settings_update_available_summary">MYOC %1$s ແມ່ນມີໃຫ້</string>
+    <string name="settings_update_failed">ບໍ່ສາມາດກວດສອບການອັບເດດໄດ້. ແຕະເພື່ອລອງໃໝ່.</string>
+    <string name="settings_update_badge">ອັບເດດ</string>
+    <string name="settings_update_dialog_title">MYOC %1$s ແມ່ນມີໃຫ້</string>
+    <string name="settings_update_dialog_message">ເວີຊັນໃໝ່ຂອງ MYOC (%1$s) ມີໃຫ້ໃນ GitHub Releases.</string>
+    <string name="settings_update_dialog_download">ດາວໂຫຼດ MYOC</string>
+    <string name="settings_update_dialog_later">ພາຍຫຼັງ</string>
 </resources>

@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">Suuntaa kamera QR-koodiin</string>
     <string name="settings_pairing_paste_link">Liitä pariliitoslinkki</string>
     <string name="settings_pairing_computer_hint">Avaa tietokoneella OpenCode ja valitse Asetukset → Laiteparin muodostus tai suorita %1$s terminaalissa.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Tarkista päivitykset</string>
+    <string name="settings_update_checking">Tarkistetaan päivityksiä…</string>
+    <string name="settings_update_up_to_date">Käytössäsi on uusin versio</string>
+    <string name="settings_update_available_summary">MYOC %1$s on saatavilla</string>
+    <string name="settings_update_failed">Päivitysten tarkistus ei onnistunut. Yritä uudelleen napauttamalla.</string>
+    <string name="settings_update_badge">Päivitys</string>
+    <string name="settings_update_dialog_title">MYOC %1$s on saatavilla</string>
+    <string name="settings_update_dialog_message">Uusi MYOC-version (%1$s) on saatavilla GitHub Releasesissa.</string>
+    <string name="settings_update_dialog_download">Lataa MYOC</string>
+    <string name="settings_update_dialog_later">Myöhemmin</string>
 </resources>

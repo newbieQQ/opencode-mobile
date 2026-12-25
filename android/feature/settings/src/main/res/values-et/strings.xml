@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">Suuna kaamera QR-koodile</string>
     <string name="settings_pairing_paste_link">Kleebi sidumislink</string>
     <string name="settings_pairing_computer_hint">Ava arvutis OpenCode’i Seaded → Sidumine või käivita terminalis %1$s.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Kontrolli värskendusi</string>
+    <string name="settings_update_checking">Värskenduste kontrollimine…</string>
+    <string name="settings_update_up_to_date">Sul on uusim versioon</string>
+    <string name="settings_update_available_summary">Saadaval on MYOC %1$s</string>
+    <string name="settings_update_failed">Värskendusi ei õnnestunud kontrollida. Uuesti proovimiseks puuduta.</string>
+    <string name="settings_update_badge">Värskendus</string>
+    <string name="settings_update_dialog_title">Saadaval on MYOC %1$s</string>
+    <string name="settings_update_dialog_message">GitHub Releasesis on saadaval uus MYOC (%1$s) versioon.</string>
+    <string name="settings_update_dialog_download">Laadi MYOC alla</string>
+    <string name="settings_update_dialog_later">Hiljem</string>
 </resources>

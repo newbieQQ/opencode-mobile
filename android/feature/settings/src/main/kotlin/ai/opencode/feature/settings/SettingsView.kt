@@ -11,6 +11,7 @@ import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.StoreOf
 import ai.opencode.core.store.observe
+import ai.opencode.core.ui.OpenCodeAlertDialog
 import ai.opencode.core.ui.OpenCodeLargeTopBar
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
@@ -45,6 +46,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -251,6 +253,8 @@ private fun SettingsRootPage(store: SettingsStore) {
     val developerMode by remember { shared(SharedKeys.developerMode).flow }.collectAsState()
     val hideModels by remember { shared(ExperimentalFeature.hideModels.key).flow }.collectAsState()
     val notificationPermission by store.observe { it.notifications.permission }
+    val appUpdate by store.observe { it.appUpdate }
+    val availableUpdate = appUpdate as? AppUpdateState.Available
     val returnFocus = rememberSettingsReturnFocus(store, page = null)
     val push = { page: SettingsPage ->
         returnFocus.opened(page)
@@ -298,6 +302,27 @@ private fun SettingsRootPage(store: SettingsStore) {
             settingsSection(key = "whats-new") {
                 SettingsRow(stringResource(R.string.settings_whats_new_title), "sparkles", SettingsTint.Orange, modifier = returnFocus.on(SettingsPage.WhatsNew)) { push(SettingsPage.WhatsNew) }
             }
+            settingsSection(key = "app-update") {
+                SettingsRow(
+                    stringResource(R.string.settings_update_check_title),
+                    if (availableUpdate != null) "square.and.arrow.down" else "arrow.clockwise",
+                    SettingsTint.Blue,
+                    value = when (val update = appUpdate) {
+                        AppUpdateState.Idle -> null
+                        AppUpdateState.Checking -> stringResource(R.string.settings_update_checking)
+                        AppUpdateState.UpToDate -> stringResource(R.string.settings_update_up_to_date)
+                        is AppUpdateState.Available -> stringResource(R.string.settings_update_available_summary, update.release.version)
+                        AppUpdateState.Failed -> stringResource(R.string.settings_update_failed)
+                    },
+                    badge = if (availableUpdate != null) stringResource(R.string.settings_update_badge) else null,
+                    onClick = {
+                        store.send(
+                            if (availableUpdate != null) SettingsFeature.Action.DownloadUpdateTapped
+                            else SettingsFeature.Action.CheckForUpdatesTapped,
+                        )
+                    },
+                )
+            }
             settingsSection(
                 key = "experimental",
                 footer = {
@@ -319,6 +344,23 @@ private fun SettingsRootPage(store: SettingsStore) {
                 }
             }
         }
+    }
+    if (availableUpdate != null && availableUpdate.dialogVisible) {
+        OpenCodeAlertDialog(
+            onDismissRequest = { store.send(SettingsFeature.Action.DismissUpdateDialogTapped) },
+            title = { Text(stringResource(R.string.settings_update_dialog_title, availableUpdate.release.version)) },
+            text = { Text(stringResource(R.string.settings_update_dialog_message, availableUpdate.release.version)) },
+            confirmButton = {
+                TextButton(onClick = { store.send(SettingsFeature.Action.DownloadUpdateTapped) }) {
+                    Text(stringResource(R.string.settings_update_dialog_download))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { store.send(SettingsFeature.Action.DismissUpdateDialogTapped) }) {
+                    Text(stringResource(R.string.settings_update_dialog_later))
+                }
+            },
+        )
     }
 }
 

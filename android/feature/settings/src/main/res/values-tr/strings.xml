@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">Kameranızı QR koduna doğrultun</string>
     <string name="settings_pairing_paste_link">Eşleştirme bağlantısını yapıştır</string>
     <string name="settings_pairing_computer_hint">Bilgisayarınızda OpenCode\'un Ayarlar → Eşleştirme bölümünü açın veya terminalde %1$s komutunu çalıştırın.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Güncellemeleri denetle</string>
+    <string name="settings_update_checking">Güncellemeler denetleniyor…</string>
+    <string name="settings_update_up_to_date">En son sürümü kullanıyorsunuz</string>
+    <string name="settings_update_available_summary">MYOC %1$s kullanılabilir</string>
+    <string name="settings_update_failed">Güncellemeler denetlenemedi. Yeniden denemek için dokunun.</string>
+    <string name="settings_update_badge">Güncelleme</string>
+    <string name="settings_update_dialog_title">MYOC %1$s kullanılabilir</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) uygulamasının yeni bir sürümü GitHub Releases üzerinde kullanılabilir.</string>
+    <string name="settings_update_dialog_download">MYOC indir</string>
+    <string name="settings_update_dialog_later">Sonra</string>
 </resources>

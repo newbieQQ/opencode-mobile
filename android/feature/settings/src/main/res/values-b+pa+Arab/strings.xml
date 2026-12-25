@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">اپنا کیمرہ QR کوڈ ول کرو</string>
     <string name="settings_pairing_paste_link">پیئرنگ لنک چپکاؤ</string>
     <string name="settings_pairing_computer_hint">اپنے کمپیوٹر تے، OpenCode دیاں ترتیبات ← پیئرنگ کھولو، یا ٹرمینل وچ %1$s چلاؤ۔</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">اپ ڈیٹ پڑتال کرو</string>
+    <string name="settings_update_checking">اپ ڈیٹ پڑتال ہو رہی اے…</string>
+    <string name="settings_update_up_to_date">تسیں تازہ ترین ورژن تے او</string>
+    <string name="settings_update_available_summary">MYOC %1$s دستیاب اے</string>
+    <string name="settings_update_failed">اپ ڈیٹ پڑتال نئیں ہو سکی۔ دوبارہ کوشش لئی ٹیپ کرو۔</string>
+    <string name="settings_update_badge">نواں ورژن</string>
+    <string name="settings_update_dialog_title">MYOC %1$s دستیاب اے</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) دا نواں ورژن GitHub Releases تے دستیاب اے۔</string>
+    <string name="settings_update_dialog_download">MYOC ڈاؤن لوڈ کرو</string>
+    <string name="settings_update_dialog_later">بعد وچ</string>
 </resources>

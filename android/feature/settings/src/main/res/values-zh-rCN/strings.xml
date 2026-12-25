@@ -314,4 +314,16 @@
     <string name="settings_pairing_point_camera">将相机对准二维码</string>
     <string name="settings_pairing_paste_link">粘贴配对链接</string>
     <string name="settings_pairing_computer_hint">在电脑上打开 OpenCode 的设置 → 配对，或在终端中运行 %1$s。</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">检查更新</string>
+    <string name="settings_update_checking">正在检查更新…</string>
+    <string name="settings_update_up_to_date">已是最新版本</string>
+    <string name="settings_update_available_summary">发现 MYOC %1$s，点击下载</string>
+    <string name="settings_update_failed">检查更新失败，点击重试。</string>
+    <string name="settings_update_badge">有新版</string>
+    <string name="settings_update_dialog_title">发现 MYOC %1$s</string>
+    <string name="settings_update_dialog_message">GitHub Releases 上已有 MYOC 新版本（%1$s）可供下载。</string>
+    <string name="settings_update_dialog_download">下载 MYOC</string>
+    <string name="settings_update_dialog_later">稍后</string>
 </resources>

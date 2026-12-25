@@ -1,12 +1,15 @@
 package ai.opencode.feature.settings
 
+import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.store.Effect
 import ai.opencode.core.store.Reduced
 import ai.opencode.core.store.Reducer
+import ai.opencode.core.store.cancellable
 import ai.opencode.core.store.combine
 import ai.opencode.core.store.ifLet
 import ai.opencode.core.store.map
 import ai.opencode.core.store.scope
+import ai.opencode.feature.settings.serverdetails.OpenURLClient
 import ai.opencode.feature.settings.serverdetails.ServerDetailsFeature
 import ai.opencode.feature.settings.whatsnew.WhatsNewEntry
 import ai.opencode.feature.settings.whatsnew.WhatsNewFeature
@@ -107,6 +110,7 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         val connections: ConnectionsFeature.State? = null,
         val modelVisibility: ModelVisibilityFeature.State? = null,
         val voice: VoiceSettingsFeature.State = VoiceSettingsFeature.State(),
+        val appUpdate: AppUpdateState = AppUpdateState.Idle,
     ) {
         enum class Root { settings, whatsNew }
 
@@ -155,6 +159,10 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
          * what was read.
          */
         data object ShowSettingsRoot : Action
+        data object CheckForUpdatesTapped : Action
+        data class AppUpdateChecked(val result: AppUpdateCheckResult) : Action
+        data object DownloadUpdateTapped : Action
+        data object DismissUpdateDialogTapped : Action
 
         data class Settings(val action: HomeSettingsFeature.Action) : Action
         data class WhatsNew(val action: WhatsNewFeature.Action) : Action
@@ -291,6 +299,10 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         Action.ShowSettingsRoot -> Reduced(
             state.copy(root = State.Root.settings, path = emptyList(), whatsNew = state.whatsNew.copy(isPresented = false)),
         )
+        Action.CheckForUpdatesTapped -> checkForUpdates(state)
+        is Action.AppUpdateChecked -> appUpdateChecked(state, action.result)
+        Action.DownloadUpdateTapped -> downloadUpdate(state)
+        Action.DismissUpdateDialogTapped -> dismissUpdateDialog(state)
         is Action.Settings -> Reduced(state)
         is Action.WhatsNew -> whatsNew(state, action.action)
         is Action.ServerDetails, is Action.ModelVisibility, is Action.Voice -> Reduced(state)
@@ -307,6 +319,38 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         is Action.Delegate -> when (action.action) {
             else -> Reduced(state)
         }
+    }
+
+    private fun checkForUpdates(state: State): Reduced<State, Action> {
+        val client = dependency(AppUpdateClient)
+        if (state.appUpdate is AppUpdateState.Checking) return Reduced(state)
+        return Reduced(
+            state.copy(appUpdate = AppUpdateState.Checking),
+            Effect.run<Action> { send -> send(Action.AppUpdateChecked(client.checkLatest())) }
+                .cancellable(AppUpdateCheckCancelID, cancelInFlight = true),
+        )
+    }
+
+    private fun appUpdateChecked(state: State, result: AppUpdateCheckResult): Reduced<State, Action> {
+        val next = when (result) {
+            AppUpdateCheckResult.UpToDate -> AppUpdateState.UpToDate
+            is AppUpdateCheckResult.Available -> AppUpdateState.Available(result.release, dialogVisible = true)
+            AppUpdateCheckResult.Failed -> AppUpdateState.Failed
+        }
+        return Reduced(state.copy(appUpdate = next))
+    }
+
+    private fun downloadUpdate(state: State): Reduced<State, Action> {
+        val available = state.appUpdate as? AppUpdateState.Available ?: return Reduced(state)
+        return Reduced(
+            state.copy(appUpdate = available.copy(dialogVisible = false)),
+            Effect.run<Action> { _ -> dependency(OpenURLClient).open(available.release.releaseUri) },
+        )
+    }
+
+    private fun dismissUpdateDialog(state: State): Reduced<State, Action> {
+        val available = state.appUpdate as? AppUpdateState.Available ?: return Reduced(state)
+        return Reduced(state.copy(appUpdate = available.copy(dialogVisible = false)))
     }
 
     private fun close(state: State): Reduced<State, Action> =
@@ -399,3 +443,5 @@ fun WhatsNewEntry.SettingsDestination.settingsPage(): SettingsPage = when (this)
     is WhatsNewEntry.SettingsDestination.Experiment -> SettingsPage.Experimental(focus = id)
     WhatsNewEntry.SettingsDestination.Developer -> SettingsPage.Developer
 }
+
+private const val AppUpdateCheckCancelID = "settings-app-update-check"

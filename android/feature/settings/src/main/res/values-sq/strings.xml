@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">Drejto kamerën nga kodi QR</string>
     <string name="settings_pairing_paste_link">Ngjit lidhjen e çiftimit</string>
     <string name="settings_pairing_computer_hint">Në kompjuterin tënd, hap Cilësimet → Çiftimi në OpenCode, ose ekzekuto %1$s në një terminal.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Kontrollo për përditësime</string>
+    <string name="settings_update_checking">Duke kontrolluar për përditësime…</string>
+    <string name="settings_update_up_to_date">Jeni në versionin më të fundit</string>
+    <string name="settings_update_available_summary">MYOC %1$s është i disponueshëm</string>
+    <string name="settings_update_failed">Nuk u kontrolluan dot përditësimet. Trokitni për të provuar përsëri.</string>
+    <string name="settings_update_badge">Përditësim</string>
+    <string name="settings_update_dialog_title">MYOC %1$s është i disponueshëm</string>
+    <string name="settings_update_dialog_message">Një version i ri i MYOC (%1$s) është i disponueshëm në GitHub Releases.</string>
+    <string name="settings_update_dialog_download">Shkarko MYOC</string>
+    <string name="settings_update_dialog_later">Më vonë</string>
 </resources>

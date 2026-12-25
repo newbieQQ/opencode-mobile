@@ -324,4 +324,16 @@
     <string name="settings_pairing_point_camera">Usmjerite kameru prema QR kodu</string>
     <string name="settings_pairing_paste_link">Zalijepi vezu za uparivanje</string>
     <string name="settings_pairing_computer_hint">Na računalu otvorite OpenCode → Postavke → Uparivanje ili pokrenite %1$s u terminalu.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Provjeri ažuriranja</string>
+    <string name="settings_update_checking">Provjera ažuriranja…</string>
+    <string name="settings_update_up_to_date">Imate najnoviju verziju</string>
+    <string name="settings_update_available_summary">Dostupna je MYOC %1$s</string>
+    <string name="settings_update_failed">Ažuriranja nije moguće provjeriti. Dodirnite za ponovni pokušaj.</string>
+    <string name="settings_update_badge">Ažuriranje</string>
+    <string name="settings_update_dialog_title">Dostupna je MYOC %1$s</string>
+    <string name="settings_update_dialog_message">Nova verzija MYOC-a (%1$s) dostupna je na GitHub Releases.</string>
+    <string name="settings_update_dialog_download">Preuzmi MYOC</string>
+    <string name="settings_update_dialog_later">Kasnije</string>
 </resources>

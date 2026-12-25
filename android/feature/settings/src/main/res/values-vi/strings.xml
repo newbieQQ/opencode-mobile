@@ -314,4 +314,16 @@
     <string name="settings_pairing_point_camera">Hướng camera vào mã QR</string>
     <string name="settings_pairing_paste_link">Dán liên kết ghép cặp</string>
     <string name="settings_pairing_computer_hint">Trên máy tính, mở Cài đặt → Ghép cặp trong OpenCode, hoặc chạy %1$s trong terminal.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Kiểm tra cập nhật</string>
+    <string name="settings_update_checking">Đang kiểm tra cập nhật…</string>
+    <string name="settings_update_up_to_date">Bạn đang dùng phiên bản mới nhất</string>
+    <string name="settings_update_available_summary">MYOC %1$s đã có sẵn</string>
+    <string name="settings_update_failed">Không thể kiểm tra cập nhật. Chạm để thử lại.</string>
+    <string name="settings_update_badge">Cập nhật</string>
+    <string name="settings_update_dialog_title">MYOC %1$s đã có sẵn</string>
+    <string name="settings_update_dialog_message">Phiên bản mới của MYOC (%1$s) đã có sẵn trên GitHub Releases.</string>
+    <string name="settings_update_dialog_download">Tải xuống MYOC</string>
+    <string name="settings_update_dialog_later">Để sau</string>
 </resources>

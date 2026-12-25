@@ -1,40 +1,452 @@
 name: MYOC Android
+
 on:
-  workflow_dispatch:
   push:
-    branches: [islands-ui]
-    paths: ['.github/workflows/myoc-android.yml']
+    tags: ['v*.*.*', 'V*.*.*', 'android/v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version (X.Y.Z; optional android/v, v or V prefix)
+        type: string
+        default: ""
+      publish_release:
+        description: Publish a signed GitHub release from main
+        type: boolean
+        default: false
+
 permissions:
   contents: read
+
 jobs:
-  android:
-    runs-on: ubuntu-latest
+  build:
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
-    env:
-      OC_VERSION_CODE: ${{ github.run_number }}
-      OC_VERSION_NAME: 0.0.1
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      publish: ${{ steps.meta.outputs.publish }}
+      unsigned_name: ${{ steps.meta.outputs.unsigned_name }}
+      unsigned_sha256: ${{ steps.build.outputs.unsigned_sha256 }}
+      build_sha: ${{ github.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - id: meta
+        name: Resolve version and release mode
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PUBLISH: ${{ inputs.publish_release }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          TAG_VERSION_RE='^(android/v|v|V)((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))$'
+          if [ "$EVENT" = "push" ]; then
+            case "$REF" in
+              refs/tags/*) ;;
+              *) echo "::error::push builds must be version tags" >&2; exit 1 ;;
+            esac
+            tag=$REF_NAME
+            publish=true
+            raw=$tag
+          elif [ "$EVENT" = "workflow_dispatch" ]; then
+            raw=$INPUT_VERSION
+            publish=$INPUT_PUBLISH
+            if [ "$publish" = "true" ] && [ "$REF" != "refs/heads/main" ]; then
+              echo "::error::publish_release=true is only allowed on main" >&2
+              exit 1
+            fi
+            if [ "$publish" = "true" ] && [ -z "$raw" ]; then
+              echo "::error::A version is required when publish_release=true" >&2
+              exit 1
+            fi
+            if [ "$publish" = "false" ] && [ -z "$raw" ]; then
+              raw="v0.0.1-dev.${SHA:0:7}"
+            fi
+          else
+            echo "::error::Unsupported event $EVENT" >&2
+            exit 1
+          fi
+          if [ "$publish" = "true" ]; then
+            candidate=$raw
+            if [ "$EVENT" = "workflow_dispatch" ]; then
+              case "$candidate" in
+                android/v*|v*|V*) ;;
+                *) candidate="v$candidate" ;;
+              esac
+            fi
+            [[ "$candidate" =~ $TAG_VERSION_RE ]] || { echo "::error::Release version must be X.Y.Z without leading zeros and with a single prefix, got $raw" >&2; exit 1; }
+            version=${BASH_REMATCH[2]}
+            if [ "$EVENT" = "workflow_dispatch" ]; then
+              tag="v$version"
+            fi
+          else
+            [[ "$raw" =~ ^(android/v|v|V)?([0-9][0-9A-Za-z.+-]*)$ ]] || { echo "::error::Invalid version $raw" >&2; exit 1; }
+            version=${BASH_REMATCH[2]}
+            tag=""
+          fi
+          if [ -z "$version" ]; then
+            echo "::error::A version is required" >&2
+            exit 1
+          fi
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "publish=$publish"
+            echo "unsigned_name=MYOC-V$version-Android-unsigned.apk"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
         with:
           packages: platform-tools
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Install Android SDK
-        run: sdkmanager 'platforms;android-37.1' 'build-tools;37.0.0'
-      - name: Build unsigned APK for offline signing
+      - name: Install the SDK platform and build tools
+        run: yes | sdkmanager "platforms;android-37.1" "build-tools;37.0.0" > /dev/null
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+      - name: Check translations, test, lint and build the unsigned APK
         working-directory: android
+        env:
+          OC_VERSION_CODE: ${{ github.run_number }}
+          OC_VERSION_NAME: ${{ steps.meta.outputs.version }}
         run: |
-          ./gradlew --max-workers=3 :app:assembleRelease
-          sha256sum app/build/outputs/apk/release/app-release-unsigned.apk
-      - uses: actions/upload-artifact@v4
+          python3 scripts/translations.py all
+          ./gradlew --max-workers=3 :feature:settings:testDebugUnitTest :feature:drawer:testDebugUnitTest :app:testDebugUnitTest :feature:settings:lintDebug :app:assembleRelease
+      - id: build
+        name: Name the unsigned APK and compute its SHA-256
+        env:
+          UNSIGNED_NAME: ${{ steps.meta.outputs.unsigned_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          apk="$RUNNER_TEMP/out/$UNSIGNED_NAME"
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk "$apk"
+          digest=$(sha256sum "$apk" | awk '{print $1}')
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Unexpected SHA-256 for $apk" >&2; exit 1; }
+          echo "unsigned_sha256=$digest" >> "$GITHUB_OUTPUT"
+          sha256sum "$apk"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: MYOC-Android-unsigned
-          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          path: ${{ runner.temp }}/out/${{ steps.meta.outputs.unsigned_name }}
           if-no-files-found: error
           retention-days: 5
+
+  publish:
+    needs: build
+    if: needs.build.outputs.publish == 'true' && github.event.deleted != true && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: myoc-release
+    permissions:
+      contents: write
+    concurrency:
+      group: myoc-release
+      cancel-in-progress: false
+    env:
+      EVENT: ${{ github.event_name }}
+      REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.version }}
+      TAG: ${{ needs.build.outputs.tag }}
+      BUILD_SHA: ${{ needs.build.outputs.build_sha }}
+      UNSIGNED_NAME: ${{ needs.build.outputs.unsigned_name }}
+      UNSIGNED_SHA256: ${{ needs.build.outputs.unsigned_sha256 }}
+      SIGNED_NAME: MYOC-V${{ needs.build.outputs.version }}-Android.apk
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: /.github/release/android/
+          sparse-checkout-cone-mode: false
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the build commit is on main
+        run: |
+          set -euo pipefail
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+            fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$BUILD_SHA" refs/remotes/origin/main \
+            || { echo "::error::$BUILD_SHA is not on main" >&2; exit 1; }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: MYOC-Android-unsigned
+          path: ${{ runner.temp }}/unsigned
+      - name: Verify the unsigned APK checksum
+        run: |
+          set -euo pipefail
+          apk="$RUNNER_TEMP/unsigned/$UNSIGNED_NAME"
+          [ -f "$apk" ] || { echo "::error::Missing unsigned APK $UNSIGNED_NAME" >&2; exit 1; }
+          actual=$(sha256sum "$apk" | awk '{print $1}')
+          [ "$actual" = "$UNSIGNED_SHA256" ] || { echo "::error::Unsigned APK checksum $actual does not match $UNSIGNED_SHA256" >&2; exit 1; }
+          echo "Verified unsigned APK $actual"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          packages: platform-tools
+      - name: Install Android build tools
+        run: yes | sdkmanager "build-tools;37.0.0" > /dev/null
+      - name: Sign the MYOC APK
+        env:
+          MYOC_KEYSTORE_BASE64: ${{ secrets.MYOC_KEYSTORE_BASE64 }}
+          MYOC_KEYSTORE_PASSWORD: ${{ secrets.MYOC_KEYSTORE_PASSWORD }}
+          MYOC_KEYSTORE_CERT_SHA256: ${{ vars.MYOC_KEYSTORE_CERT_SHA256 || secrets.MYOC_KEYSTORE_CERT_SHA256 }}
+          MYOC_KEY_ALIAS: ${{ secrets.MYOC_KEY_ALIAS }}
+          MYOC_KEY_PASSWORD: ${{ secrets.MYOC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release"
+          bash .github/release/android/sign-myoc-apk.sh \
+            "$RUNNER_TEMP/unsigned/$UNSIGNED_NAME" "$RUNNER_TEMP/release/$SIGNED_NAME"
+          (cd "$RUNNER_TEMP/release" && sha256sum "$SIGNED_NAME" > "$SIGNED_NAME.sha256")
+          cat "$RUNNER_TEMP/release/$SIGNED_NAME.sha256"
+      - name: Publish or verify the GitHub release
+        env:
+          MYOC_KEYSTORE_CERT_SHA256: ${{ vars.MYOC_KEYSTORE_CERT_SHA256 || secrets.MYOC_KEYSTORE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          die() {
+            echo "::error::$*" >&2
+            exit 1
+          }
+          tmpdir=$(mktemp -d)
+          trap 'rc=$?; rm -rf "$tmpdir" || echo "::warning::Could not clean temporary directory" >&2; exit "$rc"' EXIT
+          versions=.github/release/android/myoc-versions.py
+
+          status_of() {
+            printf '%s\n' "$1" | tr -d '\r' | awk 'NR==1 { print $2 }'
+          }
+          body_of() {
+            printf '%s\n' "$1" | tr -d '\r' | awk 'found { print } /^$/ { found=1 }'
+          }
+          resolve_remote_tag() {
+            local require_exists=$1 response status body obj_type obj_sha hops=0
+            tag_commit=""
+            response=$(gh api --include "repos/$REPO/git/ref/tags/$TAG" 2>"$tmpdir/tag.err" || true)
+            status=$(status_of "$response")
+            if [ "$status" = "404" ]; then
+              [ "$require_exists" = "true" ] && die "Remote tag $TAG does not exist."
+              return 0
+            fi
+            [ "$status" = "200" ] || { cat "$tmpdir/tag.err" >&2; die "Could not read remote tag $TAG (HTTP ${status:-unknown})."; }
+            body=$(body_of "$response")
+            obj_type=$(printf '%s' "$body" | jq -r '.object.type')
+            obj_sha=$(printf '%s' "$body" | jq -r '.object.sha')
+            while [ "$obj_type" = "tag" ]; do
+              hops=$((hops + 1))
+              [ "$hops" -le 10 ] || die "Remote tag $TAG nests too deeply."
+              response=$(gh api --include "repos/$REPO/git/tags/$obj_sha" 2>"$tmpdir/tag.err" || true)
+              status=$(status_of "$response")
+              [ "$status" = "200" ] || { cat "$tmpdir/tag.err" >&2; die "Could not peel remote tag $TAG (HTTP ${status:-unknown})."; }
+              body=$(body_of "$response")
+              obj_type=$(printf '%s' "$body" | jq -r '.object.type')
+              obj_sha=$(printf '%s' "$body" | jq -r '.object.sha')
+            done
+            [ "$obj_type" = "commit" ] || die "Remote tag $TAG points to a $obj_type, not a commit."
+            tag_commit=$obj_sha
+          }
+          aapt2=$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name aapt2 | sort -V | tail -1)
+          [ -n "$aapt2" ] || die "No aapt2 under $ANDROID_HOME/build-tools."
+          apk_version_code() {
+            local apk=$1 code
+            [ -f "$apk" ] || die "APK not found: $apk"
+            code=$(
+              "$aapt2" dump badging "$apk" |
+                sed -n "s/^package: name='[^']*' versionCode='\([0-9][0-9]*\)'.*/\1/p"
+            ) || die "aapt2 dump badging failed for $apk."
+
+            [[ "$code" =~ ^[0-9]+$ ]] ||
+              die "Could not read versionCode from $apk."
+            printf '%s' "$code"
+          }
+
+          signed_apk="$RUNNER_TEMP/release/$SIGNED_NAME"
+          candidate_version_code=$(apk_version_code "$signed_apk")
+
+          [ -n "$TAG" ] || die "No release tag resolved."
+          [ -n "$BUILD_SHA" ] || die "No build commit resolved."
+
+          tag_commit=""
+          if [ "$EVENT" = "push" ]; then
+            resolve_remote_tag true
+          else
+            resolve_remote_tag false
+          fi
+          if [ -n "$tag_commit" ]; then
+            [ "$tag_commit" = "$BUILD_SHA" ] || die "Remote tag $TAG names $tag_commit, not $BUILD_SHA."
+          fi
+
+          gh api --paginate --slurp "repos/$REPO/releases?per_page=100" > "$tmpdir/all-releases.json"
+          duplicate_tags=$(python3 "$versions" duplicates "$VERSION" "$TAG" "$tmpdir/all-releases.json") \
+            || die "Could not check duplicate releases for $VERSION."
+          [ -z "$duplicate_tags" ] || die "Version $VERSION is already published under tag(s): $duplicate_tags"
+
+          response=$(gh api --include "repos/$REPO/releases/tags/$TAG" 2>"$tmpdir/release-tag.err" || true)
+          status=$(status_of "$response")
+          case "$status" in
+            200)
+              body_of "$response" > "$tmpdir/release.json"
+              release_tag=$(jq -r '.tag_name' "$tmpdir/release.json")
+              draft=$(jq -r '.draft' "$tmpdir/release.json")
+              prerelease=$(jq -r '.prerelease' "$tmpdir/release.json")
+              [ "$release_tag" = "$TAG" ] || die "Release for tag $TAG returned tag_name $release_tag."
+              [ "$prerelease" = "false" ] || die "Release $TAG is a prerelease; refusing to reuse it as a formal release."
+              [ "$draft" = "false" ] || die "Tag endpoint returned a draft release for $TAG; refusing to treat it as a formal release."
+              [ -n "$tag_commit" ] && [ "$tag_commit" = "$BUILD_SHA" ] || die "Remote tag $TAG does not point to $BUILD_SHA."
+              jq -e --arg apk "$SIGNED_NAME" \
+                '[.assets[].name | select(endswith(".apk"))] == [$apk]' \
+                "$tmpdir/release.json" >/dev/null ||
+                die "Existing release $TAG must contain exactly $SIGNED_NAME as its APK."
+              asset_names=$(jq -r '(.assets // [])[].name' "$tmpdir/release.json")
+              printf '%s\n' "$asset_names" | grep -Fxq "$SIGNED_NAME" || die "Existing release $TAG is missing $SIGNED_NAME."
+              printf '%s\n' "$asset_names" | grep -Fxq "$SIGNED_NAME.sha256" || die "Existing release $TAG is missing $SIGNED_NAME.sha256."
+              mkdir -p "$tmpdir/existing"
+              gh release download "$TAG" --repo "$REPO" --pattern "$SIGNED_NAME" --dir "$tmpdir/existing"
+              gh release download "$TAG" --repo "$REPO" --pattern "$SIGNED_NAME.sha256" --dir "$tmpdir/existing"
+              remote_apk="$tmpdir/existing/$SIGNED_NAME"
+              remote_sum="$tmpdir/existing/$SIGNED_NAME.sha256"
+              [ -f "$remote_apk" ] && [ -f "$remote_sum" ] || die "Could not download assets from existing release $TAG."
+              recorded=$(awk 'NR==1 { print $1 }' "$remote_sum")
+              actual=$(sha256sum "$remote_apk" | awk '{print $1}')
+              [[ "$recorded" =~ ^[0-9a-f]{64}$ ]] || die "Existing release .sha256 asset is malformed."
+              [ "$actual" = "$recorded" ] || die "Existing release APK digest $actual does not match its .sha256 $recorded."
+              bash .github/release/android/sign-myoc-apk.sh --verify-only "$remote_apk"
+              latest_response=$(gh api --include "repos/$REPO/releases/latest" 2>"$tmpdir/latest.err" || true)
+              latest_status=$(status_of "$latest_response")
+              [ "$latest_status" = "200" ] || { cat "$tmpdir/latest.err" >&2; die "Could not query the latest release for reused $TAG (HTTP ${latest_status:-unknown})."; }
+              body_of "$latest_response" > "$tmpdir/latest.json"
+              final_latest=$(jq -r '.tag_name // empty' "$tmpdir/latest.json")
+              [ -n "$final_latest" ] || die "Latest release has no tag_name."
+              if [ "$final_latest" != "$TAG" ]; then
+                python3 "$versions" normalize "$final_latest" > /dev/null \
+                  || die "Latest release tag $final_latest cannot be parsed as a version."
+                relation=$(python3 "$versions" compare "$final_latest" "$VERSION") \
+                  || die "Could not compare latest release $final_latest with reused $TAG."
+                [ "$relation" -gt 0 ] || die "Latest release $final_latest is not newer than reused $TAG."
+              fi
+              echo "复用已核验正式发布（未重新上传）: $TAG"
+              exit 0
+              ;;
+            404) : ;;
+            *)
+              cat "$tmpdir/release-tag.err" >&2
+              die "Could not query release for tag $TAG (HTTP ${status:-unknown})."
+              ;;
+          esac
+
+          latest_response=$(gh api --include "repos/$REPO/releases/latest" 2>"$tmpdir/latest.err" || true)
+          latest_status=$(status_of "$latest_response")
+          if [ "$latest_status" = "404" ]; then
+            :
+          elif [ "$latest_status" = "200" ]; then
+            body_of "$latest_response" > "$tmpdir/latest.json"
+            previous_latest=$(jq -r '.tag_name // empty' "$tmpdir/latest.json")
+            [ -n "$previous_latest" ] || die "Latest release has no tag_name."
+            python3 "$versions" normalize "$previous_latest" > /dev/null \
+              || die "Latest release tag $previous_latest cannot be parsed as a version; refusing to publish."
+            relation=$(python3 "$versions" compare "$VERSION" "$previous_latest") \
+              || die "Could not compare $VERSION with latest release $previous_latest."
+            [ "$relation" -ge 0 ] || die "Version $VERSION is lower than the existing latest release $previous_latest; refusing to publish with a higher versionCode."
+            [ "$relation" -gt 0 ] || die "Version $VERSION already matches the existing latest release $previous_latest."
+            latest_apk_names=$(jq -r '(.assets // [])[] | select(.name | endswith(".apk")) | .name' "$tmpdir/latest.json")
+            latest_apk_count=$(printf '%s\n' "$latest_apk_names" | awk 'NF { count++ } END { print count + 0 }')
+            [ "$latest_apk_count" -eq 1 ] || die "Latest release $previous_latest must have exactly one APK asset (found $latest_apk_count)."
+            latest_apk=$(printf '%s\n' "$latest_apk_names" | head -1)
+            mkdir -p "$tmpdir/latest"
+            gh release download "$previous_latest" --repo "$REPO" --pattern "$latest_apk" --dir "$tmpdir/latest"
+            latest_apk_path="$tmpdir/latest/$latest_apk"
+            [ -f "$latest_apk_path" ] || die "Could not download $latest_apk from latest release $previous_latest."
+            latest_version_code=$(apk_version_code "$latest_apk_path")
+            python3 "$versions" version-codes "$candidate_version_code" "$latest_version_code" > /dev/null \
+              || die "Candidate APK versionCode $candidate_version_code is not greater than latest release $previous_latest versionCode $latest_version_code."
+          else
+            cat "$tmpdir/latest.err" >&2
+            die "Could not query the latest release (HTTP ${latest_status:-unknown})."
+          fi
+
+          drafts=$(jq --arg tag "$TAG" '[.[][] | select(.draft == true and .tag_name == $tag)]' "$tmpdir/all-releases.json")
+          draft_count=$(printf '%s' "$drafts" | jq 'length')
+          [ "$draft_count" -le 1 ] || die "Found $draft_count draft releases for tag $TAG."
+          release_id=""
+          missing_assets=()
+          if [ "$draft_count" -eq 1 ]; then
+            printf '%s' "$drafts" | jq '.[0]' > "$tmpdir/draft.json"
+            release_id=$(jq -r '.id' "$tmpdir/draft.json")
+            draft_prerelease=$(jq -r '.prerelease' "$tmpdir/draft.json")
+            [ "$draft_prerelease" = "false" ] || die "Draft release for tag $TAG is a prerelease; refusing to reuse it."
+            gh api --paginate --slurp \
+              "repos/$REPO/releases/$release_id/assets?per_page=100" |
+              jq -e 'add // []' > "$tmpdir/draft-assets.json" ||
+              die "Could not list draft assets."
+            jq -e --arg apk "$SIGNED_NAME" '
+              all(.[] | .name | select(endswith(".apk")); . == $apk)
+            ' "$tmpdir/draft-assets.json" >/dev/null ||
+              die "Draft contains an unexpected APK asset."
+            index=0
+            for name in "$SIGNED_NAME" "$SIGNED_NAME.sha256"; do
+              index=$((index + 1))
+              local_path="$RUNNER_TEMP/release/$name"
+              asset_id=$(jq -r --arg name "$name" '.[] | select(.name == $name) | .id' "$tmpdir/draft-assets.json")
+              asset_count=$(printf '%s\n' "$asset_id" | awk 'NF { count++ } END { print count + 0 }')
+              [ "$asset_count" -le 1 ] || die "Draft release for tag $TAG has multiple assets named $name."
+              if [ "$asset_count" -eq 0 ]; then
+                missing_assets+=("$local_path")
+              else
+                existing_asset="$tmpdir/draft-asset-$index"
+                gh api -H "Accept: application/octet-stream" "repos/$REPO/releases/assets/$asset_id" > "$existing_asset" \
+                  || die "Could not download existing draft asset $name."
+                local_digest=$(sha256sum "$local_path" | awk '{print $1}')
+                existing_digest=$(sha256sum "$existing_asset" | awk '{print $1}')
+                [ "$local_digest" = "$existing_digest" ] \
+                  || die "Draft asset $name already exists with different contents; refusing to overwrite it."
+              fi
+            done
+          else
+            missing_assets=("$RUNNER_TEMP/release/$SIGNED_NAME" "$RUNNER_TEMP/release/$SIGNED_NAME.sha256")
+          fi
+
+          if [ "$draft_count" -eq 0 ]; then
+            if [ "$EVENT" = "push" ]; then
+              gh release create "$TAG" --repo "$REPO" --draft --verify-tag --title "MYOC V$VERSION" --notes "MYOC V$VERSION for Android."
+            else
+              gh release create "$TAG" --repo "$REPO" --draft --target "$BUILD_SHA" --title "MYOC V$VERSION" --notes "MYOC V$VERSION for Android."
+            fi
+          else
+            gh api -X PATCH "repos/$REPO/releases/$release_id" -f target_commitish="$BUILD_SHA" -F prerelease=false > /dev/null
+          fi
+          if [ "${#missing_assets[@]}" -gt 0 ]; then
+            gh release upload "$TAG" "${missing_assets[@]}" --repo "$REPO"
+          fi
+          gh release edit "$TAG" --repo "$REPO" --draft=false --prerelease=false --latest
+
+          response=$(gh api --include "repos/$REPO/releases/tags/$TAG" 2>"$tmpdir/published.err" || true)
+          status=$(status_of "$response")
+          [ "$status" = "200" ] || { cat "$tmpdir/published.err" >&2; die "Could not verify published release $TAG (HTTP ${status:-unknown})."; }
+          body_of "$response" > "$tmpdir/published.json"
+          [ "$(jq -r '.draft' "$tmpdir/published.json")" = "false" ] || die "Published release $TAG is still a draft."
+          [ "$(jq -r '.prerelease' "$tmpdir/published.json")" = "false" ] || die "Published release $TAG is marked prerelease."
+          jq -e --arg apk "$SIGNED_NAME" \
+            '[.assets[].name | select(endswith(".apk"))] == [$apk]' \
+            "$tmpdir/published.json" >/dev/null ||
+            die "Published release $TAG must contain exactly $SIGNED_NAME as its APK."
+          published_assets=$(jq -r '(.assets // [])[].name' "$tmpdir/published.json")
+          printf '%s\n' "$published_assets" | grep -Fxq "$SIGNED_NAME" || die "Published release $TAG is missing $SIGNED_NAME."
+          printf '%s\n' "$published_assets" | grep -Fxq "$SIGNED_NAME.sha256" || die "Published release $TAG is missing $SIGNED_NAME.sha256."
+          resolve_remote_tag true
+          [ "$tag_commit" = "$BUILD_SHA" ] || die "Published tag $TAG points to $tag_commit, not $BUILD_SHA."
+          final_latest=$(gh api "repos/$REPO/releases/latest" --jq '.tag_name') \
+            || die "Could not verify the latest release after publishing $TAG."
+          [ "$final_latest" = "$TAG" ] || die "Expected latest release $TAG, got $final_latest."
+          echo "Published $TAG (latest: $final_latest)"

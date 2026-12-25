@@ -329,4 +329,16 @@
     <string name="settings_pairing_point_camera">Nukreipkite kamerą į QR kodą</string>
     <string name="settings_pairing_paste_link">Įklijuoti susiejimo nuorodą</string>
     <string name="settings_pairing_computer_hint">Kompiuteryje atidarykite OpenCode nustatymus → Susiejimas arba terminale paleiskite %1$s.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Tikrinti naujinius</string>
+    <string name="settings_update_checking">Tikrinami naujiniai…</string>
+    <string name="settings_update_up_to_date">Naudojate naujausią versiją</string>
+    <string name="settings_update_available_summary">Galima atsisiųsti MYOC %1$s</string>
+    <string name="settings_update_failed">Nepavyko patikrinti naujinių. Paspauskite, kad bandytumėte dar kartą.</string>
+    <string name="settings_update_badge">Naujinis</string>
+    <string name="settings_update_dialog_title">Galimi MYOC %1$s naujiniai</string>
+    <string name="settings_update_dialog_message">GitHub Releases pasiekiama nauja MYOC (%1$s) versija.</string>
+    <string name="settings_update_dialog_download">Atsisiųsti MYOC</string>
+    <string name="settings_update_dialog_later">Vėliau</string>
 </resources>

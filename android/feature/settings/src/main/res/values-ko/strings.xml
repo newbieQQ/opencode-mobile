@@ -314,4 +314,16 @@
     <string name="settings_pairing_point_camera">카메라로 QR 코드를 비추세요</string>
     <string name="settings_pairing_paste_link">페어링 링크 붙여넣기</string>
     <string name="settings_pairing_computer_hint">컴퓨터에서 OpenCode의 설정 → 페어링을 열거나 터미널에서 %1$s 명령을 실행하세요.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">업데이트 확인</string>
+    <string name="settings_update_checking">업데이트 확인 중…</string>
+    <string name="settings_update_up_to_date">최신 버전입니다</string>
+    <string name="settings_update_available_summary">MYOC %1$s을(를) 사용할 수 있습니다</string>
+    <string name="settings_update_failed">업데이트를 확인하지 못했습니다. 다시 시도하려면 탭하세요.</string>
+    <string name="settings_update_badge">업데이트</string>
+    <string name="settings_update_dialog_title">MYOC %1$s 사용 가능</string>
+    <string name="settings_update_dialog_message">MYOC(%1$s)의 새 버전이 GitHub Releases에 있습니다.</string>
+    <string name="settings_update_dialog_download">MYOC 다운로드</string>
+    <string name="settings_update_dialog_later">나중에</string>
 </resources>

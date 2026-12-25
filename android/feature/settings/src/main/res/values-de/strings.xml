@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">Richte die Kamera auf den QR-Code</string>
     <string name="settings_pairing_paste_link">Kopplungslink einfügen</string>
     <string name="settings_pairing_computer_hint">Öffne auf deinem Computer in OpenCode Einstellungen → Kopplung oder führe %1$s in einem Terminal aus.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Nach Updates suchen</string>
+    <string name="settings_update_checking">Suche nach Updates…</string>
+    <string name="settings_update_up_to_date">Du bist auf dem neuesten Stand</string>
+    <string name="settings_update_available_summary">MYOC %1$s ist verfügbar</string>
+    <string name="settings_update_failed">Updates konnten nicht geprüft werden. Zum Wiederholen tippen.</string>
+    <string name="settings_update_badge">Update</string>
+    <string name="settings_update_dialog_title">MYOC %1$s ist verfügbar</string>
+    <string name="settings_update_dialog_message">Eine neue Version von MYOC (%1$s) ist auf GitHub Releases verfügbar.</string>
+    <string name="settings_update_dialog_download">MYOC herunterladen</string>
+    <string name="settings_update_dialog_later">Später</string>
 </resources>

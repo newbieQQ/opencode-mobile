@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">Vend myndatólinum móti QR-kotuni</string>
     <string name="settings_pairing_paste_link">Set paringarleinkju inn</string>
     <string name="settings_pairing_computer_hint">Opna innstillingarnar í OpenCode → Paring á telduni, ella koyr %1$s í eini farstøð.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Kanna eftir dagføringum</string>
+    <string name="settings_update_checking">Kannar eftir dagføringum…</string>
+    <string name="settings_update_up_to_date">Tú hevur nýggju útgávuna</string>
+    <string name="settings_update_available_summary">MYOC %1$s er tøkt</string>
+    <string name="settings_update_failed">Farin var ikki at kanna eftir dagføringum. Trýst fyri at royna aftur.</string>
+    <string name="settings_update_badge">Dagføring</string>
+    <string name="settings_update_dialog_title">MYOC %1$s er tøkt</string>
+    <string name="settings_update_dialog_message">Ein nýggj útgáva av MYOC (%1$s) er tøkt á GitHub Releases.</string>
+    <string name="settings_update_dialog_download">Heinta MYOC</string>
+    <string name="settings_update_dialog_later">Seinni</string>
 </resources>

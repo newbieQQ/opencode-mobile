@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">Камераро ба рамзи QR равона кунед</string>
     <string name="settings_pairing_paste_link">Истиноди ҷуфткуниро часбонед</string>
     <string name="settings_pairing_computer_hint">Дар компютер Танзимотҳо → Ҷуфткунӣ-и OpenCode-ро кушоед ё %1$s-ро дар терминал иҷро кунед.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Баррасии навсозӣ</string>
+    <string name="settings_update_checking">Баррасии навсозиҳо…</string>
+    <string name="settings_update_up_to_date">Шумо версияи охирин доред</string>
+    <string name="settings_update_available_summary">MYOC %1$s дастрас аст</string>
+    <string name="settings_update_failed">Навсозиҳоро баррасӣ кардан нашуд. Барои такроран кӯшиш кардан зер кунед.</string>
+    <string name="settings_update_badge">Навсозӣ</string>
+    <string name="settings_update_dialog_title">MYOC %1$s дастрас аст</string>
+    <string name="settings_update_dialog_message">Версияи нави MYOC (%1$s) дар GitHub Releases дастрас аст.</string>
+    <string name="settings_update_dialog_download">Боргирии MYOC</string>
+    <string name="settings_update_dialog_later">Баъдтар</string>
 </resources>

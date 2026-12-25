@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">QR ކޯޑަށް ކެމެރާ އަމާޒުކުރާ</string>
     <string name="settings_pairing_paste_link">ޕެއަރިންގ ލިންކް ޕޭސްޓް ކުރާ</string>
     <string name="settings_pairing_computer_hint">ކޮމްޕިއުޓަރުގައި OpenCode ގެ ސެޓިންގްސް ← ޕެއަރިންގ ހުޅުވާ، ނުވަތަ ޓާމިނަލްގައި %1$s ހިންގާ.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">އަޕްޑޭޓްތައް ބަލާލައްވާ</string>
+    <string name="settings_update_checking">އަޕްޑޭޓްތައް ބަލަމުން…</string>
+    <string name="settings_update_up_to_date">ތިޔަބޭފުޅަށް އެންމެ ފަހުގެ ވަރޝަން ލިބިފައިވޭ</string>
+    <string name="settings_update_available_summary">MYOC %1$s ލިބެން ހުރޭ</string>
+    <string name="settings_update_failed">އަޕްޑޭޓްތައް ބެލެވުނުނެވެ. އަލުން މަސައްކަތްކުރުމަށް ފިތާނަލާ</string>
+    <string name="settings_update_badge">އަޕްޑޭޓް</string>
+    <string name="settings_update_dialog_title">MYOC %1$s ލިބެން ހުރޭ</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) ގެ އައު ވަރޝަނެއް GitHub Releases ގައި ލިބެން ހުރޭ.</string>
+    <string name="settings_update_dialog_download">MYOC ޑައުންލޯޑްކުރޭ</string>
+    <string name="settings_update_dialog_later">ފަހުން</string>
 </resources>

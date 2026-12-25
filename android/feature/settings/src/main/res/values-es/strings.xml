@@ -324,4 +324,16 @@
     <string name="settings_pairing_point_camera">Apunta la cámara al código QR</string>
     <string name="settings_pairing_paste_link">Pegar enlace de emparejamiento</string>
     <string name="settings_pairing_computer_hint">En tu ordenador, abre Ajustes → Emparejamiento en OpenCode o ejecuta %1$s en un terminal.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">Buscar actualizaciones</string>
+    <string name="settings_update_checking">Buscando actualizaciones…</string>
+    <string name="settings_update_up_to_date">Estás al día</string>
+    <string name="settings_update_available_summary">MYOC %1$s está disponible</string>
+    <string name="settings_update_failed">No se pudieron buscar actualizaciones. Toca para reintentar.</string>
+    <string name="settings_update_badge">Actualización</string>
+    <string name="settings_update_dialog_title">MYOC %1$s disponible</string>
+    <string name="settings_update_dialog_message">Hay una nueva versión de MYOC (%1$s) disponible en GitHub Releases.</string>
+    <string name="settings_update_dialog_download">Descargar MYOC</string>
+    <string name="settings_update_dialog_later">Más tarde</string>
 </resources>

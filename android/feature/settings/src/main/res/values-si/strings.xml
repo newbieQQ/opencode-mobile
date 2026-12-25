@@ -319,4 +319,16 @@
     <string name="settings_pairing_point_camera">කැමරාව QR කේතය වෙත යොමු කරන්න</string>
     <string name="settings_pairing_paste_link">යුගල කිරීමේ සබැඳිය අලවන්න</string>
     <string name="settings_pairing_computer_hint">ඔබේ පරිගණකයේ OpenCode හි සැකසීම් → යුගල කිරීම විවෘත කරන්න, නැතහොත් පර්යන්තයක %1$s ධාවනය කරන්න.</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">යාවත්කාලීන පරීක්ෂා කරන්න</string>
+    <string name="settings_update_checking">යාවත්කාලීන පරීක්ෂා කරමින්…</string>
+    <string name="settings_update_up_to_date">ඔබ නවතම අනුවාදය භාවිතා කරයි</string>
+    <string name="settings_update_available_summary">MYOC %1$s ලබා ගත හැක</string>
+    <string name="settings_update_failed">යාවත්කාලීන පරීක්ෂා කළ නොහැක. නැවත උත්සාහ කිරීමට තට්ටු කරන්න.</string>
+    <string name="settings_update_badge">යාවත්කාලීන</string>
+    <string name="settings_update_dialog_title">MYOC %1$s ලබා ගත හැක</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) හි නව අනුවාදයක් GitHub Releases හි ලබා ගත හැක.</string>
+    <string name="settings_update_dialog_download">MYOC බාගන්න</string>
+    <string name="settings_update_dialog_later">පසුව</string>
 </resources>

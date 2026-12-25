@@ -314,4 +314,16 @@
     <string name="settings_pairing_point_camera">カメラをQRコードに向けてください</string>
     <string name="settings_pairing_paste_link">ペアリングリンクを貼り付け</string>
     <string name="settings_pairing_computer_hint">コンピューターでOpenCodeの設定 → ペアリングを開くか、ターミナルで%1$sを実行してください。</string>
+
+    <!-- App update -->
+    <string name="settings_update_check_title">アップデートを確認</string>
+    <string name="settings_update_checking">アップデートを確認しています…</string>
+    <string name="settings_update_up_to_date">最新バージョンです</string>
+    <string name="settings_update_available_summary">MYOC %1$s が利用可能です</string>
+    <string name="settings_update_failed">アップデートを確認できませんでした。タップして再試行してください。</string>
+    <string name="settings_update_badge">更新</string>
+    <string name="settings_update_dialog_title">MYOC %1$s が利用可能です</string>
+    <string name="settings_update_dialog_message">MYOC（%1$s）の新しいバージョンが GitHub Releases で公開されています。</string>
+    <string name="settings_update_dialog_download">MYOC をダウンロード</string>
+    <string name="settings_update_dialog_later">後で</string>
 </resources>
