@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Güncellemeler denetlenemedi. Yeniden denemek için dokunun.</string>
     <string name="settings_update_badge">Güncelleme</string>
     <string name="settings_update_dialog_title">MYOC %1$s kullanılabilir</string>
-    <string name="settings_update_dialog_message">MYOC (%1$s) uygulamasının yeni bir sürümü GitHub Releases üzerinde kullanılabilir.</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) uygulamasının yeni bir sürümü Gitea üzerinde kullanılabilir.</string>
+    <string name="settings_update_progress">%1$s / %2$s indiriliyor</string>
+    <string name="settings_update_install_permission">Android ayarlarında MYOC uygulamasının uygulama yüklemesine izin verin, ardından buraya dönün.</string>
+    <string name="settings_update_transfer_failed">MYOC güncellenemedi.</string>
     <string name="settings_update_dialog_download">MYOC indir</string>
     <string name="settings_update_dialog_later">Sonra</string>
 </resources>

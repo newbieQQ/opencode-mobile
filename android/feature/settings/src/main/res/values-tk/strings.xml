@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Täzelenmeleri barlap bolmady. Gaýtadan synanyşmak üçin basyň.</string>
     <string name="settings_update_badge">Täzelenme</string>
     <string name="settings_update_dialog_title">MYOC %1$s elýeterli</string>
-    <string name="settings_update_dialog_message">MYOC-yň (%1$s) täze wersiýasy GitHub Releases-de elýeterli.</string>
+    <string name="settings_update_dialog_message">MYOC-yň (%1$s) täze wersiýasy Gitea-de elýeterli.</string>
+    <string name="settings_update_progress">%1$s / %2$s ýüklenýär</string>
+    <string name="settings_update_install_permission">Android sazlamalarynda MYOC-a programmalary gurnamaga rugsat beriň, soňra şu ýere dolanyň.</string>
+    <string name="settings_update_transfer_failed">MYOC täzelenmedi.</string>
     <string name="settings_update_dialog_download">MYOC-y ýükle</string>
     <string name="settings_update_dialog_later">Soňra</string>
 </resources>

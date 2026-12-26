@@ -328,7 +328,10 @@
     <string name="settings_update_failed">اپ ڈیٹس چیک نہیں ہو سکے۔ دوبارہ کوشش کرنے کے لیے ٹیپ کریں۔</string>
     <string name="settings_update_badge">اپ ڈیٹ</string>
     <string name="settings_update_dialog_title">MYOC %1$s دستیاب ہے</string>
-    <string name="settings_update_dialog_message">MYOC (%1$s) کا نیا ورژن GitHub Releases پر دستیاب ہے۔</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) کا نیا ورژن Gitea پر دستیاب ہے۔</string>
+    <string name="settings_update_progress">%2$s میں سے %1$s ڈاؤن لوڈ ہو رہا ہے</string>
+    <string name="settings_update_install_permission">Android کی ترتیبات میں MYOC کو ایپس انسٹال کرنے کی اجازت دیں اور پھر یہاں واپس آئیں۔</string>
+    <string name="settings_update_transfer_failed">MYOC کو اپ ڈیٹ نہیں کیا جا سکا۔</string>
     <string name="settings_update_dialog_download">MYOC ڈاؤن لوڈ کریں</string>
     <string name="settings_update_dialog_later">بعد میں</string>
 </resources>

@@ -338,7 +338,10 @@
     <string name="settings_update_failed">Не вдалося перевірити оновлення. Торкніться, щоб повторити спробу.</string>
     <string name="settings_update_badge">Оновлення</string>
     <string name="settings_update_dialog_title">Доступна версія MYOC %1$s</string>
-    <string name="settings_update_dialog_message">Нова версія MYOC (%1$s) доступна на GitHub Releases.</string>
+    <string name="settings_update_dialog_message">Нова версія MYOC (%1$s) доступна на Gitea.</string>
+    <string name="settings_update_progress">Завантаження %1$s з %2$s</string>
+    <string name="settings_update_install_permission">Дозвольте MYOC встановлювати застосунки в налаштуваннях Android і поверніться сюди.</string>
+    <string name="settings_update_transfer_failed">Не вдалося оновити MYOC.</string>
     <string name="settings_update_dialog_download">Завантажити MYOC</string>
     <string name="settings_update_dialog_later">Пізніше</string>
 </resources>

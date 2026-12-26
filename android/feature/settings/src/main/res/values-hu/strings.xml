@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Nem sikerült ellenőrizni a frissítéseket. Koppintson az újrapróbálkozáshoz.</string>
     <string name="settings_update_badge">Frissítés</string>
     <string name="settings_update_dialog_title">Elérhető a MYOC %1$s</string>
-    <string name="settings_update_dialog_message">A MYOC (%1$s) új verziója elérhető a GitHub Releases oldalon.</string>
+    <string name="settings_update_dialog_message">A MYOC (%1$s) új verziója elérhető a Gitea oldalon.</string>
+    <string name="settings_update_progress">Letöltés: %1$s / %2$s</string>
+    <string name="settings_update_install_permission">Az Android beállításaiban engedélyezze a MYOC számára az alkalmazások telepítését, majd térjen vissza ide.</string>
+    <string name="settings_update_transfer_failed">A MYOC frissítése sikertelen.</string>
     <string name="settings_update_dialog_download">MYOC letöltése</string>
     <string name="settings_update_dialog_later">Később</string>
 </resources>

@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Yangilanishlarni tekshirib bo‘lmadi. Qayta urinish uchun bosing.</string>
     <string name="settings_update_badge">Yangilanish</string>
     <string name="settings_update_dialog_title">MYOC %1$s mavjud</string>
-    <string name="settings_update_dialog_message">MYOC (%1$s) ning yangi versiyasi GitHub Releases da mavjud.</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) ning yangi versiyasi Gitea da mavjud.</string>
+    <string name="settings_update_progress">%2$s dan %1$s yuklab olinmoqda</string>
+    <string name="settings_update_install_permission">Android sozlamalarida MYOC ilovasiga ilovalar oʻrnatishga ruxsat bering, soʻng shu yerga qayting.</string>
+    <string name="settings_update_transfer_failed">MYOC yangilanmadi.</string>
     <string name="settings_update_dialog_download">MYOC yuklab olish</string>
     <string name="settings_update_dialog_later">Keyinroq</string>
 </resources>

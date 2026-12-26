@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Kan niet controleren op updates. Tik om opnieuw te proberen.</string>
     <string name="settings_update_badge">Update</string>
     <string name="settings_update_dialog_title">MYOC %1$s is beschikbaar</string>
-    <string name="settings_update_dialog_message">Er is een nieuwe versie van MYOC (%1$s) beschikbaar op GitHub Releases.</string>
+    <string name="settings_update_dialog_message">Er is een nieuwe versie van MYOC (%1$s) beschikbaar op Gitea.</string>
+    <string name="settings_update_progress">%1$s van %2$s downloaden</string>
+    <string name="settings_update_install_permission">Geef MYOC in de Android-instellingen toestemming om apps te installeren en kom daarna hier terug.</string>
+    <string name="settings_update_transfer_failed">MYOC kon niet worden bijgewerkt.</string>
     <string name="settings_update_dialog_download">MYOC downloaden</string>
     <string name="settings_update_dialog_later">Later</string>
 </resources>

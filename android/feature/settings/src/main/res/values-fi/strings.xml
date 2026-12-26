@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Päivitysten tarkistus ei onnistunut. Yritä uudelleen napauttamalla.</string>
     <string name="settings_update_badge">Päivitys</string>
     <string name="settings_update_dialog_title">MYOC %1$s on saatavilla</string>
-    <string name="settings_update_dialog_message">Uusi MYOC-version (%1$s) on saatavilla GitHub Releasesissa.</string>
+    <string name="settings_update_dialog_message">Uusi MYOC-version (%1$s) on saatavilla Giteaissa.</string>
+    <string name="settings_update_progress">Ladataan %1$s / %2$s</string>
+    <string name="settings_update_install_permission">Salli MYOCin asentaa sovelluksia Androidin asetuksissa ja palaa sitten tänne.</string>
+    <string name="settings_update_transfer_failed">MYOCin päivittäminen epäonnistui.</string>
     <string name="settings_update_dialog_download">Lataa MYOC</string>
     <string name="settings_update_dialog_later">Myöhemmin</string>
 </resources>

@@ -13,7 +13,6 @@ import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
 import java.math.BigInteger
-import java.net.URI
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
@@ -21,7 +20,6 @@ import kotlin.coroutines.resume
 data class AppReleaseInfo(val version: String, val size: Long) {
     internal val fileName get() = "MYOC-V$version-Android.apk"
     internal val apkUrl get() = "$GITEA/$REPOSITORY/releases/download/v$version/$fileName"
-    internal val releaseUri get() = URI("$GITEA/$REPOSITORY/releases/tag/v$version")
 }
 
 sealed interface AppUpdateCheckResult {
@@ -34,7 +32,11 @@ sealed interface AppUpdateState {
     data object Idle : AppUpdateState
     data object Checking : AppUpdateState
     data object UpToDate : AppUpdateState
-    data class Available(val release: AppReleaseInfo, val dialogVisible: Boolean = true) : AppUpdateState
+    data class Available(
+        val release: AppReleaseInfo,
+        val dialogVisible: Boolean = true,
+        val step: UpdateStep = UpdateStep.Offer,
+    ) : AppUpdateState
     data object Failed : AppUpdateState
 }
 
@@ -219,4 +221,12 @@ internal fun readLatestReleaseResult(response: Response, currentVersion: String,
     val sum = release.assets.singleOrNull { it.name == "${info.fileName}.sha256" } ?: return AppUpdateCheckResult.Failed
     if (sum.url != "${info.apkUrl}.sha256" || sum.size !in 64..MAX_CHECKSUM_SIZE) return AppUpdateCheckResult.Failed
     return AppUpdateCheckResult.Available(info)
+}
+
+sealed interface UpdateStep {
+    data object Offer : UpdateStep
+    data class Downloading(val percent: Int) : UpdateStep
+    data object Permission : UpdateStep
+    data object AwaitingPermission : UpdateStep
+    data object Failed : UpdateStep
 }

@@ -323,7 +323,10 @@
     <string name="settings_update_failed">检查更新失败，点击重试。</string>
     <string name="settings_update_badge">有新版</string>
     <string name="settings_update_dialog_title">发现 MYOC %1$s</string>
-    <string name="settings_update_dialog_message">GitHub Releases 上已有 MYOC 新版本（%1$s）可供下载。</string>
+    <string name="settings_update_dialog_message">将从 Gitea 下载 MYOC %1$s，校验通过后由系统确认安装。</string>
+    <string name="settings_update_progress">正在下载 %1$s，共 %2$s</string>
+    <string name="settings_update_install_permission">请在系统设置中开启「允许来自此来源的应用」，然后返回 MYOC 继续安装。</string>
+    <string name="settings_update_transfer_failed">更新失败。请检查网络和可用空间后重试。</string>
     <string name="settings_update_dialog_download">下载 MYOC</string>
     <string name="settings_update_dialog_later">稍后</string>
 </resources>

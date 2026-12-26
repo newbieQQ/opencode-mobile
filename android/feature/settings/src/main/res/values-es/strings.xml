@@ -333,7 +333,10 @@
     <string name="settings_update_failed">No se pudieron buscar actualizaciones. Toca para reintentar.</string>
     <string name="settings_update_badge">Actualización</string>
     <string name="settings_update_dialog_title">MYOC %1$s disponible</string>
-    <string name="settings_update_dialog_message">Hay una nueva versión de MYOC (%1$s) disponible en GitHub Releases.</string>
+    <string name="settings_update_dialog_message">Hay una nueva versión de MYOC (%1$s) disponible en Gitea.</string>
+    <string name="settings_update_progress">Descargando %1$s de %2$s</string>
+    <string name="settings_update_install_permission">Permite que MYOC instale aplicaciones en los ajustes de Android y vuelve aquí.</string>
+    <string name="settings_update_transfer_failed">No se pudo actualizar MYOC.</string>
     <string name="settings_update_dialog_download">Descargar MYOC</string>
     <string name="settings_update_dialog_later">Más tarde</string>
 </resources>

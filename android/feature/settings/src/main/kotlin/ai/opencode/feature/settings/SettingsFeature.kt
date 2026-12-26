@@ -9,7 +9,6 @@ import ai.opencode.core.store.combine
 import ai.opencode.core.store.ifLet
 import ai.opencode.core.store.map
 import ai.opencode.core.store.scope
-import ai.opencode.feature.settings.serverdetails.OpenURLClient
 import ai.opencode.feature.settings.serverdetails.ServerDetailsFeature
 import ai.opencode.feature.settings.whatsnew.WhatsNewEntry
 import ai.opencode.feature.settings.whatsnew.WhatsNewFeature
@@ -23,6 +22,9 @@ import ai.opencode.server.ServerSharedKeys
 import ai.opencode.server.model.OpenCodeOAuthStatus
 import ai.opencode.server.friendlyName
 import ai.opencode.server.model.OpenCodeModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * Home's connection, as Settings shows it. Home owns the stream and passes the status in
@@ -162,6 +164,9 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         data object CheckForUpdatesTapped : Action
         data class AppUpdateChecked(val result: AppUpdateCheckResult) : Action
         data object DownloadUpdateTapped : Action
+        data class DownloadProgress(val percent: Int) : Action
+        data class InstallFinished(val result: InstallResult) : Action
+        data object InstallPermissionReturned : Action
         data object DismissUpdateDialogTapped : Action
 
         data class Settings(val action: HomeSettingsFeature.Action) : Action
@@ -302,6 +307,9 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         Action.CheckForUpdatesTapped -> checkForUpdates(state)
         is Action.AppUpdateChecked -> appUpdateChecked(state, action.result)
         Action.DownloadUpdateTapped -> downloadUpdate(state)
+        is Action.DownloadProgress -> updateProgress(state, action.percent)
+        is Action.InstallFinished -> installFinished(state, action.result)
+        Action.InstallPermissionReturned -> downloadUpdate(state, permissionReturned = true)
         Action.DismissUpdateDialogTapped -> dismissUpdateDialog(state)
         is Action.Settings -> Reduced(state)
         is Action.WhatsNew -> whatsNew(state, action.action)
@@ -322,8 +330,11 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
     }
 
     private fun checkForUpdates(state: State): Reduced<State, Action> {
-        val client = dependency(AppUpdateClient)
         if (state.appUpdate is AppUpdateState.Checking) return Reduced(state)
+        if (state.appUpdate is AppUpdateState.Available) {
+            return Reduced(state.copy(appUpdate = state.appUpdate.copy(dialogVisible = true)))
+        }
+        val client = dependency(AppUpdateClient)
         return Reduced(
             state.copy(appUpdate = AppUpdateState.Checking),
             Effect.run<Action> { send -> send(Action.AppUpdateChecked(client.checkLatest())) }
@@ -340,17 +351,60 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         return Reduced(state.copy(appUpdate = next))
     }
 
-    private fun downloadUpdate(state: State): Reduced<State, Action> {
+    private fun downloadUpdate(state: State, permissionReturned: Boolean = false): Reduced<State, Action> {
         val available = state.appUpdate as? AppUpdateState.Available ?: return Reduced(state)
-        return Reduced(
-            state.copy(appUpdate = available.copy(dialogVisible = false)),
-            Effect.run<Action> { _ -> dependency(OpenURLClient).open(available.release.releaseUri) },
-        )
+        if (!available.dialogVisible || available.step is UpdateStep.Downloading) return Reduced(state)
+        if (permissionReturned != (available.step == UpdateStep.AwaitingPermission)) return Reduced(state)
+        val client = dependency(AppUpdateTransfer)
+        val next = when (available.step) {
+            UpdateStep.Permission -> UpdateStep.AwaitingPermission
+            UpdateStep.AwaitingPermission -> UpdateStep.Downloading(100)
+            else -> UpdateStep.Downloading(0)
+        }
+        val effect = Effect.run<Action> { send ->
+            val result = try {
+                if (next == UpdateStep.AwaitingPermission) {
+                    client.openSettings()
+                    return@run
+                }
+                if (!permissionReturned) {
+                    client.download(available.release) { send(Action.DownloadProgress(it)) }
+                }
+                currentCoroutineContext().ensureActive()
+                client.install(available.release)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                InstallResult.Failed
+            }
+            send(Action.InstallFinished(result))
+        }.cancellable(AppUpdateTransferCancelID, cancelInFlight = true)
+        return Reduced(state.copy(appUpdate = available.copy(step = next)), effect)
+    }
+
+    private fun updateProgress(state: State, percent: Int): Reduced<State, Action> {
+        val available = state.appUpdate as? AppUpdateState.Available ?: return Reduced(state)
+        if (available.step !is UpdateStep.Downloading) return Reduced(state)
+        return Reduced(state.copy(appUpdate = available.copy(step = UpdateStep.Downloading(percent))))
+    }
+
+    private fun installFinished(state: State, result: InstallResult): Reduced<State, Action> {
+        val available = state.appUpdate as? AppUpdateState.Available ?: return Reduced(state)
+        if (available.step !is UpdateStep.Downloading && available.step != UpdateStep.AwaitingPermission) return Reduced(state)
+        val next = when (result) {
+            InstallResult.Launched -> available.copy(dialogVisible = false, step = UpdateStep.Offer)
+            InstallResult.PermissionRequired -> available.copy(step = UpdateStep.Permission)
+            InstallResult.Failed -> available.copy(step = UpdateStep.Failed)
+        }
+        return Reduced(state.copy(appUpdate = next))
     }
 
     private fun dismissUpdateDialog(state: State): Reduced<State, Action> {
         val available = state.appUpdate as? AppUpdateState.Available ?: return Reduced(state)
-        return Reduced(state.copy(appUpdate = available.copy(dialogVisible = false)))
+        return Reduced(
+            state.copy(appUpdate = available.copy(dialogVisible = false, step = UpdateStep.Offer)),
+            Effect.cancel(AppUpdateTransferCancelID),
+        )
     }
 
     private fun close(state: State): Reduced<State, Action> =
@@ -445,3 +499,4 @@ fun WhatsNewEntry.SettingsDestination.settingsPage(): SettingsPage = when (this)
 }
 
 private const val AppUpdateCheckCancelID = "settings-app-update-check"
+private const val AppUpdateTransferCancelID = "settings-app-update-transfer"

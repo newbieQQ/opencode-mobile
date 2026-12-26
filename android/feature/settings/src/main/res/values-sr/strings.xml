@@ -333,7 +333,10 @@
     <string name="settings_update_failed">Ажурирања није могуће проверити. Додирните за поновни покушај.</string>
     <string name="settings_update_badge">Ажурирање</string>
     <string name="settings_update_dialog_title">Доступна је MYOC %1$s</string>
-    <string name="settings_update_dialog_message">Нова верзија MYOC-а (%1$s) доступна је на GitHub Releases.</string>
+    <string name="settings_update_dialog_message">Нова верзија MYOC-а (%1$s) доступна је на Gitea.</string>
+    <string name="settings_update_progress">Преузимање %1$s од %2$s</string>
+    <string name="settings_update_install_permission">Дозволите апликацији MYOC да инсталира апликације у подешавањима Android-а, па се вратите овде.</string>
+    <string name="settings_update_transfer_failed">Ажурирање апликације MYOC није успело.</string>
     <string name="settings_update_dialog_download">Преузми MYOC</string>
     <string name="settings_update_dialog_later">Касније</string>
 </resources>

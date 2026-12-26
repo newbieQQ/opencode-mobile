@@ -328,7 +328,10 @@
     <string name="settings_update_failed">යාවත්කාලීන පරීක්ෂා කළ නොහැක. නැවත උත්සාහ කිරීමට තට්ටු කරන්න.</string>
     <string name="settings_update_badge">යාවත්කාලීන</string>
     <string name="settings_update_dialog_title">MYOC %1$s ලබා ගත හැක</string>
-    <string name="settings_update_dialog_message">MYOC (%1$s) හි නව අනුවාදයක් GitHub Releases හි ලබා ගත හැක.</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) හි නව අනුවාදයක් Gitea හි ලබා ගත හැක.</string>
+    <string name="settings_update_progress">%2$sන් %1$s බාගනිමින්</string>
+    <string name="settings_update_install_permission">Android සැකසීම් තුළ යෙදුම් ස්ථාපනය කිරීමට MYOC වෙත ඉඩ දී නැවත මෙතැනට එන්න.</string>
+    <string name="settings_update_transfer_failed">MYOC යාවත්කාලීන කළ නොහැකි විය.</string>
     <string name="settings_update_dialog_download">MYOC බාගන්න</string>
     <string name="settings_update_dialog_later">පසුව</string>
 </resources>

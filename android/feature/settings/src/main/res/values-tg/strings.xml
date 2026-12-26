@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Навсозиҳоро баррасӣ кардан нашуд. Барои такроран кӯшиш кардан зер кунед.</string>
     <string name="settings_update_badge">Навсозӣ</string>
     <string name="settings_update_dialog_title">MYOC %1$s дастрас аст</string>
-    <string name="settings_update_dialog_message">Версияи нави MYOC (%1$s) дар GitHub Releases дастрас аст.</string>
+    <string name="settings_update_dialog_message">Версияи нави MYOC (%1$s) дар Gitea дастрас аст.</string>
+    <string name="settings_update_progress">%1$s аз %2$s боргирӣ мешавад</string>
+    <string name="settings_update_install_permission">Дар танзимоти Android ба MYOC иҷозати насб кардани барномаҳоро диҳед ва ба ин ҷо баргардед.</string>
+    <string name="settings_update_transfer_failed">Навсозии MYOC имконнопазир аст.</string>
     <string name="settings_update_dialog_download">Боргирии MYOC</string>
     <string name="settings_update_dialog_later">Баъдтар</string>
 </resources>

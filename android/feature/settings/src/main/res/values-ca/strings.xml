@@ -333,7 +333,10 @@
     <string name="settings_update_failed">No s’han pogut comprovar les actualitzacions. Toqueu per tornar-ho a provar.</string>
     <string name="settings_update_badge">Actualització</string>
     <string name="settings_update_dialog_title">MYOC %1$s disponible</string>
-    <string name="settings_update_dialog_message">Hi ha una versió nova de MYOC (%1$s) disponible a GitHub Releases.</string>
+    <string name="settings_update_dialog_message">Hi ha una versió nova de MYOC (%1$s) disponible a Gitea.</string>
+    <string name="settings_update_progress">Descarregant %1$s de %2$s</string>
+    <string name="settings_update_install_permission">Permet que MYOC instal·li aplicacions a la configuració d’Android i torna aquí.</string>
+    <string name="settings_update_transfer_failed">No s’ha pogut actualitzar MYOC.</string>
     <string name="settings_update_dialog_download">Baixa MYOC</string>
     <string name="settings_update_dialog_later">Més tard</string>
 </resources>

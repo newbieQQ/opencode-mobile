@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Шинэчлэлтийг шалгаж чадсангүй. Дахин оролдохын тулд дарна уу.</string>
     <string name="settings_update_badge">Шинэчлэлт</string>
     <string name="settings_update_dialog_title">MYOC %1$s боломжтой</string>
-    <string name="settings_update_dialog_message">MYOC-ийн (%1$s) шинэ хувилбар GitHub Releases дээр боломжтой байна.</string>
+    <string name="settings_update_dialog_message">MYOC-ийн (%1$s) шинэ хувилбар Gitea дээр боломжтой байна.</string>
+    <string name="settings_update_progress">%2$s-аас %1$s татаж байна</string>
+    <string name="settings_update_install_permission">Android-ын тохиргоонд MYOC-д апп суулгахыг зөвшөөрөөд энд буцаж ирнэ үү.</string>
+    <string name="settings_update_transfer_failed">MYOC-г шинэчилж чадсангүй.</string>
     <string name="settings_update_dialog_download">MYOC татах</string>
     <string name="settings_update_dialog_later">Дараа</string>
 </resources>

@@ -2,7 +2,6 @@ package ai.opencode.feature.settings
 
 import ai.opencode.core.store.TestStore
 import ai.opencode.core.testing.TestIsolationRule
-import ai.opencode.feature.settings.serverdetails.OpenURLClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -21,6 +20,7 @@ import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import okio.BufferedSource
+import okio.ByteString.Companion.encodeUtf8
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -29,7 +29,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.IOException
-import java.net.URI
 import kotlin.time.Duration.Companion.seconds
 
 class AppUpdateTests {
@@ -245,53 +244,129 @@ class AppUpdateTests {
         assertEquals(1, calls.value)
     }
 
-    @Test fun availableUpdateShowsDialogAndDownloadOpensReleaseOnce() = runTest {
-        val opened = Locked(listOf<URI>())
+    private val available = AppUpdateState.Available(release)
+    private fun downloading(percent: Int) = available.copy(step = UpdateStep.Downloading(percent))
+
+    @Test fun confirmedUpdateDownloadsOnceBeforeStartingInstaller() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val calls = mutableListOf<String>()
         val store = TestStore(SettingsFeature.State(), SettingsFeature(), this) {
             this[AppUpdateClient] = AppUpdateClient { AppUpdateCheckResult.Available(release) }
-            this[OpenURLClient] = OpenURLClient { url -> opened.update { it + url } }
+            this[AppUpdateTransfer] = AppUpdateTransfer(
+                download = { info, progress -> calls.add(info.version); gate.await(); progress(50) },
+                install = { calls.add("install"); InstallResult.Launched },
+            )
         }
         store.send(SettingsFeature.Action.CheckForUpdatesTapped) { it.copy(appUpdate = AppUpdateState.Checking) }
         store.receive(SettingsFeature.Action.AppUpdateChecked(AppUpdateCheckResult.Available(release))) {
             it.copy(appUpdate = AppUpdateState.Available(release, dialogVisible = true))
         }
-        store.send(SettingsFeature.Action.DownloadUpdateTapped) {
-            it.copy(appUpdate = AppUpdateState.Available(release, dialogVisible = false))
+        assertTrue(calls.isEmpty())
+        store.send(SettingsFeature.Action.DownloadUpdateTapped) { it.copy(appUpdate = downloading(0)) }
+        store.send(SettingsFeature.Action.DownloadUpdateTapped)
+        store.send(SettingsFeature.Action.CheckForUpdatesTapped)
+        gate.complete(Unit)
+        store.receive(SettingsFeature.Action.DownloadProgress(50)) { it.copy(appUpdate = downloading(50)) }
+        store.receive(SettingsFeature.Action.InstallFinished(InstallResult.Launched)) {
+            it.copy(appUpdate = available.copy(dialogVisible = false))
         }
         store.finish()
-        assertEquals(listOf(release.releaseUri), opened.value)
+        assertEquals(listOf("0.0.2", "install"), calls)
     }
 
-    @Test fun dismissingDialogKeepsBadgeAndNextRowTapDownloads() = runTest {
-        val opened = Locked(listOf<URI>())
-        val store = TestStore(SettingsFeature.State(), SettingsFeature(), this) {
-            this[AppUpdateClient] = AppUpdateClient { AppUpdateCheckResult.Available(release) }
-            this[OpenURLClient] = OpenURLClient { url -> opened.update { it + url } }
+    @Test fun dismissingDownloadStopsTransferAndRetainsConfirmationForRetry() = runTest {
+        val cancelled = CompletableDeferred<Unit>()
+        val store = TestStore(SettingsFeature.State(appUpdate = available), SettingsFeature(), this) {
+            this[AppUpdateTransfer] = AppUpdateTransfer(
+                download = { _, _ ->
+                    try {
+                        kotlinx.coroutines.awaitCancellation()
+                    } finally {
+                        cancelled.complete(Unit)
+                    }
+                },
+                install = { throw AssertionError("Cancelled update reached the installer") },
+            )
         }
-        store.send(SettingsFeature.Action.CheckForUpdatesTapped) { it.copy(appUpdate = AppUpdateState.Checking) }
-        store.receive(SettingsFeature.Action.AppUpdateChecked(AppUpdateCheckResult.Available(release))) {
-            it.copy(appUpdate = AppUpdateState.Available(release, dialogVisible = true))
-        }
+        store.send(SettingsFeature.Action.DownloadUpdateTapped) { it.copy(appUpdate = downloading(0)) }
         store.send(SettingsFeature.Action.DismissUpdateDialogTapped) {
-            it.copy(appUpdate = AppUpdateState.Available(release, dialogVisible = false))
+            it.copy(appUpdate = available.copy(dialogVisible = false))
         }
-        assertTrue(store.state.appUpdate is AppUpdateState.Available)
-        store.send(SettingsFeature.Action.DownloadUpdateTapped) {
-            it.copy(appUpdate = AppUpdateState.Available(release, dialogVisible = false))
+        store.send(SettingsFeature.Action.DownloadProgress(50))
+        store.send(SettingsFeature.Action.DownloadUpdateTapped)
+        store.send(SettingsFeature.Action.CheckForUpdatesTapped) { it.copy(appUpdate = available) }
+        store.finish()
+        assertTrue(cancelled.isCompleted)
+    }
+
+    @Test fun failedVerificationCanRetryWithoutLaunchingBadApk() = runTest {
+        var attempts = 0
+        var installs = 0
+        val store = TestStore(SettingsFeature.State(appUpdate = available), SettingsFeature(), this) {
+            this[AppUpdateTransfer] = AppUpdateTransfer(
+                download = { _, _ -> if (++attempts == 1) throw IOException("incomplete") },
+                install = { installs++; InstallResult.Launched },
+            )
+        }
+        store.send(SettingsFeature.Action.DownloadUpdateTapped) { it.copy(appUpdate = downloading(0)) }
+        store.receive(SettingsFeature.Action.InstallFinished(InstallResult.Failed)) {
+            it.copy(appUpdate = available.copy(step = UpdateStep.Failed))
+        }
+        assertEquals(0, installs)
+        store.send(SettingsFeature.Action.DownloadUpdateTapped) { it.copy(appUpdate = downloading(0)) }
+        store.receive(SettingsFeature.Action.InstallFinished(InstallResult.Launched)) {
+            it.copy(appUpdate = available.copy(dialogVisible = false))
         }
         store.finish()
-        assertEquals(listOf(release.releaseUri), opened.value)
+        assertEquals(1, installs)
+    }
+
+    @Test fun permissionRefusalCanRecoverWithoutDownloadingTwice() = runTest {
+        var allowed = false
+        var downloads = 0
+        var settings = 0
+        val store = TestStore(SettingsFeature.State(appUpdate = available), SettingsFeature(), this) {
+            this[AppUpdateTransfer] = AppUpdateTransfer(
+                download = { _, _ -> downloads++ },
+                install = { if (allowed) InstallResult.Launched else InstallResult.PermissionRequired },
+                openSettings = { settings++ },
+            )
+        }
+        store.send(SettingsFeature.Action.DownloadUpdateTapped) { it.copy(appUpdate = downloading(0)) }
+        repeat(2) {
+            store.receive(SettingsFeature.Action.InstallFinished(InstallResult.PermissionRequired)) {
+                it.copy(appUpdate = available.copy(step = UpdateStep.Permission))
+            }
+            store.send(SettingsFeature.Action.DownloadUpdateTapped) {
+                it.copy(appUpdate = available.copy(step = UpdateStep.AwaitingPermission))
+            }
+            allowed = settings == 2
+            store.send(SettingsFeature.Action.InstallPermissionReturned) { it.copy(appUpdate = downloading(100)) }
+        }
+        store.receive(SettingsFeature.Action.InstallFinished(InstallResult.Launched)) {
+            it.copy(appUpdate = available.copy(dialogVisible = false))
+        }
+        store.send(SettingsFeature.Action.InstallPermissionReturned)
+        store.finish()
+        assertEquals(1, downloads)
+        assertEquals(2, settings)
+    }
+
+    @Test fun onlyTheSamePackageAndSignerWithAHigherCodeAndExpectedVersionCanInstall() {
+        val installed = UpdatePackage("myoc", "0.0.1", 9, setOf("signer".encodeUtf8()))
+        val incoming = installed.copy(version = "0.0.2", code = 10)
+        assertTrue(incoming.canUpdate(installed, release))
+        for (bad in listOf(
+            incoming.copy(name = "other"), incoming.copy(version = "0.0.3"), incoming.copy(code = 9), incoming.copy(code = 8),
+            incoming.copy(signers = emptySet()), incoming.copy(signers = setOf("other".encodeUtf8())),
+        )) assertFalse(bad.canUpdate(installed, release))
     }
 
     @Test fun downloadWithoutAvailableUpdateDoesNothing() = runTest {
-        val opened = Locked(listOf<URI>())
-        val store = TestStore(SettingsFeature.State(appUpdate = AppUpdateState.UpToDate), SettingsFeature(), this) {
-            this[OpenURLClient] = OpenURLClient { url -> opened.update { it + url } }
-        }
+        val store = TestStore(SettingsFeature.State(appUpdate = AppUpdateState.UpToDate), SettingsFeature(), this)
         store.send(SettingsFeature.Action.DownloadUpdateTapped)
         store.send(SettingsFeature.Action.DismissUpdateDialogTapped)
         store.finish()
-        assertTrue(opened.value.isEmpty())
     }
 
     @Test fun tappingWhileCheckingDoesNotStartAnotherRequest() = runTest {

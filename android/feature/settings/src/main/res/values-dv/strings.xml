@@ -328,7 +328,10 @@
     <string name="settings_update_failed">އަޕްޑޭޓްތައް ބެލެވުނުނެވެ. އަލުން މަސައްކަތްކުރުމަށް ފިތާނަލާ</string>
     <string name="settings_update_badge">އަޕްޑޭޓް</string>
     <string name="settings_update_dialog_title">MYOC %1$s ލިބެން ހުރޭ</string>
-    <string name="settings_update_dialog_message">MYOC (%1$s) ގެ އައު ވަރޝަނެއް GitHub Releases ގައި ލިބެން ހުރޭ.</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) ގެ އައު ވަރޝަނެއް Gitea ގައި ލިބެން ހުރޭ.</string>
+    <string name="settings_update_progress">%2$s ގެ ތެރެއިން %1$s ޑައުންލޯޑް ކުރަމުން</string>
+    <string name="settings_update_install_permission">Android ސެޓިންގްސްއިން MYOC އަށް އެޕް އިންސްޓޯލް ކުރަން ހުއްދަދީ، މިތަނަށް އަނބުރާ އަންނާށެވެ.</string>
+    <string name="settings_update_transfer_failed">MYOC އަޕްޑޭޓް ނުކުރެވުނު.</string>
     <string name="settings_update_dialog_download">MYOC ޑައުންލޯޑްކުރޭ</string>
     <string name="settings_update_dialog_later">ފަހުން</string>
 </resources>

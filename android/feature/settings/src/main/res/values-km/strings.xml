@@ -323,7 +323,10 @@
     <string name="settings_update_failed">មិនអាចពិនិត្យបច្ចុប្បន្នភាពបានទេ។ ចុចដើម្បីព្យាយាមម្តងទៀត។</string>
     <string name="settings_update_badge">បច្ចុប្បន្នភាព</string>
     <string name="settings_update_dialog_title">MYOC %1$s អាចប្រើបាន</string>
-    <string name="settings_update_dialog_message">កំណែថ្មីនៃ MYOC (%1$s) មាននៅលើ GitHub Releases។</string>
+    <string name="settings_update_dialog_message">កំណែថ្មីនៃ MYOC (%1$s) មាននៅលើ Gitea។</string>
+    <string name="settings_update_progress">កំពុងទាញយក %1$s ក្នុងចំណោម %2$s</string>
+    <string name="settings_update_install_permission">អនុញ្ញាតឱ្យ MYOC ដំឡើងកម្មវិធីក្នុងការកំណត់ Android រួចត្រឡប់មកទីនេះវិញ។</string>
+    <string name="settings_update_transfer_failed">មិនអាចធ្វើបច្ចុប្បន្នភាព MYOC បានទេ។</string>
     <string name="settings_update_dialog_download">ទាញយក MYOC</string>
     <string name="settings_update_dialog_later">ក្រោយមក</string>
 </resources>

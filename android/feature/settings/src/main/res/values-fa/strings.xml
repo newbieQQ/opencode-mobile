@@ -328,7 +328,10 @@
     <string name="settings_update_failed">بررسی به‌روزرسانی‌ها ممکن نشد. برای تلاش دوباره ضربه بزنید.</string>
     <string name="settings_update_badge">به‌روزرسانی</string>
     <string name="settings_update_dialog_title">MYOC %1$s در دسترس است</string>
-    <string name="settings_update_dialog_message">نسخه جدید MYOC (%1$s) در GitHub Releases در دسترس است.</string>
+    <string name="settings_update_dialog_message">نسخه جدید MYOC (%1$s) در Gitea در دسترس است.</string>
+    <string name="settings_update_progress">در حال دانلود %1$s از %2$s</string>
+    <string name="settings_update_install_permission">در تنظیمات Android به MYOC اجازه نصب برنامه‌ها را بدهید و سپس به اینجا برگردید.</string>
+    <string name="settings_update_transfer_failed">به‌روزرسانی MYOC انجام نشد.</string>
     <string name="settings_update_dialog_download">دانلود MYOC</string>
     <string name="settings_update_dialog_later">بعداً</string>
 </resources>

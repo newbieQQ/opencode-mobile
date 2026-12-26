@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Yeniləmələri yoxlamaq alınmadı. Yenidən cəhd etmək üçün toxunun.</string>
     <string name="settings_update_badge">Yeniləmə</string>
     <string name="settings_update_dialog_title">MYOC %1$s mövcuddur</string>
-    <string name="settings_update_dialog_message">MYOC-un (%1$s) yeni versiyası GitHub Releases üzərində mövcuddur.</string>
+    <string name="settings_update_dialog_message">MYOC-un (%1$s) yeni versiyası Gitea üzərində mövcuddur.</string>
+    <string name="settings_update_progress">%2$s ölçüsündən %1$s endirilir</string>
+    <string name="settings_update_install_permission">Android ayarlarında MYOC tətbiqinə tətbiqləri quraşdırmağa icazə verin, sonra bura qayıdın.</string>
+    <string name="settings_update_transfer_failed">MYOC yenilənmədi.</string>
     <string name="settings_update_dialog_download">MYOC yüklə</string>
     <string name="settings_update_dialog_later">Sonra</string>
 </resources>

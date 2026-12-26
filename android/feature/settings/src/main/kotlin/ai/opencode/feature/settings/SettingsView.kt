@@ -28,9 +28,12 @@ import ai.opencode.feature.settings.serverdetails.ServerDetailsPage
 import ai.opencode.feature.settings.whatsnew.WhatsNewDetailPage
 import ai.opencode.feature.settings.whatsnew.WhatsNewListPage
 import ai.opencode.feature.settings.whatsnew.WhatsNewSmallerListPage
+import android.text.format.Formatter
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -43,6 +46,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -61,6 +65,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -71,6 +76,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.delay
@@ -311,12 +318,7 @@ private fun SettingsRootPage(store: SettingsStore) {
                         AppUpdateState.Failed -> stringResource(R.string.settings_update_failed)
                     },
                     badge = if (availableUpdate != null) stringResource(R.string.settings_update_badge) else null,
-                    onClick = {
-                        store.send(
-                            if (availableUpdate != null) SettingsFeature.Action.DownloadUpdateTapped
-                            else SettingsFeature.Action.CheckForUpdatesTapped,
-                        )
-                    },
+                    onClick = { store.send(SettingsFeature.Action.CheckForUpdatesTapped) },
                 )
             }
             settingsSection(
@@ -341,23 +343,59 @@ private fun SettingsRootPage(store: SettingsStore) {
             }
         }
     }
-    if (availableUpdate != null && availableUpdate.dialogVisible) {
-        OpenCodeAlertDialog(
-            onDismissRequest = { store.send(SettingsFeature.Action.DismissUpdateDialogTapped) },
-            title = { Text(stringResource(R.string.settings_update_dialog_title, availableUpdate.release.version)) },
-            text = { Text(stringResource(R.string.settings_update_dialog_message, availableUpdate.release.version)) },
-            confirmButton = {
-                TextButton(onClick = { store.send(SettingsFeature.Action.DownloadUpdateTapped) }) {
-                    Text(stringResource(R.string.settings_update_dialog_download))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { store.send(SettingsFeature.Action.DismissUpdateDialogTapped) }) {
-                    Text(stringResource(R.string.settings_update_dialog_later))
-                }
-            },
-        )
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (availableUpdate?.step == UpdateStep.AwaitingPermission) store.send(SettingsFeature.Action.InstallPermissionReturned)
     }
+    if (availableUpdate != null && availableUpdate.dialogVisible) {
+        UpdateDialog(availableUpdate, onAction = { store.send(it) })
+    }
+}
+
+@Composable
+private fun UpdateDialog(update: AppUpdateState.Available, onAction: (SettingsFeature.Action) -> Unit) {
+    val step = update.step
+    val dismiss = { onAction(SettingsFeature.Action.DismissUpdateDialogTapped) }
+    OpenCodeAlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(stringResource(R.string.settings_update_dialog_title, update.release.version)) },
+        text = {
+            when (step) {
+                UpdateStep.Offer -> Text(stringResource(R.string.settings_update_dialog_message, update.release.version))
+                UpdateStep.Failed -> Text(stringResource(R.string.settings_update_transfer_failed))
+                UpdateStep.Permission, UpdateStep.AwaitingPermission -> Text(stringResource(R.string.settings_update_install_permission))
+                is UpdateStep.Downloading -> {
+                    val context = LocalContext.current
+                    val size = update.release.size
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            stringResource(
+                                R.string.settings_update_progress,
+                                Formatter.formatShortFileSize(context, size * step.percent / 100),
+                                Formatter.formatShortFileSize(context, size),
+                            ),
+                        )
+                        LinearProgressIndicator(progress = { step.percent / 100f }, modifier = Modifier.fillMaxWidth())
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            val label = when (step) {
+                UpdateStep.Offer -> R.string.settings_update_dialog_download
+                UpdateStep.Failed -> CoreR.string.common_retry
+                UpdateStep.Permission -> CoreR.string.common_open_settings
+                UpdateStep.AwaitingPermission, is UpdateStep.Downloading -> null
+            }
+            if (label != null) {
+                TextButton(onClick = { onAction(SettingsFeature.Action.DownloadUpdateTapped) }) { Text(stringResource(label)) }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = dismiss) {
+                Text(stringResource(if (step == UpdateStep.Offer) R.string.settings_update_dialog_later else CoreR.string.common_cancel))
+            }
+        },
+    )
 }
 
 /**

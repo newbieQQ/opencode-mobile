@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Չհաջողվեց ստուգել թարմացումները։ Կրկին փորձելու համար հպեք։</string>
     <string name="settings_update_badge">Թարմացում</string>
     <string name="settings_update_dialog_title">MYOC %1$s-ը հասանելի է</string>
-    <string name="settings_update_dialog_message">MYOC-ի (%1$s) նոր տարբերակը հասանելի է GitHub Releases-ում։</string>
+    <string name="settings_update_dialog_message">MYOC-ի (%1$s) նոր տարբերակը հասանելի է Gitea-ում։</string>
+    <string name="settings_update_progress">Ներբեռնվում է %1$s՝ %2$s-ից</string>
+    <string name="settings_update_install_permission">Android-ի կարգավորումներում թույլ տվեք MYOC-ին տեղադրել հավելվածներ, ապա վերադարձեք այստեղ։</string>
+    <string name="settings_update_transfer_failed">Չհաջողվեց թարմացնել MYOC-ը։</string>
     <string name="settings_update_dialog_download">Ներբեռնել MYOC-ը</string>
     <string name="settings_update_dialog_later">Ավելի ուշ</string>
 </resources>

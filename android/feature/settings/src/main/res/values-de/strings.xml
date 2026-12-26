@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Updates konnten nicht geprüft werden. Zum Wiederholen tippen.</string>
     <string name="settings_update_badge">Update</string>
     <string name="settings_update_dialog_title">MYOC %1$s ist verfügbar</string>
-    <string name="settings_update_dialog_message">Eine neue Version von MYOC (%1$s) ist auf GitHub Releases verfügbar.</string>
+    <string name="settings_update_dialog_message">Eine neue Version von MYOC (%1$s) ist auf Gitea verfügbar.</string>
+    <string name="settings_update_progress">Wird heruntergeladen: %1$s von %2$s</string>
+    <string name="settings_update_install_permission">Erlaube MYOC in den Android-Einstellungen, Apps zu installieren, und kehre dann hierher zurück.</string>
+    <string name="settings_update_transfer_failed">MYOC konnte nicht aktualisiert werden.</string>
     <string name="settings_update_dialog_download">MYOC herunterladen</string>
     <string name="settings_update_dialog_later">Später</string>
 </resources>

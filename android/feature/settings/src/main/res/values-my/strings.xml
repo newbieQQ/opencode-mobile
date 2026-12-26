@@ -323,7 +323,10 @@
     <string name="settings_update_failed">အပ်ဒိတ်များ စစ်ဆေး၍ မရပါ။ ထပ်စမ်းရန် တို့ပါ။</string>
     <string name="settings_update_badge">အပ်ဒိတ်</string>
     <string name="settings_update_dialog_title">MYOC %1$s ရရှိနိုင်ပါသည်</string>
-    <string name="settings_update_dialog_message">MYOC (%1$s) ၏ ဗားရှင်းအသစ်ကို GitHub Releases တွင် ရရှိနိုင်ပါသည်။</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s) ၏ ဗားရှင်းအသစ်ကို Gitea တွင် ရရှိနိုင်ပါသည်။</string>
+    <string name="settings_update_progress">%2$s အနက် %1$s ဒေါင်းလုဒ်လုပ်နေသည်</string>
+    <string name="settings_update_install_permission">Android ဆက်တင်များတွင် MYOC ကို အက်ပ်များ ထည့်သွင်းခွင့်ပြုပြီး ဤနေရာသို့ ပြန်လာပါ။</string>
+    <string name="settings_update_transfer_failed">MYOC ကို အပ်ဒိတ်လုပ်၍ မရပါ။</string>
     <string name="settings_update_dialog_download">MYOC ဒေါင်းလုဒ်လုပ်ရန်</string>
     <string name="settings_update_dialog_later">နောက်မှ</string>
 </resources>

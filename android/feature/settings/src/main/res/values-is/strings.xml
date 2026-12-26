@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Ekki tókst að athuga uppfærslur. Ýstu til að reyna aftur.</string>
     <string name="settings_update_badge">Uppfærsla</string>
     <string name="settings_update_dialog_title">MYOC %1$s er fáanlegt</string>
-    <string name="settings_update_dialog_message">Ný útgáfa af MYOC (%1$s) er fáanleg á GitHub Releases.</string>
+    <string name="settings_update_dialog_message">Ný útgáfa af MYOC (%1$s) er fáanleg á Gitea.</string>
+    <string name="settings_update_progress">Sækir %1$s af %2$s</string>
+    <string name="settings_update_install_permission">Leyfðu MYOC að setja upp forrit í stillingum Android og farðu svo aftur hingað.</string>
+    <string name="settings_update_transfer_failed">Ekki tókst að uppfæra MYOC.</string>
     <string name="settings_update_dialog_download">Sækja MYOC</string>
     <string name="settings_update_dialog_later">Seinna</string>
 </resources>

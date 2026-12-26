@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Värskendusi ei õnnestunud kontrollida. Uuesti proovimiseks puuduta.</string>
     <string name="settings_update_badge">Värskendus</string>
     <string name="settings_update_dialog_title">Saadaval on MYOC %1$s</string>
-    <string name="settings_update_dialog_message">GitHub Releasesis on saadaval uus MYOC (%1$s) versioon.</string>
+    <string name="settings_update_dialog_message">Giteais on saadaval uus MYOC (%1$s) versioon.</string>
+    <string name="settings_update_progress">Allalaadimine: %1$s / %2$s</string>
+    <string name="settings_update_install_permission">Luba Androidi seadetes MYOC-il rakendusi installida ja naase siia.</string>
+    <string name="settings_update_transfer_failed">MYOC-i ei õnnestunud värskendada.</string>
     <string name="settings_update_dialog_download">Laadi MYOC alla</string>
     <string name="settings_update_dialog_later">Hiljem</string>
 </resources>

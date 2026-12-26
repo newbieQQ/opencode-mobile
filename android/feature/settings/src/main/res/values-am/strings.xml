@@ -328,7 +328,10 @@
     <string name="settings_update_failed">ዝማኔዎችን መፍተሽ አልተቻለም። እንደገና ለመሞከር ንካ።</string>
     <string name="settings_update_badge">ዝማኔ</string>
     <string name="settings_update_dialog_title">MYOC %1$s ይገኛል</string>
-    <string name="settings_update_dialog_message">አዲስ የ MYOC (%1$s) ስሪት በGitHub Releases ላይ ይገኛል።</string>
+    <string name="settings_update_dialog_message">አዲስ የ MYOC (%1$s) ስሪት በGitea ላይ ይገኛል።</string>
+    <string name="settings_update_progress">ከ%2$s፣ %1$s በማውረድ ላይ</string>
+    <string name="settings_update_install_permission">በAndroid ቅንብሮች ውስጥ MYOC መተግበሪያዎችን እንዲጭን ይፍቀዱ፣ ከዚያ ወደዚህ ይመለሱ።</string>
+    <string name="settings_update_transfer_failed">MYOC ማዘመን አልተቻለም።</string>
     <string name="settings_update_dialog_download">MYOC አውርድ</string>
     <string name="settings_update_dialog_later">በኋላ</string>
 </resources>

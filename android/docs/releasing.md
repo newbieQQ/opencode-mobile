@@ -98,12 +98,10 @@ It reads `opencode-mobile/release/*` from AWS Secrets Manager, step by step
   in Play Console (Publishing overview → Send changes for review). v0.2.2 (33) was the first,
   sent for review on 2026-11-08.
 
-## MYOC GitHub cloud builds and update policy
+## MYOC cloud builds and Android updates
 
-This checkout does not install or run the Android build toolchain locally. Verification is
-split between non-compiling local static checks (`py -3 scripts/translations.py all`, palette
-colour-contrast calculations, `git diff --check`) and GitHub-hosted workflows; no local
-Android SDK or Gradle is required.
+GitHub Actions builds unsigned APKs. Use a local Android SDK for device checks and offline
+signing. Keep the offline signing key, passwords and Gitea credentials off the build runner.
 
 The cloud flow on the MYOC `main` branch (the push target for this checkout) is:
 
@@ -128,5 +126,25 @@ The cloud flow on the MYOC `main` branch (the push target for this checkout) is:
    `X.Y.Z` version, or push a `vX.Y.Z`, `VX.Y.Z` or `android/vX.Y.Z` tag. The protected
    `myoc-release` environment signs with the existing keystore, verifies the certificate
    SHA-256 fingerprint, and publishes `MYOC-V<version>-Android.apk` with its `.sha256` to
-   GitHub Releases for the in-app updater. Do not change the workflows' signing or trigger
-   policy without approval.
+   GitHub Releases. This remains available for older builds. Do not change the workflows'
+   signing or trigger policy without approval.
+
+### MYOC Gitea distribution
+
+After steps 1–3, dispatch the same workflow on the same commit with `version=X.Y.Z` and
+`publish_release=false`. Verify the artifact digest against the build log. The Android
+`versionCode` is the workflow run number and must increase. Sign the aligned APK offline
+with the original MYOC certificate. Verify the package ID `io.github.newbieqq.myoc`, version,
+certificate and 16 KiB alignment before uploading anything.
+
+Create a draft `vX.Y.Z` release in `https://git.qyhhh.top/newbie/myoc-android`. Attach one
+`MYOC-VX.Y.Z-Android.apk`, the output of `sha256sum MYOC-VX.Y.Z-Android.apk` saved as
+`MYOC-VX.Y.Z-Android.apk.sha256`, and the license. Use the basename in the checksum file.
+Include the source commit and verification links in the notes. Publish only when all files
+are present. Verify anonymous access to `/api/v1/repos/newbie/myoc-android/releases/latest`
+and both named `/newbie/myoc-android/releases/download/vX.Y.Z/` attachments over HTTPS
+without redirects. Check the downloaded digest and test the upgrade on Android.
+
+The client checks stable version names on demand. For the 0.0.3 reissue, preserve the
+original GitHub tag and assets. Users of 0.0.3 build 9 must install the new APK over their
+existing app once. Use a higher version name for subsequent releases.

@@ -338,7 +338,10 @@
     <string name="settings_update_failed">Couldn’t check for updates. Tap to retry.</string>
     <string name="settings_update_badge">Update</string>
     <string name="settings_update_dialog_title">MYOC %1$s Available</string>
-    <string name="settings_update_dialog_message">A new version of MYOC (%1$s) is available on GitHub Releases.</string>
+    <string name="settings_update_dialog_message">Download MYOC %1$s from Gitea. Android will ask you to confirm the update.</string>
+    <string name="settings_update_progress">Downloading %1$s of %2$s</string>
+    <string name="settings_update_install_permission">Allow MYOC to install apps in Android settings, then return here.</string>
+    <string name="settings_update_transfer_failed">Couldn’t update MYOC.</string>
     <string name="settings_update_dialog_download">Download MYOC</string>
     <string name="settings_update_dialog_later">Later</string>
 </resources>

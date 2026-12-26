@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Nuk u kontrolluan dot përditësimet. Trokitni për të provuar përsëri.</string>
     <string name="settings_update_badge">Përditësim</string>
     <string name="settings_update_dialog_title">MYOC %1$s është i disponueshëm</string>
-    <string name="settings_update_dialog_message">Një version i ri i MYOC (%1$s) është i disponueshëm në GitHub Releases.</string>
+    <string name="settings_update_dialog_message">Një version i ri i MYOC (%1$s) është i disponueshëm në Gitea.</string>
+    <string name="settings_update_progress">Po shkarkohet %1$s nga %2$s</string>
+    <string name="settings_update_install_permission">Lejo që MYOC të instalojë aplikacione te cilësimet e Android dhe kthehu këtu.</string>
+    <string name="settings_update_transfer_failed">MYOC nuk u përditësua dot.</string>
     <string name="settings_update_dialog_download">Shkarko MYOC</string>
     <string name="settings_update_dialog_later">Më vonë</string>
 </resources>

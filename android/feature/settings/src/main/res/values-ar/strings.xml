@@ -348,7 +348,10 @@
     <string name="settings_update_failed">تعذّر التحقق من التحديثات. انقر لإعادة المحاولة.</string>
     <string name="settings_update_badge">تحديث</string>
     <string name="settings_update_dialog_title">MYOC %1$s متوفر</string>
-    <string name="settings_update_dialog_message">يتوفر إصدار جديد من MYOC (%1$s) على GitHub Releases.</string>
+    <string name="settings_update_dialog_message">يتوفر إصدار جديد من MYOC (%1$s) على Gitea.</string>
+    <string name="settings_update_progress">جارٍ تنزيل %1$s من %2$s</string>
+    <string name="settings_update_install_permission">اسمح لتطبيق MYOC بتثبيت التطبيقات في إعدادات Android، ثم عُد إلى هنا.</string>
+    <string name="settings_update_transfer_failed">تعذّر تحديث MYOC.</string>
     <string name="settings_update_dialog_download">تنزيل MYOC</string>
     <string name="settings_update_dialog_later">لاحقًا</string>
 </resources>

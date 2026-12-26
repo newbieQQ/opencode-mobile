@@ -333,7 +333,10 @@
     <string name="settings_update_failed">Neizdevās pārbaudīt atjauninājumus. Pieskarieties, lai mēģinātu vēlreiz.</string>
     <string name="settings_update_badge">Atjauninājums</string>
     <string name="settings_update_dialog_title">Pieejama MYOC %1$s</string>
-    <string name="settings_update_dialog_message">GitHub Releases ir pieejama jauna MYOC (%1$s) versija.</string>
+    <string name="settings_update_dialog_message">Gitea ir pieejama jauna MYOC (%1$s) versija.</string>
+    <string name="settings_update_progress">Lejupielādē %1$s no %2$s</string>
+    <string name="settings_update_install_permission">Android iestatījumos atļaujiet MYOC instalēt lietotnes un pēc tam atgriezieties šeit.</string>
+    <string name="settings_update_transfer_failed">Neizdevās atjaunināt MYOC.</string>
     <string name="settings_update_dialog_download">Lejupielādēt MYOC</string>
     <string name="settings_update_dialog_later">Vēlāk</string>
 </resources>

@@ -328,7 +328,10 @@
     <string name="settings_update_failed">განახლებების შემოწმება ვერ მოხერხდა. ხელახლა ცდისთვის შეეხეთ.</string>
     <string name="settings_update_badge">განახლება</string>
     <string name="settings_update_dialog_title">MYOC %1$s ხელმისაწვდომია</string>
-    <string name="settings_update_dialog_message">MYOC-ის (%1$s) ახალი ვერსია ხელმისაწვდომია GitHub Releases-ზე.</string>
+    <string name="settings_update_dialog_message">MYOC-ის (%1$s) ახალი ვერსია ხელმისაწვდომია Gitea-ზე.</string>
+    <string name="settings_update_progress">იტვირთება %1$s, სულ %2$s</string>
+    <string name="settings_update_install_permission">Android-ის პარამეტრებში მიეცით MYOC-ს აპების დაყენების უფლება და დაბრუნდით აქ.</string>
+    <string name="settings_update_transfer_failed">MYOC ვერ განახლდა.</string>
     <string name="settings_update_dialog_download">MYOC-ის ჩამოტვირთვა</string>
     <string name="settings_update_dialog_later">მოგვიანებით</string>
 </resources>

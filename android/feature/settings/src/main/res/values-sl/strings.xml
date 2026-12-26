@@ -338,7 +338,10 @@
     <string name="settings_update_failed">Posodobitev ni bilo mogoče preveriti. Dotaknite se za ponovni poskus.</string>
     <string name="settings_update_badge">Posodobitev</string>
     <string name="settings_update_dialog_title">Na voljo je MYOC %1$s</string>
-    <string name="settings_update_dialog_message">Nova različica MYOC (%1$s) je na voljo na GitHub Releases.</string>
+    <string name="settings_update_dialog_message">Nova različica MYOC (%1$s) je na voljo na Gitea.</string>
+    <string name="settings_update_progress">Prenos %1$s od %2$s</string>
+    <string name="settings_update_install_permission">V nastavitvah Androida dovolite aplikaciji MYOC nameščanje aplikacij in se nato vrnite sem.</string>
+    <string name="settings_update_transfer_failed">Posodobitev aplikacije MYOC ni uspela.</string>
     <string name="settings_update_dialog_download">Prenesi MYOC</string>
     <string name="settings_update_dialog_later">Pozneje</string>
 </resources>

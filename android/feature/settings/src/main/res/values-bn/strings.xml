@@ -328,7 +328,10 @@
     <string name="settings_update_failed">আপডেট পরীক্ষা করা যায়নি। আবার চেষ্টা করতে ট্যাপ করুন।</string>
     <string name="settings_update_badge">আপডেট</string>
     <string name="settings_update_dialog_title">MYOC %1$s উপলব্ধ</string>
-    <string name="settings_update_dialog_message">MYOC (%1$s)-এর একটি নতুন সংস্করণ GitHub Releases-এ উপলব্ধ।</string>
+    <string name="settings_update_dialog_message">MYOC (%1$s)-এর একটি নতুন সংস্করণ Gitea-এ উপলব্ধ।</string>
+    <string name="settings_update_progress">%2$s-এর মধ্যে %1$s ডাউনলোড হচ্ছে</string>
+    <string name="settings_update_install_permission">Android সেটিংসে MYOC-কে অ্যাপ ইনস্টল করার অনুমতি দিয়ে এখানে ফিরে আসুন।</string>
+    <string name="settings_update_transfer_failed">MYOC আপডেট করা যায়নি।</string>
     <string name="settings_update_dialog_download">MYOC ডাউনলোড করুন</string>
     <string name="settings_update_dialog_later">পরে</string>
 </resources>

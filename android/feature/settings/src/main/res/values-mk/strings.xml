@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Ажурирањата не можеа да се проверат. Допрете за да се обидете повторно.</string>
     <string name="settings_update_badge">Ажурирање</string>
     <string name="settings_update_dialog_title">Достапна е MYOC %1$s</string>
-    <string name="settings_update_dialog_message">Достапна е нова верзија на MYOC (%1$s) на GitHub Releases.</string>
+    <string name="settings_update_dialog_message">Достапна е нова верзија на MYOC (%1$s) на Gitea.</string>
+    <string name="settings_update_progress">Се презема %1$s од %2$s</string>
+    <string name="settings_update_install_permission">Дозволете MYOC да инсталира апликации во поставките за Android, па вратете се тука.</string>
+    <string name="settings_update_transfer_failed">Ажурирањето на MYOC не успеа.</string>
     <string name="settings_update_dialog_download">Преземи MYOC</string>
     <string name="settings_update_dialog_later">Подоцна</string>
 </resources>

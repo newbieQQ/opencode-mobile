@@ -338,7 +338,10 @@
     <string name="settings_update_failed">Nepavyko patikrinti naujinių. Paspauskite, kad bandytumėte dar kartą.</string>
     <string name="settings_update_badge">Naujinis</string>
     <string name="settings_update_dialog_title">Galimi MYOC %1$s naujiniai</string>
-    <string name="settings_update_dialog_message">GitHub Releases pasiekiama nauja MYOC (%1$s) versija.</string>
+    <string name="settings_update_dialog_message">Gitea pasiekiama nauja MYOC (%1$s) versija.</string>
+    <string name="settings_update_progress">Atsiunčiama %1$s iš %2$s</string>
+    <string name="settings_update_install_permission">„Android“ nustatymuose leiskite MYOC diegti programas ir grįžkite čia.</string>
+    <string name="settings_update_transfer_failed">Nepavyko atnaujinti MYOC.</string>
     <string name="settings_update_dialog_download">Atsisiųsti MYOC</string>
     <string name="settings_update_dialog_later">Vėliau</string>
 </resources>

@@ -323,7 +323,10 @@
     <string name="settings_update_failed">Tidak dapat memeriksa pembaruan. Ketuk untuk mencoba lagi.</string>
     <string name="settings_update_badge">Pembaruan</string>
     <string name="settings_update_dialog_title">MYOC %1$s tersedia</string>
-    <string name="settings_update_dialog_message">Versi baru MYOC (%1$s) tersedia di GitHub Releases.</string>
+    <string name="settings_update_dialog_message">Versi baru MYOC (%1$s) tersedia di Gitea.</string>
+    <string name="settings_update_progress">Mengunduh %1$s dari %2$s</string>
+    <string name="settings_update_install_permission">Izinkan MYOC menginstal aplikasi di setelan Android, lalu kembali ke sini.</string>
+    <string name="settings_update_transfer_failed">Tidak dapat memperbarui MYOC.</string>
     <string name="settings_update_dialog_download">Unduh MYOC</string>
     <string name="settings_update_dialog_later">Nanti</string>
 </resources>

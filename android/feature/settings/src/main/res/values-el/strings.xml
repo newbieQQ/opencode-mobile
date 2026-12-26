@@ -328,7 +328,10 @@
     <string name="settings_update_failed">Δεν ήταν δυνατός ο έλεγχος ενημερώσεων. Πατήστε για νέα προσπάθεια.</string>
     <string name="settings_update_badge">Ενημέρωση</string>
     <string name="settings_update_dialog_title">Διατίθεται το MYOC %1$s</string>
-    <string name="settings_update_dialog_message">Μια νέα έκδοση του MYOC (%1$s) είναι διαθέσιμη στο GitHub Releases.</string>
+    <string name="settings_update_dialog_message">Μια νέα έκδοση του MYOC (%1$s) είναι διαθέσιμη στο Gitea.</string>
+    <string name="settings_update_progress">Λήψη %1$s από %2$s</string>
+    <string name="settings_update_install_permission">Στις ρυθμίσεις Android, επιτρέψτε στο MYOC να εγκαθιστά εφαρμογές και επιστρέψτε εδώ.</string>
+    <string name="settings_update_transfer_failed">Η ενημέρωση του MYOC απέτυχε.</string>
     <string name="settings_update_dialog_download">Λήψη MYOC</string>
     <string name="settings_update_dialog_later">Αργότερα</string>
 </resources>
