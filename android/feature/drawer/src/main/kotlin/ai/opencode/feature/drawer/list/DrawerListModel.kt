@@ -52,7 +52,7 @@ sealed interface DrawerListItem {
     data object ServerNote : DrawerListItem
     /** Session List Options: a project over its sessions, or over the whole list while it shows only that project. */
     data class ProjectHeader(val projectID: String, val isScope: Boolean = false) : DrawerListItem
-    data class ProjectMessage(val projectID: String, val draftVisit: Int? = null) : DrawerListItem
+    data class ProjectDraft(val projectID: String, val draftVisit: Int) : DrawerListItem
     /** Session List Options: under a project's first sessions while it has more. */
     data class ShowAll(val projectID: String) : DrawerListItem
 
@@ -71,7 +71,7 @@ sealed interface DrawerListItem {
             is Ghost -> "ghost-$index"
             ServerNote -> "server-note"
             is ProjectHeader -> "project-$projectID"
-            is ProjectMessage -> "message-$projectID"
+            is ProjectDraft -> "message-$projectID"
             is ShowAll -> "show-all-$projectID"
         }
 }
@@ -191,7 +191,7 @@ data class DrawerListModel(
     val reducedMotion: Boolean = false,
     /** Session List Options: the projects with a header, by [DrawerListRow.groupID]. */
     val projects: Map<String, DrawerProjectGroup> = emptyMap(),
-    val activeDraft: DrawerListItem.ProjectMessage? = null,
+    val activeDraft: DrawerListItem.ProjectDraft? = null,
 ) {
     /** Every item in display order. */
     val items: List<DrawerListItem> get() = order.flatMap { sections[it].orEmpty() }
@@ -348,7 +348,7 @@ data class DrawerListModel(
             val draftDetail = open?.takeIf {
                 tree && it.session == null && it.outboxDraftID == null && it.server.persistenceID == state.server.persistenceID
             }
-            var activeDraft: DrawerListItem.ProjectMessage? = null
+            var activeDraft: DrawerListItem.ProjectDraft? = null
             val unsentRows = mutableListOf<DrawerListRow>()
             for (draft in state.unsentDrafts) {
                 val session = draft.placeholderSession
@@ -426,33 +426,25 @@ data class DrawerListModel(
                         projects.getOrPut(id) { DrawerProjectGroup(project, entry.server, entry.remote, serverLabel(entry.server)) }
                         groups.getOrPut(id) { mutableListOf() }.add(entry)
                     }
-                    for (project in state.projects) {
-                        if (project.id == "global" || project.directory.isBlank()) continue
-                        projects.getOrPut(project.id) { DrawerProjectGroup(project, state.server, false, serverLabel(state.server)) }
-                        groups.getOrPut(project.id) { mutableListOf() }
-                    }
                     val activeProject = draftDetail?.draftProject
                     if (draftDetail != null && activeProject != null) {
-                        val id = activeProject.id
-                        val key = if (id in groups || id != "folder:${activeProject.directory}") id else {
-                            groups.keys.firstOrNull { candidate ->
-                                val group = projects.getValue(candidate)
-                                !group.remote && group.server.persistenceID == state.server.persistenceID &&
-                                    group.project.directory == activeProject.directory
-                            } ?: id
+                        val directory = activeProject.directory
+                        val project = if (activeProject.id in groups || activeProject.id != "folder:$directory") activeProject else {
+                            groups.keys.firstNotNullOfOrNull { id ->
+                                val group = projects.getValue(id)
+                                group.project.takeIf { !group.remote && it.directory == directory }
+                            } ?: state.projects.firstOrNull {
+                                it.id != "global" && it.directory.isNotBlank() && it.directory == directory
+                            } ?: activeProject
                         }
-                        projects.getOrPut(key) { DrawerProjectGroup(activeProject, state.server, false, serverLabel(state.server)) }
-                        groups.getOrPut(key) { mutableListOf() }
-                        activeDraft = DrawerListItem.ProjectMessage(key, draftDetail.visit)
+                        projects.getOrPut(project.id) { DrawerProjectGroup(project, state.server, false, serverLabel(state.server)) }
+                        groups.getOrPut(project.id) { mutableListOf() }
+                        activeDraft = DrawerListItem.ProjectDraft(project.id, draftDetail.visit)
                     }
                     if (groups.isNotEmpty()) recentItems += DrawerListItem.Projects
                     for ((id, entries) in groups) {
                         recentItems += DrawerListItem.ProjectHeader(id)
-                        if (activeDraft != null && id == activeDraft.projectID) {
-                            recentItems += activeDraft
-                        } else if (entries.isEmpty()) {
-                            recentItems += DrawerListItem.ProjectMessage(id)
-                        }
+                        if (activeDraft != null && id == activeDraft.projectID) recentItems += activeDraft
                         for (entry in entries) {
                             rows[entry.session.id] = entry
                             recentItems += DrawerListItem.Session(entry.session.id, inProject = true)

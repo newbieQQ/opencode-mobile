@@ -2,6 +2,7 @@ package ai.opencode.feature.drawer
 
 import ai.opencode.core.sharing.SessionListGrouping
 import ai.opencode.core.testing.TestIsolationRule
+import ai.opencode.feature.composer.UnsentDraft
 import ai.opencode.feature.drawer.HomeFeature.State.Indicator
 import ai.opencode.feature.drawer.catchup.CatchUpDriftRenderer
 import ai.opencode.feature.drawer.icons.OpenCodeProjectLookup
@@ -278,7 +279,7 @@ class DrawerPerfGateTests {
         )
         val options = DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.Project, projectTree = true, showHiddenSection = true)
         val model = build(state, options)
-        assertEquals(DrawerListItem.ProjectMessage("a", requireNotNull(state.sessionDetail).visit), model.activeDraft)
+        assertEquals(DrawerListItem.ProjectDraft("a", requireNotNull(state.sessionDetail).visit), model.activeDraft)
         assertEquals(
             listOf(
                 "header-Pinned", "session-s1", "projects", "project-a", "message-a", "leaf-s1", "leaf-s5", "leaf-s4", "leaf-s3", "leaf-s2",
@@ -289,6 +290,66 @@ class DrawerPerfGateTests {
         assertEquals(DrawerListFooter.loading, model.footer)
         val failed = state.copy(sessionPages = SessionPages(older = SessionPageCursor(next = "cursor", failed = true)))
         assertEquals(DrawerListFooter.failed, build(failed, options).footer)
+    }
+
+    @Test fun projectTreeOnlyShowsProjectsWithVisibleSessionsOrTheActiveDraft() {
+        val project = OpenCodeProject("current", "Library", "/library")
+        val state = home(
+            listOf(session("shown", 2, "current", "/library"), session("hidden", 1, "private", "/private")),
+            listOf(
+                project.copy(id = "old"), project,
+                OpenCodeProject("empty", "Plans", "/plans"),
+                OpenCodeProject("private", "Private", "/private"),
+                OpenCodeProject("draft", "Draft", "/draft"),
+            ),
+        ).copy(hiddenSessionKeys = keys("hidden").toSet()).openingDraft(directory = "/draft")
+        val options = DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.Project, projectTree = true, showHiddenSection = true)
+        val model = build(state, options)
+
+        assertEquals(
+            listOf("projects", "project-current", "leaf-shown", "project-draft", "message-draft", "hidden", "session-hidden"),
+            sessionKeys(model),
+        )
+        assertEquals(setOf("current", "draft"), model.projects.keys)
+        assertEquals("draft", model.activeDraft?.projectID)
+    }
+
+    @Test fun projectTreeWithoutSessionsShowsOneEmptyStateUnlessPaging() {
+        val initial = home(emptyList(), listOf(OpenCodeProject("a", "Alpha", "/a"), OpenCodeProject("b", "Beta", "/b")))
+        val state = initial.copy(connection = initial.connection.copy(hasConnected = true), sessionDetail = null)
+        val options = DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.Project, projectTree = true)
+
+        assertEquals(listOf("empty"), sessionKeys(build(state, options)))
+        val paging = state.copy(sessionPages = SessionPages(older = SessionPageCursor(next = "cursor")))
+        assertEquals(listOf("footer"), sessionKeys(build(paging, options)))
+        val loaded = state.copy(sessions = listOf(session("older", 1, "b", "/b")))
+        assertEquals(listOf("projects", "project-b", "leaf-older"), sessionKeys(build(loaded, options)))
+    }
+
+    @Test fun projectTreeMatchesAFolderDraftWhenTheProjectListArrives() {
+        val state = home(emptyList()).openingDraft(directory = "/draft")
+        val project = OpenCodeProject("a", "Library", "/draft")
+        val snapshot = state.copy(projects = listOf(project, OpenCodeProject("b", "Other", "/other")))
+        val options = DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.Project, projectTree = true)
+        val model = build(snapshot, options)
+
+        assertEquals(listOf("projects", "project-a", "message-a"), sessionKeys(model))
+        assertEquals(project, model.projects.getValue("a").project)
+
+        val loaded = snapshot.copy(
+            projects = listOf(project.copy(id = "old"), project),
+            sessions = listOf(session("shown", 1, "a", "/draft")),
+        )
+        assertEquals(listOf("projects", "project-a", "message-a", "leaf-shown"), sessionKeys(build(loaded, options)))
+    }
+
+    @Test fun projectTreeKeepsAnUnsentSessionInAnOtherwiseEmptyFolder() {
+        val state = home(emptyList(), listOf(OpenCodeProject("a", "Alpha", "/a"), OpenCodeProject("b", "Beta", "/b"))).copy(
+            sessionDetail = null,
+            unsentDrafts = listOf(UnsentDraft("draft", "pending", null, "/b", Instant.EPOCH, isFailed = true, messageIDs = setOf("m"))),
+        )
+        val options = DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.Project, projectTree = true)
+        assertEquals(listOf("projects", "project-b", "leaf-pending"), sessionKeys(build(state, options)))
     }
 
     @Test fun sessionListGroupsByProjectAndNarrowsToOne() {

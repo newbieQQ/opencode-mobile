@@ -520,25 +520,21 @@ fun DrawerListProjectHeaderCell(
 }
 
 @Composable
-internal fun DrawerProjectMessage(isDraft: Boolean) {
+internal fun DrawerProjectDraft() {
     val colors = OpenCodeTheme.colors
     Box(
         Modifier.fillMaxWidth()
             .padding(start = DrawerListSessionCell.groupedRowEdge, end = DrawerMetrics.rowEdge)
-            .then(
-                if (isDraft) Modifier
-                    .background(colors.text.copy(alpha = if (colors.isDark) 0.10f else 0.07f), RoundedCornerShape(DrawerMetrics.rowCornerRadius))
-                    .semantics { selected = true }
-                else Modifier,
-            )
+            .background(colors.text.copy(alpha = if (colors.isDark) 0.10f else 0.07f), RoundedCornerShape(DrawerMetrics.rowCornerRadius))
+            .semantics { selected = true }
             .heightIn(min = DrawerMetrics.rowHeight)
             .padding(horizontal = DrawerMetrics.textInset),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
-            stringResource(if (isDraft) R.string.drawer_new_session else R.string.drawer_empty_title),
-            style = if (isDraft) OpenCodeTextStyles.body else OpenCodeTextStyles.subheadline,
-            color = if (isDraft) colors.text else colors.secondaryText,
+            stringResource(R.string.drawer_new_session),
+            style = OpenCodeTextStyles.body,
+            color = colors.text,
         )
     }
 }

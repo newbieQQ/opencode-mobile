@@ -426,7 +426,7 @@ fun DrawerListView(
     }
     val visibleItems = remember(model, collapsedProjects, pinsExpanded, hiddenExpanded, tree) {
         if (model.search.isNotEmpty()) model.items else model.items.filter { item ->
-            if (item is DrawerListItem.ProjectMessage) return@filter !tree || item.projectID !in collapsedProjects
+            if (item is DrawerListItem.ProjectDraft) return@filter !tree || item.projectID !in collapsedProjects
             if (item !is DrawerListItem.Session) return@filter true
             val row = model.rows[item.id] ?: return@filter false
             when {
@@ -526,7 +526,7 @@ fun DrawerListView(
                     )
                     DrawerListItem.Archived -> ArchivedEntryRow(current.archivedCount, regularList = true, onClick = { currentActions.openArchived() })
                     DrawerListItem.Projects -> DrawerTreeHeading(stringResource(R.string.drawer_all_projects))
-                    is DrawerListItem.ProjectMessage -> DrawerProjectMessage(isDraft = item.draftVisit != null)
+                    is DrawerListItem.ProjectDraft -> DrawerProjectDraft()
                     DrawerListItem.Hidden -> DrawerTreeHeading(
                         stringResource(R.string.drawer_row_hidden_state), expanded = hiddenExpanded,
                         toggle = { hiddenExpanded = !hiddenExpanded },
@@ -714,7 +714,7 @@ private fun contentType(item: DrawerListItem): Int = when (item) {
     DrawerListItem.Footer -> 7
     is DrawerListItem.ProjectHeader -> 8
     is DrawerListItem.ShowAll -> 9
-    is DrawerListItem.ProjectMessage -> 10
+    is DrawerListItem.ProjectDraft -> 10
 }
 
 /** What the list showed of its pins, to tell a Pin, Unpin or Move outside a drag. */
