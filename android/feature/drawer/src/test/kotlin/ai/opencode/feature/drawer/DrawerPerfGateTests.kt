@@ -341,6 +341,31 @@ class DrawerPerfGateTests {
             sessions = listOf(session("shown", 1, "a", "/draft")),
         )
         assertEquals(listOf("projects", "project-a", "message-a", "leaf-shown"), sessionKeys(build(loaded, options)))
+
+        val other = server.copy(url = "http://localhost:10")
+        val remote = OpenCodeHomeSnapshot(
+            projects = listOf(project.copy(id = "remote")),
+            sessions = listOf(session("newer", 2, "remote", "/draft")),
+            activeSessionIDs = emptySet(),
+        )
+        val merged = build(loaded, options.copy(otherServers = listOf(DrawerOtherServer(other, remote))))
+        assertEquals(
+            listOf("projects", "project-${other.persistenceID}|remote", "leaf-newer", "project-a", "message-a", "leaf-shown"),
+            sessionKeys(merged),
+        )
+    }
+
+    @Test fun projectTreeRefreshesADraftOnlyHeaderByProjectID() {
+        val original = OpenCodeProject("a", "Original", "/old")
+        val current = OpenCodeProject("a", "Renamed", "/new")
+        val state = home(emptyList(), listOf(original)).openingDraft(directory = original.directory)
+        val options = DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.Project, projectTree = true)
+        val refreshed = state.copy(projects = listOf(original.copy(id = "other"), current))
+        val model = build(refreshed, options)
+
+        assertEquals(listOf("projects", "project-a", "message-a"), sessionKeys(model))
+        assertEquals(current, model.projects.getValue("a").project)
+        assertEquals(original, build(state.copy(projects = emptyList()), options).projects.getValue("a").project)
     }
 
     @Test fun projectTreeKeepsAnUnsentSessionInAnOtherwiseEmptyFolder() {

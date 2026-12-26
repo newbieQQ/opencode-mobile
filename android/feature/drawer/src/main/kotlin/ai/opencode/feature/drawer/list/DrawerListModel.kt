@@ -429,8 +429,10 @@ data class DrawerListModel(
                     val activeProject = draftDetail?.draftProject
                     if (draftDetail != null && activeProject != null) {
                         val directory = activeProject.directory
-                        val project = if (activeProject.id in groups || activeProject.id != "folder:$directory") activeProject else {
-                            groups.keys.firstNotNullOfOrNull { id ->
+                        val project = when {
+                            activeProject.id in groups -> activeProject
+                            activeProject.id != "folder:$directory" -> state.projects.firstOrNull { it.id == activeProject.id } ?: activeProject
+                            else -> groups.keys.firstNotNullOfOrNull { id ->
                                 val group = projects.getValue(id)
                                 group.project.takeIf { !group.remote && it.directory == directory }
                             } ?: state.projects.firstOrNull {
