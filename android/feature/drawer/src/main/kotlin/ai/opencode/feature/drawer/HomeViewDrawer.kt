@@ -26,6 +26,7 @@ import ai.opencode.core.store.observe
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconButton
 import ai.opencode.core.ui.OpenCodeIconButtonStyle
+import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeNotice
 import ai.opencode.core.ui.OpenCodeNoticePresence
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -75,7 +76,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -83,6 +83,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -106,6 +107,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -158,6 +160,7 @@ private val DrawerHeaderTop: Dp = 8.dp
  * (bar 56 − footer 50) / 2).
  */
 private val DrawerFooterBottom: Dp = ((ComposerTunables.barHeight - DrawerTunables.footerHeight.value) / 2).dp
+private val JoinedFooterHeight = ComposerTunables.barHeight.dp
 
 /**
  * Session List Options for the drawer: the islands list is a project tree with its separate
@@ -247,9 +250,11 @@ fun HomeDrawer(
 
     // Measured: the first row starts below the title, the last scrolls clear of the controls.
     var headerHeight by remember { mutableFloatStateOf(0f) }
-    var controlsHeight by remember { mutableFloatStateOf(DrawerTunables.footerHeight.value) }
+    var controlsHeight by remember(isIslands) {
+        mutableFloatStateOf(if (isIslands) JoinedFooterHeight.value else DrawerTunables.footerHeight.value)
+    }
     val controlsReach = (controlsHeight * DrawerTunables.controlsReach.coerceIn(0f, 1f)).dp
-    val footerBottom = DrawerFooterBottom
+    val footerBottom = if (isIslands) 0.dp else DrawerFooterBottom
 
     // Selection mode: while rows are chosen a tap adds or removes one, and system back, ✕ or the
     // drawer closing ends it.
@@ -537,38 +542,29 @@ fun HomeDrawer(
                     traversalIndex = 1f
                 },
         ) {
-            // From the buttons' top edge to the screen's bottom: rows run on behind their upper
-            // part (`controlsReach`), then fade into the drawer's colour.
             DrawerFooterBackdrop(
-                opaque = hardBottomEdge,
-                reach = controlsReach,
+                opaque = isIslands || hardBottomEdge,
+                reach = if (isIslands) 0.dp else controlsReach,
                 insetBottom = insetBottom,
                 modifier = Modifier.matchParentSize(),
             )
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = DrawerMetrics.rowEdge)
-                    .padding(bottom = insetBottom + footerBottom)
-                    // Their band takes its own touches, the disabled pill's included.
-                    .swallowingTouches(),
-            ) {
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = if (isIslands) 0.dp else DrawerMetrics.rowEdge)
+                    .padding(bottom = insetBottom + footerBottom)
+                    .swallowingTouches()
                     .onSizeChanged { controlsHeight = it.height / density.density },
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (isIslands) 0.dp else 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (isIslands) {
-                    DrawerNewSessionButton(enabled = canCreate, onClick = viewState::startNewSessionFromDrawer, modifier = Modifier.weight(1f))
-                    DrawerFooterTrailing(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
-                } else {
-                    DrawerNewSessionButton(enabled = canCreate, onClick = viewState::startNewSessionFromDrawer)
-                    Spacer(Modifier.weight(1f))
-                    DrawerFooterTrailing(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
-                }
-            }
+                DrawerNewSessionButton(
+                    enabled = canCreate,
+                    onClick = viewState::startNewSessionFromDrawer,
+                    modifier = if (isIslands) Modifier.weight(1f) else Modifier,
+                )
+                if (!isIslands) Spacer(Modifier.weight(1f))
+                DrawerFooterTrailing(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
             }
         }
     }
@@ -615,11 +611,6 @@ fun HomeDeleteConfirmation(store: StoreOf<HomeFeature.State, HomeFeature.Action>
     )
 }
 
-/**
- * New Session's pill. The symbol's ink sits as far from the pill's leading end as from its top at
- * every text size, so its leading padding shrinks as the symbol grows; the trailing stays
- * `footerPadding`. Disconnected, the label dims (not the capsule) and it takes no taps.
- */
 @Composable
 private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = OpenCodeTheme.colors
@@ -629,12 +620,21 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit, modifi
     val height = DrawerTunables.footerHeight.value
     val bearing = DrawerTunables.footerGlyphBearing.value * glyph / 17f
     val rise = DrawerTunables.footerGlyphRise.value * glyph / 17f
-    val tint = if (enabled) colors.text else colors.tertiaryText
     val newSession = stringResource(R.string.drawer_new_session)
     val isIslands = OpenCodeTheme.isIslands
+    val scheme = MaterialTheme.colorScheme
+    val tint = when {
+        !enabled -> colors.tertiaryText
+        isIslands -> scheme.onPrimary
+        else -> colors.text
+    }
     Surface(
-        shape = RoundedCornerShape(if (isIslands) OpenCodeTheme.panelRadius else OpenCodeRadius.panel),
-        color = if (isIslands) MaterialTheme.colorScheme.surfaceContainerHigh else OpenCodeSurfaces.color,
+        shape = if (isIslands) RectangleShape else RoundedCornerShape(OpenCodeRadius.panel),
+        color = when {
+            !isIslands -> OpenCodeSurfaces.color
+            enabled -> scheme.primary
+            else -> scheme.surfaceContainerHigh
+        },
         border = if (isIslands) null else OpenCodeSurfaces.border,
         shadowElevation = if (isIslands) 0.dp else OpenCodeSurfaces.raisedShadow,
         contentColor = tint,
@@ -650,22 +650,26 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit, modifi
             },
     ) {
         Row(
-            Modifier
-                .heightIn(min = DrawerTunables.footerHeight)
-                .padding(start = max(4f, (height - glyph) / 2 - bearing).dp, end = DrawerTunables.footerPadding),
+            if (isIslands) {
+                Modifier.fillMaxWidth().height(JoinedFooterHeight).padding(horizontal = DrawerMetrics.rowEdge)
+            } else {
+                Modifier.heightIn(min = DrawerTunables.footerHeight)
+                    .padding(start = max(4f, (height - glyph) / 2 - bearing).dp, end = DrawerTunables.footerPadding)
+            },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = if (isIslands) Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(6.dp),
         ) {
             OpenCodeIcon(
-                SFSymbol.SquareAndPencil,
+                if (isIslands) SFSymbol.Plus else SFSymbol.SquareAndPencil,
                 contentDescription = null,
-                size = glyph.dp,
+                size = if (isIslands) OpenCodeIconSize.medium else glyph.dp,
                 tint = tint,
-                modifier = Modifier.offset(y = -rise.dp),
+                modifier = if (isIslands) Modifier else Modifier.offset(y = -rise.dp),
             )
             Text(
                 newSession,
-                style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium),
+                style = if (isIslands) OpenCodeTextStyles.headline.copy(fontWeight = FontWeight.SemiBold)
+                    else OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium),
                 color = tint,
                 maxLines = 1,
                 overflow = if (isIslands) androidx.compose.ui.text.style.TextOverflow.Ellipsis else androidx.compose.ui.text.style.TextOverflow.Clip,
@@ -681,12 +685,6 @@ private fun Modifier.swallowingTouches(): Modifier = pointerInput(Unit) {
     }
 }
 
-/**
- * The footer's trailing controls: the call button and Settings in one tonal capsule, the New
- * Session pill's colour and height, each a `footerHeight` square. Without the call button (during a
- * call, or Voice not set up) the capsule is Settings' circle alone: Settings keeps its place, and
- * the call's half folds into it.
- */
 @Composable
 private fun DrawerFooterTrailing(
     store: StoreOf<HomeFeature.State, HomeFeature.Action>,
@@ -705,7 +703,8 @@ private fun DrawerFooterTrailing(
             center.drawerCallButton = null
         }
     }
-    val square = DrawerTunables.footerHeight
+    val isIslands = OpenCodeTheme.isIslands
+    val square = if (isIslands) JoinedFooterHeight else DrawerTunables.footerHeight
     Box(contentAlignment = Alignment.CenterEnd) {
         if (offersCall) {
             // The call's half stands left of Settings, shown or not, so a call ending with the
@@ -719,10 +718,10 @@ private fun DrawerFooterTrailing(
             }
         }
         Surface(
-            shape = RoundedCornerShape(OpenCodeTheme.panelRadius),
-            color = OpenCodeSurfaces.color,
-            border = OpenCodeSurfaces.border,
-            shadowElevation = OpenCodeSurfaces.raisedShadow,
+            shape = if (isIslands) RectangleShape else RoundedCornerShape(OpenCodeTheme.panelRadius),
+            color = if (isIslands) MaterialTheme.colorScheme.primaryContainer else OpenCodeSurfaces.color,
+            border = if (isIslands) null else OpenCodeSurfaces.border,
+            shadowElevation = if (isIslands) 0.dp else OpenCodeSurfaces.raisedShadow,
             contentColor = OpenCodeTheme.colors.text,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
