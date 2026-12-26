@@ -31,11 +31,7 @@ half4 main(float2 fragCoord) {
 }
 """
 
-/**
- * The OpenCode mark in units of mu (a 4×5 frame with a 2×3 opening and a 2×2 block seated in its
- * bottom), with the bloom it throws once lit and the low glow of a failure, as one premultiplied
- * layer drawn over the needles.
- */
+/** The 4×5 MYOC frame and its connection feedback, drawn over the needles. */
 internal const val ResonanceMarkShaderSource = """
 uniform float k;
 uniform float2 mc;
@@ -74,7 +70,6 @@ half4 main(float2 fragCoord) {
     float od = sdBox(q, float2(2.0 * uu, 2.5 * uu));
     float hd = sdBox(q, float2(uu, 1.5 * uu));
     float fd = max(od, -hd);
-    float bd = sdBox(q - float2(0.0, 0.5 * uu), float2(uu));
     float away = max(od, 0.0);
 
     float4 layer = float4(0.0);
@@ -84,21 +79,11 @@ half4 main(float2 fragCoord) {
     layer = over(layer, ember, we * 0.12 * exp(-away / (1.3 * uu)) * vis);
     layer = over(layer, float3(1.0, 1.0, 1.0), 0.05 * exp(-away / 7.0) * dark * vis);
 
-    float ty = sat(q.y / (5.0 * uu) + 0.5);
-    float3 frame = mix(mix(float3(0.118, 0.118, 0.129), float3(0.067, 0.067, 0.075), ty),
-                       mix(float3(0.972, 0.972, 0.98), float3(0.875, 0.875, 0.9), ty), dark);
-    float hair = sat(0.5 - (q.y + 2.5 * uu - 0.5) * k);
-    frame = mix(frame, mix(float3(0.30, 0.30, 0.33), float3(1.0), dark), hair);
-    frame = mix(frame, mix(float3(0.26, 0.26, 0.28), float3(0.70, 0.70, 0.73), dark), wc * 0.6);
-
-    float3 rest = mix(float3(0.80, 0.80, 0.81), float3(0.30, 0.30, 0.315), dark) * (1.0 + 0.05 * sin(breath));
-    float3 silver = mix(float3(0.42, 0.42, 0.44), float3(0.72, 0.72, 0.75), dark);
+    float3 blue = float3(37.0, 99.0, 235.0) / 255.0;
+    float3 lit = mix(float3(59.0, 130.0, 246.0), float3(96.0, 165.0, 250.0), dark) / 255.0;
     float pbreath = 0.48 + 0.42 * (0.5 + 0.5 * sin(phase * 1.1));
-    float3 lit = mix(float3(0.067, 0.067, 0.075), float3(1.0), dark);
-    float3 block = mix(rest, silver, wp * pbreath);
-    block = mix(block, lit, wc);
-    block = mix(block, ember * (0.94 + 0.06 * sin(breath * 1.6)), we);
-    layer = over(layer, block, sat(0.5 - bd * k) * vis);
+    float3 frame = mix(blue, lit, sat(wp * pbreath + wc));
+    frame = mix(frame, ember * (0.94 + 0.06 * sin(breath * 1.6)), we);
     layer = over(layer, frame, sat(0.5 - fd * k) * vis);
 
     float3 dither = float3((ign(fragCoord) + ign(fragCoord + float2(47.0, 17.0)) - 1.0) / 255.0);

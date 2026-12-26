@@ -284,7 +284,7 @@ internal class ResonanceFieldProbe(
 }
 
 /**
- * The Resonance onboarding's field: a lattice of needles that breathe around the OpenCode mark
+ * The Resonance onboarding's field: a lattice of needles that breathe around the MYOC mark
  * and answer a finger. The scene is a coarse target; the renderer springs its own channels
  * toward it every frame, so a change mid-flight retargets with the velocity it has. Paused while
  * the screen isn't resumed; under Reduce Motion time stops and drawing stops once settled, while

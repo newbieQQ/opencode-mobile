@@ -183,7 +183,7 @@ data class ResonanceGeometry(val width: Float, val height: Float, val safeTop: F
         /** The design's top edge of the field. */
         const val DESIGN_TOP = 58f
 
-        /** The OpenCode mark's module: the mark is 4 × 5 of them. */
+        /** The MYOC mark spans 4 × 5 modules. */
         const val MARK_UNIT = 18f
 
         /** Under large font scales the mark keeps this band at the top to itself. */

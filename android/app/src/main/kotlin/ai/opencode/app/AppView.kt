@@ -331,9 +331,11 @@ private fun ConnectionView(store: StoreOf<AppFeature.State, AppFeature.Action>) 
                     val intro: @Composable () -> Unit = {
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Image(
-                                painter = painterResource(R.drawable.opencode_wordmark),
-                                contentDescription = "OpenCode",
-                                modifier = Modifier.size(width = 200.dp, height = 36.dp),
+                                painter = painterResource(
+                                    if (OpenCodeTheme.colors.isDark) R.drawable.myoc_wordmark_on_dark else R.drawable.myoc_wordmark,
+                                ),
+                                contentDescription = stringResource(R.string.app_name),
+                                modifier = Modifier.size(width = 140.4.dp, height = 36.dp),
                                 alignment = Alignment.CenterStart,
                             )
                             Text(

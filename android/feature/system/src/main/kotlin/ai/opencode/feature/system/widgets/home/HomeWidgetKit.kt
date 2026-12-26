@@ -287,13 +287,14 @@ fun HomeWidgetCode(text: String, modifier: GlanceModifier = GlanceModifier, maxL
     }
 }
 
-/** The pixel wordmark, muted. */
+/** Fit the MYOC wordmark in the existing widget header. */
 @Composable
 fun HomeWidgetWordmark(width: Dp = 156.dp) {
+    val height = width * 7 / 39
     Image(
         provider = ImageProvider(R.drawable.ic_opencode_wordmark),
         contentDescription = null,
-        modifier = GlanceModifier.size(width, width * 7 / 39),
+        modifier = GlanceModifier.size(height * 117 / 30, height),
         colorFilter = ColorFilter.tint(ColorProvider(day = Color(0xFFD2D2D2), night = Color(0xFF4E4E4E))),
     )
 }
