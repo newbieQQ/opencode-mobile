@@ -133,7 +133,7 @@ internal fun HomeFeature.Action.crossesIslandsThemeBoundary(settingsShown: Boole
         is HomeFeature.Action.Settings -> (action as? HomeSettingsFeature.Action.AppThemeChanged)?.theme
         is HomeFeature.Action.SettingsScreen -> {
             if (!settingsShown) return false
-            val presented = (action.action as? PresentationAction.Presented)?.action
+            val presented = (action as? PresentationAction.Presented)?.action
             ((presented as? SettingsFeature.Action.Settings)?.action as? HomeSettingsFeature.Action.AppThemeChanged)?.theme
         }
         else -> null
