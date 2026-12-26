@@ -13,6 +13,7 @@ import kotlinx.coroutines.yield
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
@@ -26,6 +27,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.IOException
 import java.net.URI
 import kotlin.time.Duration.Companion.seconds
@@ -33,7 +35,28 @@ import kotlin.time.Duration.Companion.seconds
 class AppUpdateTests {
     @get:Rule val isolation = TestIsolationRule()
 
-    private val release = AppReleaseInfo("0.0.2", URI("https://github.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2"))
+    @get:Rule val tmp = TemporaryFolder()
+    private val release = AppReleaseInfo("0.0.2", 3)
+    private val fileName = "MYOC-V0.0.2-Android.apk"
+    private val download = "https://git.qyhhh.top/newbie/myoc-android/releases/download/v0.0.2/$fileName"
+    private val apk = """{"name":"$fileName","size":3,"browser_download_url":"$download"}"""
+    private val checksum = """{"name":"$fileName.sha256","size":90,"browser_download_url":"$download.sha256"}"""
+    private val payload = """{"tag_name":"v0.0.2","assets":[$apk,$checksum],"draft":false,"prerelease":false}"""
+
+    @Test fun incompleteOrUntrustedReleaseCannotOfferAnUpdate() {
+        val json = Json { ignoreUnknownKeys = true }
+        fun parse(text: String, current: String = "0.0.1") = response(200, text).use { readLatestReleaseResult(it, current, json) }
+        assertEquals(AppUpdateCheckResult.UpToDate, parse(payload, "0.0.2"))
+        assertEquals(AppUpdateCheckResult.UpToDate, parse(payload, "0.0.3"))
+        for (invalid in listOf(
+            payload.replace(",$checksum", ""), payload.replace("$apk,", ""),
+            payload.replace(apk, "$apk,$apk"), payload.replace(checksum, "$checksum,$checksum"),
+            payload.replace("https:", "http:"), payload.replace("git.qyhhh.top", "git.qyhhh.top.evil.example"),
+            payload.replace("/newbie/", "/another/"), payload.replace("/v0.0.2/", "/v0.0.1/"),
+            payload.replace("$download.sha256", "$download.sha256?next=other"), payload.replace(fileName, "other.apk"),
+            payload.replace(":3,", ":0,"), payload.replace(":3,", ":9999999999,"), payload.replace(":90,", ":65536,"),
+        )) assertEquals(invalid, AppUpdateCheckResult.Failed, parse(invalid))
+    }
 
     @Test fun versionComparisonHandlesPrefixesPrereleaseAndLargeSegments() {
         val cases = listOf(
@@ -68,16 +91,12 @@ class AppUpdateTests {
 
     @Test fun callbackReadsAndParsesTheResponseBodyIntoAnImmutableResult() = runTest {
         val json = Json { ignoreUnknownKeys = true }
-        val payload = """{"tag_name":"v0.0.2","html_url":"https://github.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2","draft":false,"prerelease":false}"""
         val result = awaitAppUpdateResult(
             enqueue = { onResponse, _ -> onResponse(response(200, payload)) },
             cancel = {},
             parse = { response -> readLatestReleaseResult(response, "0.0.1", json) },
         )
-        assertEquals(
-            AppUpdateCheckResult.Available(AppReleaseInfo("0.0.2", URI("https://github.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2"))),
-            result,
-        )
+        assertEquals(AppUpdateCheckResult.Available(release), result)
     }
 
     @Test fun responseStatusesAndMalformedBodiesMapToResults() = runTest {
@@ -127,7 +146,7 @@ class AppUpdateTests {
         val body = TrackingResponseBody("""{"tag_name":"v9.9.9"}""")
         onResponse(
             Response.Builder()
-                .request(Request.Builder().url("https://api.github.com/repos/newbieQQ/opencode-mobile/releases/latest").build())
+                .request(Request.Builder().url(LATEST_RELEASE_URL).build())
                 .protocol(Protocol.HTTP_1_1)
                 .code(200)
                 .message("")
@@ -157,51 +176,57 @@ class AppUpdateTests {
     }
 
     private fun response(code: Int, body: String): Response = Response.Builder()
-        .request(Request.Builder().url("https://api.github.com/repos/newbieQQ/opencode-mobile/releases/latest").build())
+        .request(Request.Builder().url(LATEST_RELEASE_URL).build())
         .protocol(Protocol.HTTP_1_1)
         .code(code)
         .message("")
         .body(body.toResponseBody("application/json".toMediaType()))
         .build()
 
-    @Test fun releaseUriAcceptsOnlyCanonicalMyocGitHubUrls() {
-        val releases = URI("https://github.com/newbieQQ/opencode-mobile/releases")
-        assertEquals(releases, MYOC_MOBILE_RELEASES_URI)
-        assertEquals(releases, resolveMyocReleaseUri("v0.0.2", releases.toString()))
-        val tagUri = URI("https://github.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2")
-        assertEquals(tagUri, resolveMyocReleaseUri("v0.0.2", tagUri.toString()))
-        val androidTag = URI("https://github.com/newbieQQ/opencode-mobile/releases/tag/android/v0.0.2")
-        assertEquals(androidTag, resolveMyocReleaseUri("android/v0.0.2", androidTag.toString()))
-        val encodedTag = URI("https://github.com/newbieQQ/opencode-mobile/releases/tag/android%2Fv0.0.2")
-        assertEquals(encodedTag, resolveMyocReleaseUri("android/v0.0.2", encodedTag.toString()))
+    private val sha = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 
-        val rejected = listOf(
-            "http://github.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2",
-            "https://gitlab.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2",
-            "https://github.com/someone/opencode-mobile/releases/tag/v0.0.2",
-            "https://github.com/newbieQQ/other/releases/tag/v0.0.2",
-            "https://github.com/newbieQQ/opencode-mobile/releases-other/tag/v0.0.2",
-            "https://user@github.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2",
-            "https://github.com:443/newbieQQ/opencode-mobile/releases/tag/v0.0.2",
-            "https://github.com:8443/newbieQQ/opencode-mobile/releases/tag/v0.0.2",
-            "https://github.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2\n",
-            "https://github.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2\t",
-            "https://github.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2 ",
-            "https://github.com\\newbieQQ\\opencode-mobile\\releases/tag/v0.0.2",
-            "https://github.com/newbieQQ/opencode-mobile/releases/../releases/tag/v0.0.2",
-            "https://github.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2?x=1",
-            "https://github.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2#frag",
-            "https://github.com/newbieQQ/opencode-mobile/releases/tag/v0.0.2%",
-            "https://github.com/newbieQQ/opencode-mobile/releases/tag/..%2F..%2Fevil",
-            "",
-        )
-        for (url in rejected) {
-            assertEquals(url, releases, resolveMyocReleaseUri("v0.0.2", url))
+    private fun server(bytes: String, sum: String = "$sha  $fileName\n", code: Int = 200) =
+        OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            assertNull(request.header("Authorization"))
+            when (val url = request.url.toString()) {
+                "$download.sha256" -> response(200, sum)
+                download -> response(code, bytes)
+                else -> error("Unexpected URL $url")
+            }.newBuilder().request(request).build()
+        }.build()
+
+    @Test fun onlyVerifiedBytesReachTheInstallerCache() = runTest {
+        assertEquals("https://git.qyhhh.top/api/v1/repos/newbie/myoc-android/releases/latest", LATEST_RELEASE_URL)
+        val target = tmp.root.resolve("update.apk")
+        for (http in listOf(
+            server("ab"), server("abcd"), server("abd"), server("abc", "bad"),
+            server("abc", "$sha  other.apk"), server("abc", code = 302), server("abc", code = 503),
+        )) {
+            assertTrue(runCatching { downloadAppUpdate(http, release, target) {} }.isFailure)
+            assertTrue(tmp.root.listFiles()!!.isEmpty())
         }
-        assertEquals(releases, resolveMyocReleaseUri("v0.0.2", null))
-        assertEquals(releases, resolveMyocReleaseUri("..", tagUri.toString()))
-        assertEquals(releases, resolveMyocReleaseUri("v0.0.2?", tagUri.toString()))
-        assertEquals(releases, resolveMyocReleaseUri("v0.0.2", "https://github.com/newbieQQ/opencode-mobile/releases/other"))
+        val progress = mutableListOf<Int>()
+        downloadAppUpdate(server("abc"), release, target) { progress.add(it) }
+        assertEquals("abc", target.readText())
+        assertEquals(listOf(100), progress)
+    }
+
+    @Test fun cancellingAStreamCleansPartialBytesAndAllowsRetry() = runTest {
+        val target = tmp.root.resolve("update.apk")
+        val bytes = "abc".repeat(36000)
+        val http = server(bytes, "4ce72b4a11d95e5f096e0d4adcfa35cb4399bcdd5e67b59ab45d65a5a0191fc0  $fileName\n")
+        val big = release.copy(size = 108000)
+        val cancelled = runCatching {
+            downloadAppUpdate(http, big, target) { throw CancellationException("stop") }
+        }
+        assertTrue(cancelled.exceptionOrNull() is CancellationException)
+        assertTrue(tmp.root.listFiles()!!.isEmpty())
+        val progress = mutableListOf<Int>()
+        downloadAppUpdate(http, big, target) { progress.add(it) }
+        assertEquals(bytes, target.readText())
+        assertEquals(100, progress.last())
+        assertTrue(progress.zipWithNext().all { (a, b) -> a < b })
     }
 
     @Test fun checkingUpdatesMovesIdleToCheckingThenUpToDate() = runTest {

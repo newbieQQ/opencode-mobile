@@ -18,7 +18,11 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 
-data class AppReleaseInfo(val version: String, val releaseUri: URI)
+data class AppReleaseInfo(val version: String, val size: Long) {
+    internal val fileName get() = "MYOC-V$version-Android.apk"
+    internal val apkUrl get() = "$GITEA/$REPOSITORY/releases/download/v$version/$fileName"
+    internal val releaseUri get() = URI("$GITEA/$REPOSITORY/releases/tag/v$version")
+}
 
 sealed interface AppUpdateCheckResult {
     data object UpToDate : AppUpdateCheckResult
@@ -98,41 +102,27 @@ internal fun isNewerVersion(current: String, latestTag: String): Boolean {
     return latestVersion > currentVersion
 }
 
-internal val MYOC_MOBILE_RELEASES_URI: URI = URI("https://github.com/newbieQQ/opencode-mobile/releases")
-
-internal fun resolveMyocReleaseUri(tag: String, htmlUrl: String?): URI {
-    val raw = htmlUrl ?: return MYOC_MOBILE_RELEASES_URI
-    if (raw.isEmpty() || raw.any { it.code < 0x20 || it.code == 0x7f || it.isWhitespace() }) return MYOC_MOBILE_RELEASES_URI
-    if (raw.contains('\\') || raw.contains("..") || raw.contains(":443") || raw.contains('@') || raw.contains('?') || raw.contains('#')) {
-        return MYOC_MOBILE_RELEASES_URI
-    }
-    if (tag.isEmpty() || tag.contains("..")) return MYOC_MOBILE_RELEASES_URI
-    val allowedTagChar = { c: Char -> c in '0'..'9' || c in 'a'..'z' || c in 'A'..'Z' || c == '.' || c == '_' || c == '-' }
-    val validTag = tag.all(allowedTagChar) ||
-        (tag.startsWith("android/") && tag.length > "android/".length && tag.removePrefix("android/").all(allowedTagChar))
-    if (!validTag) return MYOC_MOBILE_RELEASES_URI
-    val base = "https://github.com/newbieQQ/opencode-mobile/releases/tag/"
-    val expected = base + tag
-    val encoded = if (tag.startsWith("android/")) base + "android%2F" + tag.removePrefix("android/") else null
-    if (raw != expected && raw != encoded && raw != MYOC_MOBILE_RELEASES_URI.toString()) return MYOC_MOBILE_RELEASES_URI
-    val parsed = runCatching { URI(raw) }.getOrNull() ?: return MYOC_MOBILE_RELEASES_URI
-    if (parsed.scheme != "https" || parsed.host != "github.com" || parsed.port != -1 || parsed.userInfo != null ||
-        parsed.query != null || parsed.fragment != null
-    ) {
-        return MYOC_MOBILE_RELEASES_URI
-    }
-    return parsed
-}
+private const val GITEA = "https://git.qyhhh.top"
+private const val REPOSITORY = "newbie/myoc-android"
+internal const val LATEST_RELEASE_URL = "$GITEA/api/v1/repos/$REPOSITORY/releases/latest"
+internal const val MAX_CHECKSUM_SIZE = 1024L
+private const val MAX_APK_SIZE = 500L * 1024 * 1024
+private val stableTag = Regex("v[0-9]+\\.[0-9]+\\.[0-9]+")
 
 @Serializable
-private data class GitHubLatestRelease(
+private data class LatestRelease(
     @SerialName("tag_name") val tagName: String = "",
-    @SerialName("html_url") val htmlUrl: String? = null,
+    val assets: List<ReleaseAsset> = emptyList(),
     val draft: Boolean = false,
     val prerelease: Boolean = false,
 )
 
-private const val LATEST_RELEASE_URL = "https://api.github.com/repos/newbieQQ/opencode-mobile/releases/latest"
+@Serializable
+private data class ReleaseAsset(
+    val name: String,
+    val size: Long,
+    @SerialName("browser_download_url") val url: String,
+)
 
 class AppUpdateClient(val checkLatest: suspend () -> AppUpdateCheckResult) {
     companion object Key : DependencyKey<AppUpdateClient> {
@@ -154,8 +144,7 @@ private suspend fun checkLatestMyocRelease(http: OkHttpClient, json: Json): AppU
     if (parseAppVersion(currentVersion) == null) return AppUpdateCheckResult.Failed
     val request = Request.Builder()
         .url(LATEST_RELEASE_URL)
-        .header("Accept", "application/vnd.github+json")
-        .header("X-GitHub-Api-Version", "2022-11-28")
+        .header("Accept", "application/json")
         .header("User-Agent", "MYOC-Android/$currentVersion")
         .get()
         .build()
@@ -214,25 +203,20 @@ internal suspend fun awaitAppUpdateResult(
     )
 }
 
-internal fun readLatestReleaseResult(response: Response, currentVersion: String, json: Json): AppUpdateCheckResult =
-    when (response.code) {
-        404 -> AppUpdateCheckResult.UpToDate
-        200 -> {
-            val release = json.decodeFromString(GitHubLatestRelease.serializer(), response.body.string())
-            if (release.draft || release.prerelease) {
-                AppUpdateCheckResult.UpToDate
-            } else {
-                val parsed = parseAppVersion(release.tagName)
-                if (parsed == null) {
-                    AppUpdateCheckResult.Failed
-                } else if (isNewerVersion(currentVersion, release.tagName)) {
-                    AppUpdateCheckResult.Available(
-                        AppReleaseInfo(parsed.normalized, resolveMyocReleaseUri(release.tagName, release.htmlUrl)),
-                    )
-                } else {
-                    AppUpdateCheckResult.UpToDate
-                }
-            }
-        }
-        else -> AppUpdateCheckResult.Failed
-    }
+internal fun readLatestReleaseResult(response: Response, currentVersion: String, json: Json): AppUpdateCheckResult {
+    if (response.code == 404) return AppUpdateCheckResult.UpToDate
+    if (response.code != 200) return AppUpdateCheckResult.Failed
+    val source = response.body.source()
+    if (source.request(1024 * 1024L)) return AppUpdateCheckResult.Failed
+    val release = json.decodeFromString(LatestRelease.serializer(), source.readUtf8())
+    if (release.draft || release.prerelease) return AppUpdateCheckResult.UpToDate
+    if (!stableTag.matches(release.tagName)) return AppUpdateCheckResult.Failed
+    if (!isNewerVersion(currentVersion, release.tagName)) return AppUpdateCheckResult.UpToDate
+
+    val apk = release.assets.singleOrNull { it.name.endsWith(".apk") } ?: return AppUpdateCheckResult.Failed
+    val info = AppReleaseInfo(release.tagName.drop(1), apk.size)
+    if (apk.name != info.fileName || apk.url != info.apkUrl || apk.size !in 1..MAX_APK_SIZE) return AppUpdateCheckResult.Failed
+    val sum = release.assets.singleOrNull { it.name == "${info.fileName}.sha256" } ?: return AppUpdateCheckResult.Failed
+    if (sum.url != "${info.apkUrl}.sha256" || sum.size !in 64..MAX_CHECKSUM_SIZE) return AppUpdateCheckResult.Failed
+    return AppUpdateCheckResult.Available(info)
+}
