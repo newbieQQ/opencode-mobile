@@ -347,6 +347,7 @@ private fun SettingsRootPage(store: SettingsStore) {
         if (availableUpdate?.step == UpdateStep.AwaitingPermission) store.send(SettingsFeature.Action.InstallPermissionReturned)
     }
     if (availableUpdate != null && availableUpdate.dialogVisible) {
+        UpdateInstallerHost()
         UpdateDialog(availableUpdate, onAction = { store.send(it) })
     }
 }

@@ -1,6 +1,8 @@
 package ai.opencode.feature.drawer
 
 import ai.opencode.feature.drawer.HomeFeature.State
+import ai.opencode.feature.settings.AppUpdateState
+import ai.opencode.feature.settings.UpdateStep
 
 /* What `AppFeature` does to a Home it builds or replaces. */
 
@@ -11,5 +13,11 @@ import ai.opencode.feature.drawer.HomeFeature.State
  */
 fun State.keepingSettings(previous: State?): State {
     val settings = previous?.settings ?: return this
-    return presentingSettings(settings)
+    // Replacing Home cancels its child effects, including any pending update or install request.
+    val update = when (val current = settings.appUpdate) {
+        AppUpdateState.Checking -> AppUpdateState.Idle
+        is AppUpdateState.Available -> if (current.step == UpdateStep.Offer) current else AppUpdateState.Idle
+        else -> current
+    }
+    return presentingSettings(settings.copy(appUpdate = update))
 }

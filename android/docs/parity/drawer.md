@@ -8,6 +8,11 @@ These Android differences supersede the earlier sync notes for the files below. 
 behaviour is gated on `AppTheme.Islands` (`OpenCodeTheme.isIslands`); the other 48 themes keep
 the upstream native mode.
 
+The Islands drawer reserves the start edge for system bars and cutouts in either layout
+direction. The header, list and joined footer share that safe width. When a server switch
+replaces Home, `HomeFeatureApp.kt` keeps the Settings path and clears cancelled update work
+so a new check can start.
+
 | Swift source | Current Android behavior |
 | --- | --- |
 | `HomeView.swift`, `HomeView+Drawer.swift` | On Islands the phone modal drawer uses `min(maxWidth * 0.89, 390 dp)`. The header shows the server title and phone close button or the active search field. The opaque 56 dp footer fills the drawer above the system inset. The primary New Session surface centers a plus and semibold label and meets the tonal Settings area without a gap. Voice retains its separate target when available. On the other 48 themes the width returns to `min(maxWidth - 56 dp, 360 dp)`, the header shows the native title (with title fade) and search pill together with no phone X, and the footer retains the upstream `OpenCodeSurfaces` fill, hairline, raised shadow and spacer layout. Both modes keep `canCreate = !disconnected && !rejected && switchingTo == null` gating new-session creation. The docked sidebar keeps its own width (`SidebarMetrics.width`). |

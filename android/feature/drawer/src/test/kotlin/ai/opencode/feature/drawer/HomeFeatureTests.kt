@@ -27,11 +27,14 @@ import ai.opencode.feature.session.RefreshReason
 import ai.opencode.feature.session.SessionFeature
 import ai.opencode.feature.session.SessionTimers
 import ai.opencode.feature.session.isDraft
+import ai.opencode.feature.settings.AppReleaseInfo
+import ai.opencode.feature.settings.AppUpdateState
 import ai.opencode.feature.settings.HomeSettingsFeature
 import ai.opencode.feature.settings.ModelVisibilityFeature
 import ai.opencode.feature.settings.SettingsFeature
 import ai.opencode.feature.settings.SettingsFeature.SettingsDelegate
 import ai.opencode.feature.settings.SettingsPage
+import ai.opencode.feature.settings.UpdateStep
 import ai.opencode.feature.system.notifications.NotificationPermission
 import ai.opencode.feature.system.notifications.NotificationPermissionClient
 import ai.opencode.feature.system.notifications.PushSetting
@@ -161,6 +164,20 @@ class HomeFeatureTests {
         assertTrue(store.state.isSettingsShown)
         store.send(Action.SettingsShownChanged(false)) { it.copy(settings = null).syncingTranscriptCover() }
         assertFalse(store.state.isSettingsShown)
+    }
+
+    @Test
+    fun switchingServersDropsCancelledUpdateWorkButKeepsSettings() = homeTest { h ->
+        val previous = h.state { HomeFeature.State(savedServer, snapshot(emptyList())) }
+        val next = h.state { HomeFeature.State(testServer, snapshot(emptyList())) }
+        val downloading = AppUpdateState.Available(AppReleaseInfo("0.0.3", 1000), step = UpdateStep.Downloading(60))
+        for (update in listOf(AppUpdateState.Checking, downloading)) {
+            val settings = h.state { SettingsFeature.State(server = savedServer, path = listOf(SettingsPage.Server), appUpdate = update) }
+            val switched = h.state { next.keepingSettings(previous.copy(settings = settings)) }
+            assertEquals(testServer, switched.settings?.server)
+            assertEquals(settings.path, switched.settings?.path)
+            assertEquals(AppUpdateState.Idle, switched.settings?.appUpdate)
+        }
     }
 
     @Test

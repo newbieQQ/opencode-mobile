@@ -23,8 +23,6 @@ import ai.opencode.server.model.OpenCodeOAuthStatus
 import ai.opencode.server.friendlyName
 import ai.opencode.server.model.OpenCodeModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 
 /**
  * Home's connection, as Settings shows it. Home owns the stream and passes the status in
@@ -356,22 +354,31 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         if (!available.dialogVisible || available.step is UpdateStep.Downloading) return Reduced(state)
         if (permissionReturned != (available.step == UpdateStep.AwaitingPermission)) return Reduced(state)
         val client = dependency(AppUpdateTransfer)
-        val next = when (available.step) {
-            UpdateStep.Permission -> UpdateStep.AwaitingPermission
-            UpdateStep.AwaitingPermission -> UpdateStep.Downloading(100)
-            else -> UpdateStep.Downloading(0)
+        if (permissionReturned) {
+            return Reduced(
+                state.copy(appUpdate = available.copy(step = UpdateStep.Downloading(100))),
+                Effect.run<Action> { client.permissionReturned() },
+            )
+        }
+        if (available.step == UpdateStep.Permission) {
+            return Reduced(
+                state.copy(appUpdate = available.copy(step = UpdateStep.AwaitingPermission)),
+                Effect.run<Action> { send ->
+                    try {
+                        client.openSettings()
+                    } catch (_: Exception) {
+                        send(Action.InstallFinished(InstallResult.Failed))
+                    }
+                },
+            )
         }
         val effect = Effect.run<Action> { send ->
             val result = try {
-                if (next == UpdateStep.AwaitingPermission) {
-                    client.openSettings()
-                    return@run
-                }
-                if (!permissionReturned) {
-                    client.download(available.release) { send(Action.DownloadProgress(it)) }
-                }
-                currentCoroutineContext().ensureActive()
-                client.install(available.release)
+                client.update(
+                    available.release,
+                    progress = { send(Action.DownloadProgress(it)) },
+                    requestPermission = { send(Action.InstallFinished(InstallResult.PermissionRequired)) },
+                )
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -379,7 +386,7 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
             }
             send(Action.InstallFinished(result))
         }.cancellable(AppUpdateTransferCancelID, cancelInFlight = true)
-        return Reduced(state.copy(appUpdate = available.copy(step = next)), effect)
+        return Reduced(state.copy(appUpdate = available.copy(step = UpdateStep.Downloading(0))), effect)
     }
 
     private fun updateProgress(state: State, percent: Int): Reduced<State, Action> {
@@ -396,7 +403,8 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
             InstallResult.PermissionRequired -> available.copy(step = UpdateStep.Permission)
             InstallResult.Failed -> available.copy(step = UpdateStep.Failed)
         }
-        return Reduced(state.copy(appUpdate = next))
+        val cancel = result == InstallResult.Failed && available.step == UpdateStep.AwaitingPermission
+        return Reduced(state.copy(appUpdate = next), if (cancel) Effect.cancel(AppUpdateTransferCancelID) else Effect.none())
     }
 
     private fun dismissUpdateDialog(state: State): Reduced<State, Action> {

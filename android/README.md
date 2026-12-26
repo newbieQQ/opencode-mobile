@@ -52,9 +52,8 @@ Needs JDK 17 and the Android SDK with platform 37.
 
 ## MYOC GitHub cloud builds and update policy
 
-This checkout does not require a local Android SDK or Gradle installation. Local verification
-is limited to non-compiling static checks: `py -3 scripts/translations.py all`, palette
-colour-contrast checks, and `git diff --check`.
+The CI build runs without a local SDK. Use a local Android SDK for emulator checks,
+offline signing and verification of the final package.
 
 The cloud flow on the MYOC `main` branch (the push target for this checkout) is:
 
@@ -74,12 +73,16 @@ The cloud flow on the MYOC `main` branch (the push target for this checkout) is:
    `app` unit tests, `settings` lint and `:app:assembleRelease`. It uploads
    `MYOC-V<version>-Android-unsigned.apk` as artifact `MYOC-Android-unsigned` (retained 5
    days). It does **not** run `:core:testDebugUnitTest` and does not publish a release.
-4. **Formal signing and GitHub Release.** This is a separate authorization. Dispatch
+4. **Gitea distribution.** For the 0.0.3 reissue and later, dispatch the same workflow
+   with the stable version and `publish_release = false`. Sign the APK offline and follow
+   [the Gitea release procedure](docs/releasing.md#myoc-gitea-distribution). Settings
+   reads `newbie/myoc-android` on `git.qyhhh.top`. Install the reissue over build 9 once.
+5. **Legacy GitHub releases.** This is a separate authorization. Dispatch
    `myoc-android.yml` on `refs/heads/main` with `publish_release = true` and an increasing
    `X.Y.Z` version, or push a `vX.Y.Z`, `VX.Y.Z` or `android/vX.Y.Z` tag. The protected
    `myoc-release` environment signs with the existing keystore, verifies the certificate
    SHA-256 fingerprint, and publishes `MYOC-V<version>-Android.apk` with its `.sha256` to
-   GitHub Releases for the in-app updater. Do not change the workflows' signing or trigger
+   GitHub Releases for older clients. Do not change the workflows' signing or trigger
    policy without approval.
 
 ## License

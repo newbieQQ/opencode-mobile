@@ -80,16 +80,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import ai.opencode.core.ui.OpenCodeAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -373,6 +376,7 @@ fun HomeDrawer(
         modifier
             .fillMaxSize()
             .background(colors.drawerCanvas)
+            .then(if (isIslands) Modifier.windowInsetsPadding(safe.only(WindowInsetsSides.Start)) else Modifier)
             // TalkBack reads top to bottom, list and bottom bar: the title and search, the list,
             // then New Session and Settings. The bands lie over the full-height list, so without an
             // order TalkBack read the controls first.

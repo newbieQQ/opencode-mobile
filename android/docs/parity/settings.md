@@ -2,6 +2,10 @@
 
 Module: `:feature:settings`. iOS folders: `OpenCode/Settings/`. 38 files, 10,562 lines.
 
+MYOC on Android requires explicit stable release status before offering an update. Only one
+window can download and install at a time. The installer waits for that window's Settings
+page to resume. The verified APK stays available while the user grants install permission.
+
 `SessionsSettingsView.swift` differs on Android in the optional Session List settings. In Islands (`OpenCodeTheme.isIslands`), Project grouping (`tree = isIslands && grouping == Project`) hides the Open Sessions switch and its explanation; the native mode used by the other 48 themes keeps the upstream tree off and shows them. Switching back to flat or date grouping restores the saved choice. Server visibility, pairing and manual entry follow their existing flows.
 
 Settings' root no longer has a separate Language row. Language is merged into `AppearanceSettingsView` below the Theme row and a `SettingsDivider` as a `SettingsChoiceRow` (title Language, value `rememberAppLanguage()?.nativeName` or System Default), so Appearance manages mode, theme and language together while still pushing the existing `SettingsPage.Language` page and returning TalkBack focus through `SettingsReturnFocus`.

@@ -48,6 +48,7 @@ class AppUpdateTests {
         assertEquals(AppUpdateCheckResult.UpToDate, parse(payload, "0.0.2"))
         assertEquals(AppUpdateCheckResult.UpToDate, parse(payload, "0.0.3"))
         for (invalid in listOf(
+            payload.replace(",\"draft\":false", ""), payload.replace(",\"prerelease\":false", ""),
             payload.replace(",$checksum", ""), payload.replace("$apk,", ""),
             payload.replace(apk, "$apk,$apk"), payload.replace(checksum, "$checksum,$checksum"),
             payload.replace("https:", "http:"), payload.replace("git.qyhhh.top", "git.qyhhh.top.evil.example"),
@@ -246,6 +247,56 @@ class AppUpdateTests {
 
     private val available = AppUpdateState.Available(release)
     private fun downloading(percent: Int) = available.copy(step = UpdateStep.Downloading(percent))
+
+    @Test fun installationWaitsForItsOwnSettingsWindowToResume() = runTest {
+        val windows = UpdateInstallWindows()
+        val store = TestStore(SettingsFeature.State(appUpdate = available), SettingsFeature(), this) {
+            this[AppUpdateTransfer] = AppUpdateTransfer(
+                download = { _, progress -> progress(100) },
+                install = { windows.awaitLauncher("left"); InstallResult.Launched },
+            )
+        }
+        windows.resume("left") {}
+        windows.pause("left")
+        windows.resume("right") {}
+        store.send(SettingsFeature.Action.DownloadUpdateTapped) { it.copy(appUpdate = downloading(0)) }
+        store.receive(SettingsFeature.Action.DownloadProgress(100)) { it.copy(appUpdate = downloading(100)) }
+        yield()
+        store.send(SettingsFeature.Action.DownloadUpdateTapped)
+        windows.resume("left") {}
+        store.receive(SettingsFeature.Action.InstallFinished(InstallResult.Launched)) {
+            it.copy(appUpdate = available.copy(dialogVisible = false))
+        }
+        store.finish()
+    }
+
+    @Test fun twoWindowsCannotStartCompetingTransfersOrInstallers() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        var transfers = 0
+        var installs = 0
+        val client = AppUpdateTransfer(
+            download = { _, _ -> transfers++; gate.await() },
+            install = { installs++; InstallResult.Launched },
+        )
+        fun window() = TestStore(SettingsFeature.State(appUpdate = available), SettingsFeature(), this) {
+            this[AppUpdateTransfer] = client
+        }
+        val first = window()
+        val second = window()
+        first.send(SettingsFeature.Action.DownloadUpdateTapped) { it.copy(appUpdate = downloading(0)) }
+        second.send(SettingsFeature.Action.DownloadUpdateTapped) { it.copy(appUpdate = downloading(0)) }
+        gate.complete(Unit)
+        first.receive(SettingsFeature.Action.InstallFinished(InstallResult.Launched)) {
+            it.copy(appUpdate = available.copy(dialogVisible = false))
+        }
+        second.receive(SettingsFeature.Action.InstallFinished(InstallResult.Failed)) {
+            it.copy(appUpdate = available.copy(step = UpdateStep.Failed))
+        }
+        first.finish()
+        second.finish()
+        assertEquals(1, transfers)
+        assertEquals(1, installs)
+    }
 
     @Test fun confirmedUpdateDownloadsOnceBeforeStartingInstaller() = runTest {
         val gate = CompletableDeferred<Unit>()

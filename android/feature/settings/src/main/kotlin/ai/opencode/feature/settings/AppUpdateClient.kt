@@ -115,8 +115,8 @@ private val stableTag = Regex("v[0-9]+\\.[0-9]+\\.[0-9]+")
 private data class LatestRelease(
     @SerialName("tag_name") val tagName: String = "",
     val assets: List<ReleaseAsset> = emptyList(),
-    val draft: Boolean = false,
-    val prerelease: Boolean = false,
+    val draft: Boolean? = null,
+    val prerelease: Boolean? = null,
 )
 
 @Serializable
@@ -211,9 +211,10 @@ internal fun readLatestReleaseResult(response: Response, currentVersion: String,
     val source = response.body.source()
     if (source.request(1024 * 1024L)) return AppUpdateCheckResult.Failed
     val release = json.decodeFromString(LatestRelease.serializer(), source.readUtf8())
-    if (release.draft || release.prerelease) return AppUpdateCheckResult.UpToDate
+    if (release.draft == true || release.prerelease == true) return AppUpdateCheckResult.UpToDate
     if (!stableTag.matches(release.tagName)) return AppUpdateCheckResult.Failed
     if (!isNewerVersion(currentVersion, release.tagName)) return AppUpdateCheckResult.UpToDate
+    if (release.draft == null || release.prerelease == null) return AppUpdateCheckResult.Failed
 
     val apk = release.assets.singleOrNull { it.name.endsWith(".apk") } ?: return AppUpdateCheckResult.Failed
     val info = AppReleaseInfo(release.tagName.drop(1), apk.size)
