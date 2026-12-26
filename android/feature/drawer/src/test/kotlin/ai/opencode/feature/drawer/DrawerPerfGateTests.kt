@@ -278,9 +278,10 @@ class DrawerPerfGateTests {
         )
         val options = DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.Project, projectTree = true, showHiddenSection = true)
         val model = build(state, options)
+        assertEquals(DrawerListItem.ProjectMessage("a", requireNotNull(state.sessionDetail).visit), model.activeDraft)
         assertEquals(
             listOf(
-                "header-Pinned", "session-s1", "projects", "project-a", "leaf-s1", "leaf-s5", "leaf-s4", "leaf-s3", "leaf-s2",
+                "header-Pinned", "session-s1", "projects", "project-a", "message-a", "leaf-s1", "leaf-s5", "leaf-s4", "leaf-s3", "leaf-s2",
                 "project-b", "leaf-other", "hidden", "session-hidden", "footer",
             ),
             sessionKeys(model),
