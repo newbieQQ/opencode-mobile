@@ -8,7 +8,8 @@ import ai.opencode.core.sharing.SessionListGrouping
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.ui.OpenCodeSurfaces
-import ai.opencode.core.ui.OpenCodeRadius
+import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.OpenCodeSpacing
 import ai.opencode.feature.drawer.list.DrawerOtherServer
 import ai.opencode.feature.drawer.list.DrawerSessionListOptions
 import ai.opencode.server.ServerSharedKeys
@@ -84,7 +85,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
@@ -110,7 +110,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -163,7 +163,6 @@ private val DrawerHeaderTop: Dp = 8.dp
  * (bar 56 − footer 50) / 2).
  */
 private val DrawerFooterBottom: Dp = ((ComposerTunables.barHeight - DrawerTunables.footerHeight.value) / 2).dp
-private val JoinedFooterHeight = ComposerTunables.barHeight.dp
 
 /**
  * Session List Options for the drawer: the islands list is a project tree with its separate
@@ -253,8 +252,9 @@ fun HomeDrawer(
 
     // Measured: the first row starts below the title, the last scrolls clear of the controls.
     var headerHeight by remember { mutableFloatStateOf(0f) }
+    val footerPadding = if (isIslands) OpenCodeSpacing.s8 else 0.dp
     var controlsHeight by remember(isIslands) {
-        mutableFloatStateOf(if (isIslands) JoinedFooterHeight.value else DrawerTunables.footerHeight.value)
+        mutableFloatStateOf(DrawerTunables.footerHeight.value + 2 * footerPadding.value)
     }
     val controlsReach = (controlsHeight * DrawerTunables.controlsReach.coerceIn(0f, 1f)).dp
     val footerBottom = if (isIslands) 0.dp else DrawerFooterBottom
@@ -558,17 +558,20 @@ fun HomeDrawer(
                     .padding(horizontal = if (isIslands) 0.dp else DrawerMetrics.rowEdge)
                     .padding(bottom = insetBottom + footerBottom)
                     .swallowingTouches()
-                    .onSizeChanged { controlsHeight = it.height / density.density },
-                horizontalArrangement = Arrangement.spacedBy(if (isIslands) 0.dp else 12.dp),
+                    .onSizeChanged { controlsHeight = it.height / density.density }
+                    .then(if (isIslands) Modifier.padding(horizontal = OpenCodeSpacing.screenHorizontal, vertical = footerPadding) else Modifier),
+                horizontalArrangement = Arrangement.spacedBy(if (isIslands) OpenCodeSpacing.s4 else OpenCodeSpacing.s12),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DrawerNewSessionButton(
-                    enabled = canCreate,
-                    onClick = viewState::startNewSessionFromDrawer,
-                    modifier = if (isIslands) Modifier.weight(1f) else Modifier,
-                )
-                if (!isIslands) Spacer(Modifier.weight(1f))
-                DrawerFooterTrailing(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
+                if (!isIslands) {
+                    DrawerNewSessionButton(canCreate, viewState::startNewSessionFromDrawer)
+                    Spacer(Modifier.weight(1f))
+                }
+                DrawerFooterTools(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
+                if (isIslands) {
+                    Spacer(Modifier.weight(1f))
+                    DrawerNewSessionButton(canCreate, viewState::startNewSessionFromDrawer)
+                }
             }
         }
     }
@@ -616,7 +619,7 @@ fun HomeDeleteConfirmation(store: StoreOf<HomeFeature.State, HomeFeature.Action>
 }
 
 @Composable
-private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
     val colors = OpenCodeTheme.colors
     // The label caps at accessibility1 (28 sp over 17 sp body).
     val fontScale = min(LocalDensity.current.fontScale, 28f / 17f)
@@ -633,7 +636,7 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit, modifi
         else -> colors.text
     }
     Surface(
-        shape = if (isIslands) RectangleShape else RoundedCornerShape(OpenCodeRadius.panel),
+        shape = if (isIslands) OpenCodeShape.capsule else OpenCodeShape.panel,
         color = when {
             !isIslands -> OpenCodeSurfaces.color
             enabled -> scheme.primary
@@ -642,7 +645,8 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit, modifi
         border = if (isIslands) null else OpenCodeSurfaces.border,
         shadowElevation = if (isIslands) 0.dp else OpenCodeSurfaces.raisedShadow,
         contentColor = tint,
-        modifier = modifier
+        modifier = Modifier
+            .then(if (isIslands) Modifier.clip(OpenCodeShape.capsule) else Modifier)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .openCodeTapTarget()
             .testTag("drawer-new-session")
@@ -654,25 +658,23 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit, modifi
             },
     ) {
         Row(
-            if (isIslands) {
-                Modifier.fillMaxWidth().height(JoinedFooterHeight).padding(horizontal = DrawerMetrics.rowEdge)
-            } else {
-                Modifier.heightIn(min = DrawerTunables.footerHeight)
-                    .padding(start = max(4f, (height - glyph) / 2 - bearing).dp, end = DrawerTunables.footerPadding)
-            },
+            Modifier.heightIn(min = DrawerTunables.footerHeight).padding(
+                start = if (isIslands) OpenCodeSpacing.s16 else max(4f, (height - glyph) / 2 - bearing).dp,
+                end = if (isIslands) OpenCodeSpacing.s20 else DrawerTunables.footerPadding,
+            ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (isIslands) Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (isIslands) OpenCodeSpacing.s8 else OpenCodeSpacing.s6),
         ) {
             OpenCodeIcon(
-                if (isIslands) SFSymbol.Plus else SFSymbol.SquareAndPencil,
+                SFSymbol.SquareAndPencil,
                 contentDescription = null,
                 size = if (isIslands) OpenCodeIconSize.medium else glyph.dp,
                 tint = tint,
                 modifier = if (isIslands) Modifier else Modifier.offset(y = -rise.dp),
             )
             Text(
-                newSession,
-                style = if (isIslands) OpenCodeTextStyles.headline.copy(fontWeight = FontWeight.SemiBold)
+                if (isIslands) stringResource(R.string.drawer_new_session_short) else newSession,
+                style = if (isIslands) OpenCodeTextStyles.headline
                     else OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium),
                 color = tint,
                 maxLines = 1,
@@ -690,7 +692,7 @@ private fun Modifier.swallowingTouches(): Modifier = pointerInput(Unit) {
 }
 
 @Composable
-private fun DrawerFooterTrailing(
+private fun DrawerFooterTools(
     store: StoreOf<HomeFeature.State, HomeFeature.Action>,
     disconnected: Boolean,
     reducedMotion: Boolean,
@@ -708,40 +710,51 @@ private fun DrawerFooterTrailing(
         }
     }
     val isIslands = OpenCodeTheme.isIslands
-    val square = if (isIslands) JoinedFooterHeight else DrawerTunables.footerHeight
-    Box(contentAlignment = Alignment.CenterEnd) {
+    val square = DrawerTunables.footerHeight
+    val edge = if (isIslands) Alignment.Start else Alignment.End
+    Box {
         if (offersCall) {
-            // The call's half stands left of Settings, shown or not, so a call ending with the
-            // drawer open lands back there. The circle a floating call breaks out of and lands in,
-            // as the composer's call button's.
+            // Keep the orb's landing spot beside Settings even while the call button is hidden.
             Box(
-                Modifier.align(Alignment.CenterEnd).offset(x = -square).size(square),
+                Modifier.align(if (isIslands) Alignment.CenterStart else Alignment.CenterEnd)
+                    .offset(x = if (isIslands) square else -square).size(square),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(Modifier.size(ComposerTunables.buttonDiameter.dp).floatingCallDrawerButton())
             }
         }
         Surface(
-            shape = if (isIslands) RectangleShape else RoundedCornerShape(OpenCodeTheme.panelRadius),
-            color = if (isIslands) MaterialTheme.colorScheme.primaryContainer else OpenCodeSurfaces.color,
-            border = if (isIslands) null else OpenCodeSurfaces.border,
+            shape = if (isIslands) OpenCodeShape.capsule else RoundedCornerShape(OpenCodeTheme.panelRadius),
+            color = OpenCodeSurfaces.color,
+            border = OpenCodeSurfaces.border,
             shadowElevation = if (isIslands) 0.dp else OpenCodeSurfaces.raisedShadow,
             contentColor = OpenCodeTheme.colors.text,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                val settings: @Composable () -> Unit = {
+                    OpenCodeIconButton(
+                        symbol = if (isIslands) SFSymbol.Gearshape else SFSymbol.GearshapeFill,
+                        contentDescription = stringResource(CoreR.string.common_settings),
+                        onClick = onOpenSettings,
+                        style = OpenCodeIconButtonStyle.Standard,
+                        size = square,
+                        modifier = Modifier.testTag("drawer-settings"),
+                    )
+                }
+                if (isIslands) settings()
                 AnimatedVisibility(
                     visible = offersCall && showsCall,
                     // The call button comes on layout and goes on collapse.
                     enter = if (reducedMotion) {
                         fadeIn(MotionRole.Layout.animation(reduceMotion = true))
                     } else {
-                        expandHorizontally(MotionRole.Layout.animation(visibilityThreshold = IntSize.VisibilityThreshold), expandFrom = Alignment.End) +
+                        expandHorizontally(MotionRole.Layout.animation(visibilityThreshold = IntSize.VisibilityThreshold), expandFrom = edge) +
                             fadeIn(MotionRole.Layout.animation())
                     },
                     exit = if (reducedMotion) {
                         fadeOut(MotionRole.Layout.animation(MotionPhase.Exit, reduceMotion = true))
                     } else {
-                        shrinkHorizontally(MotionRole.Layout.animation(MotionPhase.Exit, visibilityThreshold = IntSize.VisibilityThreshold), shrinkTowards = Alignment.End) +
+                        shrinkHorizontally(MotionRole.Layout.animation(MotionPhase.Exit, visibilityThreshold = IntSize.VisibilityThreshold), shrinkTowards = edge) +
                             fadeOut(MotionRole.Layout.animation(MotionPhase.Exit))
                     },
                 ) {
@@ -759,14 +772,7 @@ private fun DrawerFooterTrailing(
                         modifier = Modifier.testTag("drawer-call"),
                     )
                 }
-                OpenCodeIconButton(
-                    symbol = SFSymbol.GearshapeFill,
-                    contentDescription = stringResource(CoreR.string.common_settings),
-                    onClick = onOpenSettings,
-                    style = OpenCodeIconButtonStyle.Standard,
-                    size = square,
-                    modifier = Modifier.testTag("drawer-settings"),
-                )
+                if (!isIslands) settings()
             }
         }
     }

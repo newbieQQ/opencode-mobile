@@ -22,6 +22,7 @@
     <string name="drawer_delete_session_title">Удалить «%1$s»?</string>
     <string name="drawer_delete_session_message">Сессия будет удалена с сервера для всех клиентов.</string>
     <string name="drawer_new_session">Новая сессия</string>
+    <string name="drawer_new_session_short">Новая</string>
     <string name="drawer_start_voice_call_description">Начать голосовой звонок</string>
 
     <!-- Keyboard shortcuts -->

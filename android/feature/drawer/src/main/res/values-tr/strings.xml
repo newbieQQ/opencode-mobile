@@ -20,6 +20,7 @@
     <string name="drawer_delete_session_title">“%1$s” silinsin mi?</string>
     <string name="drawer_delete_session_message">Bu işlem oturumu tüm istemciler için sunucudan kaldırır.</string>
     <string name="drawer_new_session">Yeni oturum</string>
+    <string name="drawer_new_session_short">Yeni</string>
     <string name="drawer_start_voice_call_description">Sesli arama başlat</string>
 
     <!-- Keyboard shortcuts -->

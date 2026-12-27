@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_title">Dzēst “%1$s”?</string>
     <string name="drawer_delete_session_message">Sesija tiks dzēsta no servera visiem klientiem.</string>
     <string name="drawer_new_session">Jauna sesija</string>
+    <string name="drawer_new_session_short">Jauna</string>
     <string name="drawer_start_voice_call_description">Sākt balss zvanu</string>
 
     <!-- Keyboard shortcuts -->

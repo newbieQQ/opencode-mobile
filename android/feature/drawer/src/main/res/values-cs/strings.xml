@@ -22,6 +22,7 @@
     <string name="drawer_delete_session_title">Odstranit „%1$s“?</string>
     <string name="drawer_delete_session_message">Relace se odstraní ze serveru pro všechny klienty.</string>
     <string name="drawer_new_session">Nová relace</string>
+    <string name="drawer_new_session_short">Nová</string>
     <string name="drawer_start_voice_call_description">Zahájit hlasový hovor</string>
 
     <!-- Keyboard shortcuts -->

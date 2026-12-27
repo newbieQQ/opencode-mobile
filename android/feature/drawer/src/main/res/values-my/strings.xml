@@ -19,6 +19,7 @@
     <string name="drawer_delete_session_title">“%1$s” ကို ဖျက်မလား?</string>
     <string name="drawer_delete_session_message">ဒီစက်ရှင်ကို ဆာဗာမှ ဖယ်ရှားမည်ဖြစ်ပြီး ချိတ်ဆက်ထားသော အက်ပ်အားလုံးတွင်လည်း ပျောက်သွားပါမည်။</string>
     <string name="drawer_new_session">စက်ရှင်အသစ်</string>
+    <string name="drawer_new_session_short">အသစ်</string>
     <string name="drawer_start_voice_call_description">အသံခေါ်ဆိုမှု စတင်ပါ</string>
 
     <!-- Keyboard shortcuts -->

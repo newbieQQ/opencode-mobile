@@ -20,6 +20,7 @@
     <string name="drawer_delete_session_title">Të fshihet “%1$s”?</string>
     <string name="drawer_delete_session_message">Kjo e heq sesionin nga serveri për të gjithë klientët.</string>
     <string name="drawer_new_session">Sesion i ri</string>
+    <string name="drawer_new_session_short">I ri</string>
     <string name="drawer_start_voice_call_description">Nis thirrje zanore</string>
 
     <!-- Keyboard shortcuts -->

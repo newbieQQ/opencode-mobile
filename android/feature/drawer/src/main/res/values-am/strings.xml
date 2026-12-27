@@ -20,6 +20,7 @@
     <string name="drawer_delete_session_title">“%1$s” ይሰረዝ?</string>
     <string name="drawer_delete_session_message">ይህ ክፍለ ጊዜውን ከአገልጋዩ ለሁሉም መተግበሪያዎች ያስወግዳል።</string>
     <string name="drawer_new_session">አዲስ ክፍለ ጊዜ</string>
+    <string name="drawer_new_session_short">አዲስ</string>
     <string name="drawer_start_voice_call_description">የድምፅ ጥሪ ጀምር</string>
 
     <!-- Keyboard shortcuts -->

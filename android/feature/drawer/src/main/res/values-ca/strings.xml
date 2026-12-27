@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_title">Vols suprimir «%1$s»?</string>
     <string name="drawer_delete_session_message">Això suprimeix la sessió del servidor per a tots els clients.</string>
     <string name="drawer_new_session">Nova sessió</string>
+    <string name="drawer_new_session_short">Nova</string>
     <string name="drawer_start_voice_call_description">Inicia una trucada de veu</string>
 
     <!-- Keyboard shortcuts -->

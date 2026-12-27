@@ -20,6 +20,7 @@
     <string name="drawer_delete_session_title">Kas kustutada „%1$s”?</string>
     <string name="drawer_delete_session_message">See eemaldab seansi serverist kõigi klientide jaoks.</string>
     <string name="drawer_new_session">Uus seanss</string>
+    <string name="drawer_new_session_short">Uus</string>
     <string name="drawer_start_voice_call_description">Alusta häälkõnet</string>
 
     <!-- Keyboard shortcuts -->

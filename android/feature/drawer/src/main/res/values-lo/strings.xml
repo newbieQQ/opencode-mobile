@@ -19,6 +19,7 @@
     <string name="drawer_delete_session_title">ລຶບ “%1$s” ບໍ?</string>
     <string name="drawer_delete_session_message">ຈະລຶບເຊດຊັນນີ້ອອກຈາກເຊີບເວີສຳລັບທຸກແອັບທີ່ເຊື່ອມຕໍ່.</string>
     <string name="drawer_new_session">ເຊດຊັນໃໝ່</string>
+    <string name="drawer_new_session_short">ໃໝ່</string>
     <string name="drawer_start_voice_call_description">ເລີ່ມການໂທດ້ວຍສຽງ</string>
 
     <!-- Keyboard shortcuts -->

@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_title">Izbrisati „%1$s”?</string>
     <string name="drawer_delete_session_message">Time se sesija uklanja s poslužitelja za sve klijente.</string>
     <string name="drawer_new_session">Nova sesija</string>
+    <string name="drawer_new_session_short">Nova</string>
     <string name="drawer_start_voice_call_description">Pokreni glasovni poziv</string>
 
     <!-- Keyboard shortcuts -->

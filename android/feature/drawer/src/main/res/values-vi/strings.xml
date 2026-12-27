@@ -19,6 +19,7 @@
     <string name="drawer_delete_session_title">Xóa “%1$s”?</string>
     <string name="drawer_delete_session_message">Phiên này sẽ bị xóa khỏi máy chủ trên mọi ứng dụng kết nối.</string>
     <string name="drawer_new_session">Phiên mới</string>
+    <string name="drawer_new_session_short">Mới</string>
     <string name="drawer_start_voice_call_description">Bắt đầu cuộc gọi thoại</string>
 
     <!-- Keyboard shortcuts -->

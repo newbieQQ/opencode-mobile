@@ -20,6 +20,7 @@
     <string name="drawer_delete_session_title">Strika „%1$s“?</string>
     <string name="drawer_delete_session_message">Hetta strikar setuna av ambætaranum fyri øll forrit.</string>
     <string name="drawer_new_session">Nýggj setan</string>
+    <string name="drawer_new_session_short">Nýggj</string>
     <string name="drawer_start_voice_call_description">Byrja røddarsamrøðu</string>
 
     <!-- Keyboard shortcuts -->
