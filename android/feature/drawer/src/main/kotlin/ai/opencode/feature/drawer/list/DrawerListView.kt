@@ -375,25 +375,21 @@ fun DrawerListView(
         }
     }
 
-    // A list resting at its top stays there when a row arrives above the first one (Catch Up or
-    // Pinned coming back); checked live in SideEffect so an in-progress scroll is never cancelled.
-    // The footer in view while it spins reads the next page, and each page's answer checks again,
-    // so a page too short to push it out reads the one after.
-    val currentModel = rememberUpdatedState(model)
-    LaunchedEffect(store, listState) {
-        snapshotFlow {
-            val footer = currentModel.value.footer
-            val footerShows = listState.layoutInfo.visibleItemsInfo.any { it.key == DrawerListItem.Footer.key }
-            Triple(footer == DrawerListFooter.loading && footerShows, currentModel.value.pagesRead, currentModel.value.search)
-        }.collect { (loadsMore, _, _) ->
-            if (loadsMore) store.send(HomeFeature.Action.SessionPages(SessionPagesAction.LoadMoreRequested))
-        }
-    }
-
     val isIslands = OpenCodeTheme.isIslands
     val projectTree = inputs.sessionList?.projectTree == true
     val tree = projectTree && model.search.isEmpty()
-    var collapsedProjects by remember(model.serverID, isIslands, projectTree) { mutableStateOf(emptySet<String>()) }
+    var expandedProjects by remember(model.serverID, isIslands, projectTree) { mutableStateOf(emptySet<String>()) }
+    val footer = model.visibleFooter(expandedProjects)
+    val pagination = rememberUpdatedState(Triple(footer, model.pagesRead, model.search))
+    LaunchedEffect(store, listState) {
+        snapshotFlow {
+            val footerShows = listState.layoutInfo.visibleItemsInfo.any { it.key == DrawerListItem.Footer.key }
+            pagination.value.takeIf { footerShows && it.first == DrawerListFooter.loading }
+        }.collect { page ->
+            if (page != null) store.send(HomeFeature.Action.SessionPages(SessionPagesAction.LoadMoreRequested))
+        }
+    }
+
     var pinsExpanded by remember(model.serverID, isIslands, projectTree) { mutableStateOf(true) }
     var hiddenExpanded by remember(model.serverID, isIslands, projectTree) { mutableStateOf(false) }
     var locateID by remember(model.serverID, isIslands, projectTree) { mutableStateOf<String?>(null) }
@@ -407,15 +403,6 @@ fun DrawerListView(
             listState.scrollToItem(0)
         }
     }
-    val activeDraft = model.activeDraft
-    LaunchedEffect(model.serverID, isIslands, projectTree, activeDraft) {
-        if (activeDraft != null) collapsedProjects = collapsedProjects - activeDraft.projectID
-    }
-    val selectedPin = inputs.selectedSessionID?.let { model.rows[it] }
-        ?.takeIf { tree && it.selected && it.isPinnedSection && !it.hidden }
-    LaunchedEffect(model.serverID, isIslands, projectTree, selectedPin?.session?.id, selectedPin?.groupID) {
-        selectedPin?.groupID?.let { collapsedProjects = collapsedProjects - it }
-    }
     LaunchedEffect(model.serverID, isIslands, projectTree) {
         val prefix = model.serverID + "|"
         var previous = homeState.value.pinnedSessionKeys.toSet()
@@ -424,19 +411,8 @@ fun DrawerListView(
             previous = keys.toSet()
         }
     }
-    val visibleItems = remember(model, collapsedProjects, pinsExpanded, hiddenExpanded, tree) {
-        if (model.search.isNotEmpty()) model.items else model.items.filter { item ->
-            if (item is DrawerListItem.ProjectDraft) return@filter !tree || item.projectID !in collapsedProjects
-            if (item !is DrawerListItem.Session) return@filter true
-            val row = model.rows[item.id] ?: return@filter false
-            when {
-                row.hidden -> hiddenExpanded
-                !tree -> true
-                item.inProject -> row.groupID !in collapsedProjects
-                row.isPinnedSection -> pinsExpanded
-                else -> true
-            }
-        }
+    val visibleItems = remember(model, expandedProjects, pinsExpanded, hiddenExpanded, tree) {
+        model.visibleItems(tree, expandedProjects, pinsExpanded, hiddenExpanded)
     }
     val locateFocus = rememberAccessibilityFocusRequest(locateID)
     LaunchedEffect(model.serverID, isIslands, projectTree, locateID) {
@@ -541,7 +517,8 @@ fun DrawerListView(
                     } else DrawerListHeaderCell(item.kind, pinDrag)
                     DrawerListItem.Empty -> DrawerListEmptyRow(current.search)
                     DrawerListItem.Footer -> DrawerListFooterRow(
-                        footer = current.footer ?: DrawerListFooter.loading,
+                        footer = footer ?: DrawerListFooter.loading,
+                        loadMore = { store.send(HomeFeature.Action.SessionPages(SessionPagesAction.LoadMoreRequested)) },
                         retry = { store.send(HomeFeature.Action.SessionPages(SessionPagesAction.RetryTapped)) },
                     )
                     is DrawerListItem.Ghost -> DrawerListGhostCell(item.index, current.reducedMotion)
@@ -550,6 +527,7 @@ fun DrawerListView(
                     }
                     is DrawerListItem.ProjectHeader -> current.projects[item.projectID]?.let { group ->
                         val directory = group.project.directory.takeIf { !group.remote && inputs.canCreateSession && it.isNotBlank() }
+                        val header = current.projectHeaderState(item.projectID, tree, expandedProjects)
                         DrawerListProjectHeaderCell(
                             project = group.project,
                             serverLabel = group.serverLabel,
@@ -557,10 +535,11 @@ fun DrawerListView(
                             onBack = { store.send(HomeFeature.Action.DrawerProjectChanged(null)) },
                             onNewSession = directory?.let { { currentActions.newSessionInProject(it) } },
                             islands = isIslands,
-                            expanded = !tree || item.projectID !in collapsedProjects,
-                            toggle = if (!tree) null else ({
-                                collapsedProjects = if (item.projectID in collapsedProjects) collapsedProjects - item.projectID
-                                    else collapsedProjects + item.projectID
+                            expanded = header.expanded,
+                            hiddenCount = header.hiddenCount,
+                            toggle = if (!header.collapsible) null else ({
+                                expandedProjects = if (item.projectID in expandedProjects) expandedProjects - item.projectID
+                                    else expandedProjects + item.projectID
                             }),
                         )
                     }
@@ -573,11 +552,8 @@ fun DrawerListView(
                         val row = if (item.inProject) source.copy(grouped = true) else source
                         val groupID = row.groupID
                         val shortcut = tree && !item.inProject && row.isPinnedSection && !row.hidden
-                        val revealOnOpen = groupID.takeIf { shortcut && row.checked == null }
-                        val rowActions = remember(row.session.id, row.unread, row.isPinnedSection, row.remote, row.server, revealOnOpen, current.serverID) {
-                            rowActions(row, store, pinDrag, liftedID, listState, { currentActions }, ::beginPinDrag) {
-                                if (revealOnOpen != null) collapsedProjects = collapsedProjects - revealOnOpen
-                            }
+                        val rowActions = remember(row.session.id, row.unread, row.isPinnedSection, row.remote, row.server, current.serverID) {
+                            rowActions(row, store, pinDrag, liftedID, listState, { currentActions }, ::beginPinDrag)
                         }
                         DrawerListSessionCell(
                             row = row,
@@ -588,7 +564,7 @@ fun DrawerListView(
                             returnFocus = if (item.inProject && item.id == locateID) locateFocus
                                 else returnFocus.takeIf { row.selected && !returnsToCatchUp },
                             locate = if (shortcut && groupID != null) ({
-                                collapsedProjects = collapsedProjects - groupID
+                                expandedProjects = expandedProjects + groupID
                                 locateID = item.id
                             }) else null,
                             located = item.inProject && item.id == locateID,
@@ -628,13 +604,11 @@ private fun rowActions(
     listState: LazyListState,
     actions: () -> DrawerListActions,
     beginPinDrag: (String, Float) -> Unit,
-    beforeSelect: () -> Unit,
 ): DrawerListRowActions {
     val id = row.session.id
     val unread = row.unread
     return DrawerListRowActions(
         select = {
-            beforeSelect()
             if (row.remote) actions().selectOnServer(row.server, id) else actions().select(id)
         },
         pressed = { store.send(HomeFeature.Action.DrawerRowPressed(id)) },

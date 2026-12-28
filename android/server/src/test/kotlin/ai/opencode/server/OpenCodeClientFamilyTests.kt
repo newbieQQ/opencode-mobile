@@ -4,6 +4,8 @@ import ai.opencode.core.testing.TestIsolationRule
 import ai.opencode.server.model.OpenCodeModelRef
 import ai.opencode.server.model.OpenCodeSession
 import ai.opencode.server.model.OpenCodeSessionFamily
+import ai.opencode.server.testing.WireFixture
+import ai.opencode.server.testing.WireFixture.Reply
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +41,53 @@ import kotlin.time.Duration.Companion.seconds
 
 class OpenCodeClientFamilyTests {
     @get:Rule val isolation = TestIsolationRule()
+
+    @Test
+    fun homeSnapshotLoadsWorktreesForVcsProjectsAndIgnoresFailures() = runTest {
+        val projects = """[
+            {"id":"p_git","canonical":"/repo","vcs":"git","sandboxes":["/wt/nimble-moon/"]},
+            {"id":"p_plain","canonical":"/plain"},
+            {"id":"p_fail","canonical":"/old","vcs":"git"},
+            {"id":"p_fallback","canonical":"/other","vcs":"git","sandboxes":["/other/","/wt/saved"]}
+        ]"""
+        WireFixture { request ->
+            when (request.route) {
+                "GET /api/project" -> Reply.Json(200, projects)
+                "GET /api/session" -> Reply.Json(200, """{"data":[]}""")
+                "GET /api/session/active" -> Reply.Json(200, """{"data":{}}""")
+                "GET /api/worktree" -> when (request.queryValue("projectID")) {
+                    "p_git" -> Reply.Json(200, """[{"directory":"/repo"},{"directory":"/wt/nimble-moon","strategy":"git"}]""")
+                    "p_fallback" -> Reply.status(500)
+                    else -> Reply.status(404)
+                }
+                else -> Reply.status(404)
+            }
+        }.use { fixture ->
+            val snapshot = OpenCodeClient.liveValue.homeSnapshot(fixture.server)
+            assertEquals(listOf("p_git", "p_plain", "p_fail", "p_fallback"), snapshot.projects.map { it.id })
+            assertEquals(listOf(listOf("/wt/nimble-moon"), emptyList(), emptyList(), listOf("/wt/saved")), snapshot.projects.map { it.worktrees })
+            val requests = fixture.requests.filter { it.route == "GET /api/worktree" }
+            assertEquals(listOf("p_fail", "p_fallback", "p_git"), requests.mapNotNull { it.queryValue("projectID") }.sorted())
+        }
+    }
+
+    @Test
+    fun slowWorktreeInventoryDoesNotHoldTheHomeSnapshotOpen() = runTest {
+        WireFixture { request ->
+            when (request.route) {
+                "GET /api/project" -> Reply.Json(200, """[{"id":"p","canonical":"/repo","vcs":"git","sandboxes":["/wt"]}]""")
+                "GET /api/session" -> Reply.Json(200, """{"data":[]}""")
+                "GET /api/session/active" -> Reply.Json(200, """{"data":{}}""")
+                "GET /api/worktree" -> Reply.Silent
+                else -> Reply.status(404)
+            }
+        }.use { fixture ->
+            val snapshot = withContext(Dispatchers.Default) {
+                withTimeout(5.seconds) { OpenCodeClient.liveValue.homeSnapshot(fixture.server) }
+            }
+            assertEquals(listOf("/wt"), snapshot.projects.single().worktrees)
+        }
+    }
 
     @Test
     fun overlapsActiveStatusAndBoundsThirtyChildRequests() = runTest {

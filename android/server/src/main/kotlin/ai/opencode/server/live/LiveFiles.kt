@@ -256,7 +256,7 @@ internal fun directoryListing(location: String, path: String?, entries: List<Pai
     val base = File(location)
     fun resolve(relative: String): String {
         val file = if (relative.startsWith("/")) File(relative) else File(base, relative)
-        val normalized = file.toPath().normalize().toString()
+        val normalized = file.toPath().normalize().toString().replace(File.separatorChar, '/')
         return normalized.ifEmpty { "/" }
     }
     val directory = resolve(path ?: location)

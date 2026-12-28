@@ -21,6 +21,7 @@ import ai.opencode.server.friendlyName
 import ai.opencode.server.model.OpenCodeHomeSnapshot
 import ai.opencode.server.model.OpenCodeProject
 import ai.opencode.server.model.OpenCodeSession
+import ai.opencode.server.model.SessionActivity
 import java.time.Instant
 import java.time.ZoneId
 
@@ -112,6 +113,9 @@ data class DrawerListRow(
     /** The row's project among every listed server's. */
     val groupID: String? get() = project?.let { if (remote) server.persistenceID + "|" + it.id else it.id }
 
+    internal val showsWhenProjectCollapsed: Boolean
+        get() = indicator != Indicator.none || (unread && !muted) || unsent != null
+
     /** TalkBack's state for the row. */
     val accessibilityValue: String
         get() {
@@ -192,9 +196,16 @@ data class DrawerListModel(
     /** Session List Options: the projects with a header, by [DrawerListRow.groupID]. */
     val projects: Map<String, DrawerProjectGroup> = emptyMap(),
     val activeDraft: DrawerListItem.ProjectDraft? = null,
+    internal val collapsibleCounts: Map<String, Int> = emptyMap(),
 ) {
     /** Every item in display order. */
     val items: List<DrawerListItem> get() = order.flatMap { sections[it].orEmpty() }
+
+    internal fun visibleFooter(expandedProjects: Set<String>): DrawerListFooter? {
+        if (footer != DrawerListFooter.older) return footer
+        val folded = collapsibleCounts.keys.any { it !in expandedProjects && projects[it]?.remote == false }
+        return if (folded) DrawerListFooter.older else DrawerListFooter.loading
+    }
 
     companion object {
         val order = listOf(DrawerListSection.top, DrawerListSection.pinned, DrawerListSection.open, DrawerListSection.recents)
@@ -303,6 +314,13 @@ data class DrawerListModel(
                 val seen = state.sessions.mapTo(HashSet()) { it.id }
                 for (other in others) {
                     val prefix = other.server.persistenceID + "|"
+                    val remoteStatus = if (tree) status.copy(
+                        serverID = other.server.persistenceID,
+                        showsActivity = status.showsActivity,
+                        busy = SessionActivity.ancestors(other.snapshot.activeSessionIDs, other.snapshot.activeSessionParents.orEmpty()),
+                        attention = emptySet(),
+                        defaultUnseededUnread = false,
+                    ) else null
                     for (session in other.snapshot.sessions) {
                         if (session.parentID != null || session.isArchived || prefix + session.id in state.hiddenSessionKeys) continue
                         if (!seen.add(session.id)) continue
@@ -310,9 +328,10 @@ data class DrawerListModel(
                             session = session,
                             isPinnedSection = false,
                             selected = false,
-                            indicator = if (session.id in other.snapshot.activeSessionIDs) Indicator.running else Indicator.none,
-                            muted = false,
-                            unread = false,
+                            indicator = remoteStatus?.indicator(session)
+                                ?: if (session.id in other.snapshot.activeSessionIDs) Indicator.running else Indicator.none,
+                            muted = remoteStatus?.isMuted(session.id) == true,
+                            unread = remoteStatus?.isUnread(session) == true,
                             isLifted = false,
                             time = timestamp(session.updatedAt, now),
                             project = project(session, other.snapshot.projects),
@@ -373,6 +392,7 @@ data class DrawerListModel(
             val openItems = mutableListOf<DrawerListItem>()
             val recentItems = mutableListOf<DrawerListItem>()
             val projects = HashMap<String, DrawerProjectGroup>()
+            val collapsibleCounts = HashMap<String, Int>()
             if (options != null) {
                 if (options.showsOpen && scope == null) {
                     val prefix = state.server.persistenceID + "|"
@@ -429,15 +449,12 @@ data class DrawerListModel(
                     val activeProject = draftDetail?.draftProject
                     if (draftDetail != null && activeProject != null) {
                         val directory = activeProject.directory
-                        val project = when {
-                            activeProject.id in groups -> activeProject
-                            activeProject.id != "folder:$directory" -> state.projects.firstOrNull { it.id == activeProject.id } ?: activeProject
-                            else -> groups.keys.firstNotNullOfOrNull { id ->
-                                val group = projects.getValue(id)
-                                group.project.takeIf { !group.remote && it.directory == directory }
-                            } ?: state.projects.firstOrNull {
-                                it.id != "global" && it.directory.isNotBlank() && it.directory == directory
-                            } ?: activeProject
+                        val known = projects[activeProject.id]?.takeUnless { it.remote }?.project
+                            ?: state.projects.firstOrNull { it.id == activeProject.id }
+                        val project = known ?: run {
+                            val local = groups.keys.mapNotNull { id -> projects.getValue(id).takeUnless { it.remote }?.project }
+                            val listed = state.projects.filter { it.id != "global" && it.directory.isNotBlank() }
+                            OpenCodeProject.owner(directory, local + listed) ?: activeProject
                         }
                         projects.getOrPut(project.id) { DrawerProjectGroup(project, state.server, false, serverLabel(state.server)) }
                         groups.getOrPut(project.id) { mutableListOf() }
@@ -449,6 +466,7 @@ data class DrawerListModel(
                         if (activeDraft != null && id == activeDraft.projectID) recentItems += activeDraft
                         for (entry in entries) {
                             rows[entry.session.id] = entry
+                            if (!entry.showsWhenProjectCollapsed) collapsibleCounts[id] = (collapsibleCounts[id] ?: 0) + 1
                             recentItems += DrawerListItem.Session(entry.session.id, inProject = true)
                         }
                     }
@@ -527,7 +545,11 @@ data class DrawerListModel(
             }
             // Older pages are read from a project's own list, not from its three rows here, and only this server's.
             val groupsProjects = !tree && options?.grouping == SessionListGrouping.Project && scope == null
-            val footer = if (groupsProjects || scope != null && scopeServer != null) null else state.drawerListFooter
+            val footer = when {
+                groupsProjects || scope != null && scopeServer != null -> null
+                tree && state.sessionPages.older.canLoad && collapsibleCounts.keys.any { projects[it]?.remote == false } -> DrawerListFooter.older
+                else -> state.drawerListFooter
+            }
             if (footer != null) recentItems += DrawerListItem.Footer
             return DrawerListModel(
                 sections = mapOf(
@@ -548,7 +570,36 @@ data class DrawerListModel(
                 reducedMotion = inputs.reducedMotion,
                 projects = projects,
                 activeDraft = activeDraft,
+                collapsibleCounts = collapsibleCounts,
             )
+        }
+    }
+}
+
+internal data class DrawerProjectHeaderState(val expanded: Boolean, val hiddenCount: Int, val collapsible: Boolean)
+
+internal fun DrawerListModel.projectHeaderState(projectID: String, tree: Boolean, expandedProjects: Set<String>): DrawerProjectHeaderState {
+    val count = if (tree) collapsibleCounts[projectID] ?: 0 else 0
+    val expanded = count == 0 || projectID in expandedProjects
+    return DrawerProjectHeaderState(expanded, if (expanded) 0 else count, collapsible = count > 0)
+}
+
+internal fun DrawerListModel.visibleItems(
+    tree: Boolean,
+    expandedProjects: Set<String>,
+    pinsExpanded: Boolean,
+    hiddenExpanded: Boolean,
+): List<DrawerListItem> {
+    if (search.isNotEmpty()) return items
+    return items.filter { item ->
+        if (item !is DrawerListItem.Session) return@filter true
+        val row = rows[item.id] ?: return@filter false
+        when {
+            row.hidden -> hiddenExpanded
+            !tree -> true
+            item.inProject -> row.groupID in expandedProjects || row.showsWhenProjectCollapsed
+            row.isPinnedSection -> pinsExpanded
+            else -> true
         }
     }
 }

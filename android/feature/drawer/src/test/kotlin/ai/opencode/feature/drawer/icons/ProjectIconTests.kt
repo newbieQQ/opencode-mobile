@@ -41,6 +41,44 @@ class ProjectIconTests {
     @get:Rule val folder = TemporaryFolder()
 
     @Test
+    fun resolvedMatchesWorktreeWhenProjectIDIsMissingOrArchived() {
+        val worktree = "C:/Users/demo/.local/share/opencode/worktree/a1f5ac/nimble-moon"
+        val owner = OpenCodeProject("cc6840", "MYOC", "C:/Users/demo/MYOC", worktrees = listOf(worktree))
+        val standalone = OpenCodeProject("other", "Standalone", worktree)
+        val session = OpenCodeSession(
+            id = "s", serverTitle = "s", projectID = "a1f5ac", updatedAt = Instant.EPOCH,
+            directory = "c:\\Users\\DEMO\\.local\\share\\opencode\\worktree\\a1f5ac\\nimble-moon\\",
+        )
+        fun check(expected: OpenCodeProject, value: OpenCodeSession, projects: List<OpenCodeProject>) {
+            assertEquals(expected, OpenCodeProject.resolved(value, projects))
+            assertEquals(expected, OpenCodeProjectLookup(projects).resolved(value))
+        }
+        check(owner, session, listOf(owner))
+        check(owner, session.copy(projectID = "global"), listOf(owner))
+        check(standalone, session, listOf(owner, standalone))
+        check(owner, session.copy(projectID = owner.id), listOf(owner, standalone))
+        val blankProject = OpenCodeProject("blank", "Blank", "")
+        val blankSession = session.copy(projectID = "global", directory = "")
+        assertEquals("folder:", OpenCodeProject.resolved(blankSession, listOf(blankProject)).id)
+        assertEquals("folder:", OpenCodeProjectLookup(listOf(blankProject)).resolved(blankSession).id)
+    }
+
+    @Test
+    fun projectUpdatedPreservesKnownWorktrees() = runTest {
+        val server = OpenCodeServer(url = "http://localhost:9", username = "", password = "")
+        val owner = OpenCodeProject("cc6840", "MYOC", "/repo", worktrees = listOf("/wt/nimble-moon"))
+        val state = HomeFeature.State(server, OpenCodeHomeSnapshot(listOf(owner), emptyList(), emptySet()))
+        val store = TestStore(state, HomeFeature(), this) { this[HomeSnapshotDate] = DateClient.constant(Instant.EPOCH) }
+        val renamed = owner.copy(name = "MYOC Renamed")
+        store.send(HomeFeature.Action.ServerEvent(OpenCodeServerEvent.ProjectUpdated(renamed.copy(worktrees = emptyList())))) {
+            it.copy(projects = listOf(renamed), sessionDetail = it.sessionDetail?.copy(projects = listOf(renamed), draftProject = renamed))
+        }
+        assertEquals(renamed, store.state.projects.single())
+        assertEquals(renamed, store.state.sessionDetail?.draftProject)
+        store.finish()
+    }
+
+    @Test
     fun unlistedHomeFolderSessionShowsHome() {
         val session = OpenCodeSession(
             id = "s", serverTitle = "s", projectID = "global", directory = "/home/exedev", updatedAt = Instant.EPOCH,

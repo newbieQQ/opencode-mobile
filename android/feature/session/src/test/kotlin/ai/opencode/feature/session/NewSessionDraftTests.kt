@@ -366,6 +366,22 @@ class NewSessionDraftTests {
         store.finish()
     }
 
+    @Test fun choosingAWorktreeKeepsTheDraftInTheSelectedFolder() = draftTest { h ->
+        val path = "/wt/lantern"
+        val owner = projects.first().copy(worktrees = listOf(path))
+        val state = h.draft(owner).copy(projects = listOf(owner)).openProjectPicker()
+        val store = h.store(state) { noSends() }
+        store.send(folderAction(FolderBrowserFeature.Action.Delegate(FolderBrowserFeature.Delegate.Selected(path))))
+        store.receive(Action.ProjectPicked::class) {
+            it.copy(draftProject = OpenCodeProject("folder:$path", "lantern", path), activePicker = null)
+        }
+        store.receive(Action.AgentsRequested)
+        store.receive({ it is Action.AgentsResponse }, "agentsResponse")
+        assertEquals(path, store.state.effectiveDirectory)
+        assertEquals(listOf(path, owner.directory), store.state.recentProjects.map { it.directory })
+        store.finish()
+    }
+
     @Test fun theTitleMenuClimbsToAnyFolderAbove() = draftTest { h ->
         val code = Route(path = "/srv/code")
         val state = FolderBrowserFeature.State(server = server).copy(
@@ -411,6 +427,33 @@ class NewSessionDraftTests {
             familyPendingRequests = { _, _, _ -> OpenCodePendingRequests(permissions = emptyList(), forms = emptyList()) },
             waitForIdle = { _, _ -> awaitCancellation() },
         )
+    }
+
+    @Test fun firstSendAndRetryKeepTheExactSelectedWorktreeDirectory() = draftTest { h ->
+        val path = "/wt/lantern "
+        val owner = projects.first().copy(worktrees = listOf(path))
+        val sibling = OpenCodeProject("other", "Other", path.trimEnd())
+        val attempts = LockIsolated(listOf<String>())
+        val state = h.draft(owner, text = "Check this checkout").copy(projects = listOf(owner, sibling)).openProjectPicker()
+        val store = h.store(state) {
+            sendWorld(
+                createSession = { directory, _ ->
+                    attempts.append(directory)
+                    throw OpenCodeClientError(message = "Cannot create session", statusCode = 400)
+                },
+                getSession = { error("No session created") },
+            )
+        }
+        store.exhaustive = false
+        store.send(folderAction(FolderBrowserFeature.Action.Delegate(FolderBrowserFeature.Delegate.Selected(path))))
+        store.receive(Action.ProjectPicked::class)
+        store.send(Action.SendTapped)
+        store.receive(Action.PromptFailed::class, timeout = 2.seconds)
+        store.send(Action.FailedSendRetryTapped(store.state.failedSends.single().id))
+        store.receive(Action.PromptFailed::class, timeout = 2.seconds)
+        assertEquals(listOf(path, path), attempts.value)
+        assertEquals(path, store.state.effectiveDirectory)
+        h.skipInFlightEffects()
     }
 
     @Test fun theFirstSendCreatesTheSessionInTheChosenFolder() = draftTest { h ->

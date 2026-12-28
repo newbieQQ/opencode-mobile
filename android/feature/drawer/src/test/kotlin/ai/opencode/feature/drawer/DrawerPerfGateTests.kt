@@ -13,7 +13,10 @@ import ai.opencode.feature.drawer.list.DrawerListModel
 import ai.opencode.feature.drawer.list.DrawerListModelHolder
 import ai.opencode.feature.drawer.list.DrawerListSection
 import ai.opencode.feature.drawer.list.DrawerOtherServer
+import ai.opencode.feature.drawer.list.DrawerProjectHeaderState
 import ai.opencode.feature.drawer.list.DrawerSessionListOptions
+import ai.opencode.feature.drawer.list.projectHeaderState
+import ai.opencode.feature.drawer.list.visibleItems
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.model.OpenCodeHomeSnapshot
 import ai.opencode.server.model.OpenCodeProject
@@ -267,6 +270,130 @@ class DrawerPerfGateTests {
         )
     }
 
+    @Test fun projectTreeDefaultCollapsesIdleReadSessionsWhileShowingActiveAndUnread() {
+        val myoc = OpenCodeProject("myoc", "MYOC", "/repo")
+        val idle = OpenCodeProject("idleOnly", "Idle", "/idle")
+        fun read(id: String, project: OpenCodeProject) = session(id, 1, project.id, project.directory).copy(viewedMilliseconds = 2_000)
+        val state = home(
+            listOf(
+                read("running", myoc), read("waiting", myoc), session("unread", 5, myoc.id, myoc.directory),
+                session("mutedUnread", 4, myoc.id, myoc.directory), read("idleRead", myoc),
+                read("old1", idle), read("old2", idle),
+            ),
+            listOf(myoc, idle),
+        ).copy(
+            activeSessionIDs = setOf("running"),
+            attentionSessionIDs = setOf("waiting"),
+            mutedSessionKeys = keys("running", "waiting", "mutedUnread").toSet(),
+            unsentDrafts = listOf(UnsentDraft("draft", "unsent", null, "/repo", Instant.EPOCH, isFailed = true, messageIDs = setOf("m"))),
+        )
+        val options = DrawerSessionListOptions(false, SessionListGrouping.Project, projectTree = true)
+        val model = build(state, options)
+        fun shown(expanded: Set<String>) = model.visibleItems(true, expanded, true, false).map { it.key }.toSet()
+        val collapsed = shown(emptySet())
+        assertTrue(collapsed.containsAll(listOf("project-myoc", "message-myoc", "leaf-unsent", "leaf-running", "leaf-waiting", "leaf-unread", "project-idleOnly")))
+        assertEquals(setOf("leaf-mutedUnread", "leaf-idleRead", "leaf-old1", "leaf-old2"), sessionKeys(model).toSet() - collapsed)
+        val folded = DrawerProjectHeaderState(expanded = false, hiddenCount = 2, collapsible = true)
+        assertEquals(folded, model.projectHeaderState(myoc.id, true, emptySet()))
+        assertEquals(folded, model.projectHeaderState(idle.id, true, emptySet()))
+        val expanded = setOf(myoc.id)
+        assertEquals(collapsed + setOf("leaf-mutedUnread", "leaf-idleRead"), shown(expanded))
+        assertEquals(DrawerProjectHeaderState(true, 0, true), model.projectHeaderState(myoc.id, true, expanded))
+        assertEquals(folded, model.projectHeaderState(idle.id, true, expanded))
+        assertEquals(collapsed, shown(expanded - myoc.id))
+
+        val offline = state.copy(connection = state.connection.copy(connectionStatus = HomeConnectionFeature.State.ConnectionStatus.disconnected))
+        val visible = build(offline, options).visibleItems(true, emptySet(), true, false).map { it.key }
+        assertTrue("leaf-unread" in visible)
+        assertFalse("leaf-mutedUnread" in visible)
+    }
+
+    @Test fun projectTreeAllActiveProjectHasZeroHiddenCountAndSearchIgnoresCollapse() {
+        val hot = OpenCodeProject("hot", "Hot", "/hot")
+        val draft = OpenCodeProject("draft", "Draft", "/draft")
+        val state = home(
+            listOf(session("running", 2, hot.id, hot.directory), session("old", 1).copy(viewedMilliseconds = 2_000)),
+            listOf(hot, draft),
+        ).openingDraft(directory = draft.directory).copy(activeSessionIDs = setOf("running"))
+        val options = DrawerSessionListOptions(false, SessionListGrouping.Project, projectTree = true)
+        val model = build(state, options)
+        val fixed = DrawerProjectHeaderState(true, 0, false)
+        assertEquals(fixed, model.projectHeaderState(hot.id, true, emptySet()))
+        assertEquals(fixed, model.projectHeaderState(draft.id, true, emptySet()))
+        assertEquals(fixed, model.projectHeaderState("p", false, emptySet()))
+        val search = build(state.copy(search = "old", hiddenSessionKeys = keys("old").toSet()), options)
+        assertTrue("session-old" in sessionKeys(search))
+        assertEquals(search.items, search.visibleItems(true, emptySet(), false, false))
+        val native = build(state, options.copy(projectTree = false))
+        assertEquals(native.items, native.visibleItems(false, emptySet(), false, false))
+    }
+
+    @Test fun projectTreeLocatesThePinnedLeafIndependentlyOfPinAndHiddenSections() {
+        val state = home(listOf("pin", "idle", "hidden").map { session(it, 1).copy(viewedMilliseconds = 2_000) })
+            .copy(pinnedSessionKeys = keys("pin"), hiddenSessionKeys = keys("hidden").toSet())
+        val model = build(state, DrawerSessionListOptions(false, SessionListGrouping.Project, projectTree = true, showHiddenSection = true))
+        val pin = model.rows.getValue("pin")
+        val selected = model.copy(rows = model.rows + ("pin" to pin.copy(selected = true)))
+        val shortcut = selected.visibleItems(true, emptySet(), true, false).filterIsInstance<DrawerListItem.Session>()
+        assertEquals(listOf(DrawerListItem.Session("pin")), shortcut)
+        val project = requireNotNull(pin.groupID)
+        assertEquals(2, model.projectHeaderState(project, true, emptySet()).hiddenCount)
+        val located = selected.visibleItems(true, setOf(project), false, false).filterIsInstance<DrawerListItem.Session>()
+        assertEquals(listOf(DrawerListItem.Session("pin", true), DrawerListItem.Session("idle", true)), located)
+        val hidden = model.visibleItems(true, emptySet(), false, true).filterIsInstance<DrawerListItem.Session>()
+        assertEquals(listOf(DrawerListItem.Session("hidden")), hidden)
+    }
+
+    @Test fun remoteProjectTreePreservesUnreadMuteAndActiveAncestry() {
+        val remote = server.copy(url = "http://localhost:10")
+        val project = OpenCodeProject("p", "Remote", "/project")
+        val sessions = listOf(
+            session("unread", 4), session("muted", 3), session("working", 2).copy(viewedMilliseconds = 2_000),
+            session("read", 1).copy(viewedMilliseconds = 2_000),
+            session("legacyNoIdle", 0).copy(idleMilliseconds = null, viewedMilliseconds = null),
+        )
+        val snapshot = OpenCodeHomeSnapshot(listOf(project), sessions, setOf("child"), mapOf("child" to "working"))
+        val options = DrawerSessionListOptions(false, SessionListGrouping.Project, listOf(DrawerOtherServer(remote, snapshot)), projectTree = true)
+        val state = home(emptyList()).copy(mutedSessionKeys = setOf("${remote.persistenceID}|muted", "${server.persistenceID}|unread"))
+        val model = build(state, options)
+        val visible = model.visibleItems(true, emptySet(), true, false).filterIsInstance<DrawerListItem.Session>()
+        assertEquals(listOf("unread", "working"), visible.map { it.id })
+        assertEquals(Indicator.running, model.rows.getValue("working").indicator)
+        assertEquals(3, model.projectHeaderState("${remote.persistenceID}|p", true, emptySet()).hiddenCount)
+        assertFalse(build(state, options.copy(projectTree = false)).rows.getValue("unread").unread)
+
+        val offline = state.copy(connection = state.connection.copy(connectionStatus = HomeConnectionFeature.State.ConnectionStatus.disconnected))
+        val offlineModel = build(offline, options)
+        assertEquals(Indicator.none, offlineModel.rows.getValue("working").indicator)
+        val offlineVisible = offlineModel.visibleItems(true, emptySet(), true, false).filterIsInstance<DrawerListItem.Session>()
+        assertEquals(listOf("unread"), offlineVisible.map { it.id })
+    }
+
+    @Test fun projectScopeFollowsTheOwnerWhenWorktreeInventoryRecovers() {
+        val owner = OpenCodeProject("repo", "Repo", "/repo")
+        val linked = session("linked", 1, "legacy", "/wt")
+        val options = DrawerSessionListOptions(false, SessionListGrouping.Project)
+        val initial = home(listOf(linked), listOf(owner))
+        val scope = build(initial, options).projects.getValue("legacy").project
+        val snapshot = OpenCodeHomeSnapshot(listOf(owner.copy(worktrees = listOf("/wt"))), listOf(linked), emptySet())
+        val refreshed = HomeFeature().reduceConnection(initial.copy(drawerProject = scope), HomeFeature.Action.SnapshotRefreshed(snapshot)).state
+        assertEquals(listOf("project-repo", "session-linked"), sessionKeys(build(refreshed, options)))
+    }
+
+    @Test fun aFoldedPageOfReadHistoryDoesNotAutomaticallyLoadTheEntireServer() {
+        val options = DrawerSessionListOptions(false, SessionListGrouping.Project, projectTree = true)
+        val state = home((1..50).map { session("s$it", it.toLong()).copy(viewedMilliseconds = 2_000) }).copy(
+            sessionPages = SessionPages(older = SessionPageCursor(next = "cursor"), olderPagesLoaded = 1, pagesRead = 1),
+        )
+        val model = build(state, options)
+        assertEquals(DrawerListItem.Footer, model.visibleItems(true, emptySet(), true, false).last())
+        assertEquals(DrawerListFooter.older, model.visibleFooter(emptySet()))
+        assertEquals(DrawerListFooter.loading, model.visibleFooter(setOf("p")))
+        assertEquals(DrawerListFooter.loading, build(state).footer)
+        val fetching = state.copy(sessionPages = state.sessionPages.copy(older = state.sessionPages.older.copy(isLoading = true)))
+        assertEquals(DrawerListFooter.loading, build(fetching, options).footer)
+    }
+
     @Test fun projectTreeKeepsHistoryAndPinTargetsAcrossSameNamedProjects() {
         val state = home(
             (1..5).map { session("s$it", it.toLong(), "a", "/a") } +
@@ -353,6 +480,24 @@ class DrawerPerfGateTests {
             listOf("projects", "project-${other.persistenceID}|remote", "leaf-newer", "project-a", "message-a", "leaf-shown"),
             sessionKeys(merged),
         )
+    }
+
+    @Test fun projectTreeMatchesWorktreeDraftsBeforeAndAfterTheProjectListArrives() {
+        val path = "C:\\wt\\nimble-moon\\"
+        val owner = OpenCodeProject("myoc", "MYOC", "C:/repo", worktrees = listOf("C:/wt/nimble-moon"))
+        val options = DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.Project, projectTree = true)
+        val draft = home(emptyList()).openingDraft(directory = path)
+        val loaded = draft.copy(projects = listOf(owner), sessions = listOf(session("shown", 1, owner.id, owner.directory)))
+        assertEquals(listOf("projects", "project-myoc", "message-myoc", "leaf-shown"), sessionKeys(build(loaded, options)))
+        val standalone = OpenCodeProject("standalone", "Other", "C:/wt/nimble-moon")
+        assertEquals("standalone", build(loaded.copy(projects = listOf(owner, standalone)), options).activeDraft?.projectID)
+
+        val selected = home(emptyList(), listOf(owner)).openingDraft(directory = path)
+        assertEquals(path, selected.sessionDetail?.draftProject?.directory)
+        assertEquals(owner, build(selected, options).projects.getValue(owner.id).project)
+        val old = OpenCodeProject("old", "Old", path)
+        val restored = selected.copy(sessionDetail = selected.sessionDetail?.copy(draftProject = old))
+        assertEquals(owner.id, build(restored, options).activeDraft?.projectID)
     }
 
     @Test fun projectTreeRefreshesADraftOnlyHeaderByProjectID() {

@@ -148,6 +148,7 @@ data class SessionListContext(
         fun project(session: OpenCodeSession?, projects: List<OpenCodeProject>): OpenCodeProject? {
             if (session == null || session.projectID == globalProjectID) return null
             return projects.firstOrNull { it.id == session.projectID }
+                ?: OpenCodeProject.owner(session.directory, projects)
         }
     }
 }

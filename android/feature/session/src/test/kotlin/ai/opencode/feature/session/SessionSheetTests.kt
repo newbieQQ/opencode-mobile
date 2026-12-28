@@ -723,9 +723,11 @@ class SessionSheetTests {
     @Test fun headerProjectSkipsTheGlobalProject() {
         val projects = listOf(
             OpenCodeProject(id = "global", name = "Global", directory = "/"),
-            OpenCodeProject(id = "prj", name = "opencode-ios", directory = "/work/app"),
+            OpenCodeProject(id = "prj", name = "opencode-ios", directory = "/work/app", worktrees = listOf("C:/wt/nimble-moon")),
         )
         assertEquals("opencode-ios", SessionListContext.project(session(), projects)?.name)
+        val linked = session().copy(projectID = "legacy", directory = "c:\\wt\\nimble-moon\\")
+        assertEquals("opencode-ios", SessionListContext.project(linked, projects)?.name)
         val global = session().copy(projectID = "global")
         assertNull(SessionListContext.project(global, projects))
         assertNull(SessionListContext.project(null, projects))

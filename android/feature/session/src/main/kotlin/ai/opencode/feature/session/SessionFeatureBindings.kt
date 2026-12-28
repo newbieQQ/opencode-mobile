@@ -205,7 +205,7 @@ internal fun SessionFeature.reduceCallAndBindings(state: State, action: Action):
     is Action.FolderBrowser -> {
         val delegate = ((action.action as? PresentationAction.Presented)?.action as? FolderBrowserFeature.Action.Delegate)?.delegate
         if (delegate is FolderBrowserFeature.Delegate.Selected) {
-            Reduced(state, Effect.send(Action.ProjectPicked(OpenCodeProject.folder(delegate.directory, state.projects))))
+            Reduced(state, Effect.send(Action.ProjectPicked(OpenCodeProject.draftFolder(delegate.directory, state.projects))))
         } else {
             Reduced(state)
         }

@@ -54,8 +54,7 @@ fun OpenCodeProject.Companion.resolved(session: OpenCodeSession, projects: List<
     if (session.projectID != "global") {
         projects.firstOrNull { it.id == session.projectID }?.let { return it }
     }
-    projects.firstOrNull { it.directory == session.directory }?.let { return it }
-    return OpenCodeProject.unlisted(session)
+    return owner(session.directory, projects) ?: unlisted(session)
 }
 
 /** [resolved] for many sessions: the projects indexed once. */
@@ -66,8 +65,15 @@ class OpenCodeProjectLookup(projects: List<OpenCodeProject>) {
     init {
         // The first of each, as `resolved` finds it.
         for (project in projects) {
-            if (project.id !in byID) byID[project.id] = project
-            if (project.directory !in byDirectory) byDirectory[project.directory] = project
+            byID.putIfAbsent(project.id, project)
+            val dir = OpenCodeProject.normalizeDirectory(project.directory)
+            if (dir.isNotEmpty()) byDirectory.putIfAbsent(dir, project)
+        }
+        for (project in projects) {
+            for (worktree in project.worktrees) {
+                val dir = OpenCodeProject.normalizeDirectory(worktree)
+                if (dir.isNotEmpty()) byDirectory.putIfAbsent(dir, project)
+            }
         }
     }
 
@@ -76,7 +82,9 @@ class OpenCodeProjectLookup(projects: List<OpenCodeProject>) {
             val match = byID[session.projectID]
             if (match != null) return match
         }
-        return byDirectory[session.directory] ?: OpenCodeProject.unlisted(session)
+        val dir = OpenCodeProject.normalizeDirectory(session.directory)
+        if (dir.isNotEmpty()) byDirectory[dir]?.let { return it }
+        return OpenCodeProject.unlisted(session)
     }
 }
 

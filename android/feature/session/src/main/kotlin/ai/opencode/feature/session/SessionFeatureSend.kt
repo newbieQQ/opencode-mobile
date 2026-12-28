@@ -595,7 +595,7 @@ internal fun SessionFeature.submit(
         target = SessionFeature.SendTarget.Existing(session.id)
     } else {
         val directory = persistedDraftDirectory(messageID, isRetry, next) ?: next.draftProject?.directory ?: return Reduced(next)
-        next = next.copy(draftProject = OpenCodeProject.folder(directory, next.projects))
+        next = next.copy(draftProject = OpenCodeProject.draftFolder(directory, next.projects))
         target = SessionFeature.SendTarget.NewSession(directory)
     }
     // A new prompt makes a staged undo final on the server, which drops what it hid: they go here

@@ -17,12 +17,17 @@ import ai.opencode.server.retry.RequestIdempotency
 import ai.opencode.server.retry.RetryPolicy
 import ai.opencode.server.retry.withRetryPolicy
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
 
 /** Concurrent `/api/session/{id}` metadata reads while walking unknown active ancestry. */
 internal const val ACTIVE_ANCESTRY_CONCURRENCY = 2
@@ -47,13 +52,30 @@ internal suspend fun requestHomeSnapshot(server: OpenCodeServer): OpenCodeHomeSn
             }
             val active = async { capturedRequest<ActivePayload>("/api/session/active", server = server) }
             val projectPayloads = projects.await().getOrThrow()
+            val permits = Semaphore(4)
+            val inventory = projectPayloads.map { payload ->
+                async(Dispatchers.Default) {
+                    if (payload.vcs.isNullOrBlank()) return@async payload.project()
+                    // The optional inventory budget includes time queued behind other projects.
+                    val worktrees = withTimeoutOrNull(2.seconds) {
+                        permits.withPermit {
+                            withRetryPolicy(RetryPolicy.once) {
+                                capturedRequest<List<WorktreePayload>>(
+                                    "/api/worktree", query = listOf("projectID" to payload.id), server = server,
+                                ).getOrNull()
+                            }
+                        }
+                    }
+                    payload.project(worktrees.orEmpty().map { it.directory })
+                }
+            }
             val sessionPayload = sessions.await().getOrThrow()
             // A server that ignores `archived=false` still lists them.
             val roots = sessionPayload.data.map(::session).filterNot { it.isArchived }
             val activeIDs = active.await().getOrThrow().data.keys
             val parents = cachedActiveSessionParents(server, activeIDs, roots.map { it.id })
             OpenCodeHomeSnapshot(
-                projects = projectPayloads.map { it.project() },
+                projects = inventory.awaitAll(),
                 sessions = roots,
                 activeSessionIDs = activeIDs,
                 activeSessionParents = parents.ifEmpty { null },

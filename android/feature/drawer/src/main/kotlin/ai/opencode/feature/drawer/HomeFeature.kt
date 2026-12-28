@@ -269,6 +269,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
             val mutedKeys: Set<String>,
             val manuallyUnreadKeys: Set<String>,
             val readDates: Map<String, Instant>,
+            val defaultUnseededUnread: Boolean = true,
         ) {
             fun key(id: String): String = "$serverID|$id"
 
@@ -277,7 +278,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
             fun isUnread(session: OpenCodeSession): Boolean {
                 if (manuallyUnreadKeys.isNotEmpty() && key(session.id) in manuallyUnreadKeys) return true
                 session.idleMilliseconds?.let { return it > (session.viewedMilliseconds ?: -1) }
-                return readDates[key(session.id)]?.let { it < session.updatedAt } ?: true
+                return readDates[key(session.id)]?.let { it < session.updatedAt } ?: defaultUnseededUnread
             }
 
             fun indicator(session: OpenCodeSession): Indicator {
@@ -1033,7 +1034,7 @@ fun HomeFeature.State.makeDraft(
     }
     var draft = SessionFeature.State.draft(
         server = s.server,
-        draftProject = start?.let { OpenCodeProject.folder(it, projects) } ?: projects.firstOrNull(),
+        draftProject = start?.let { OpenCodeProject.draftFolder(it, projects) } ?: projects.firstOrNull(),
         projects = projects,
         navigationID = transition.navID,
         visit = transition.visit,
@@ -1235,7 +1236,7 @@ private fun HomeFeature.State.restoringPersistedDraft(
                     }
                 }
             } else if (!preservesExplicitProject && !entryDirectory.isNullOrEmpty()) {
-                next = next.copy(draftProject = OpenCodeProject.folder(entryDirectory, next.projects))
+                next = next.copy(draftProject = OpenCodeProject.draftFolder(entryDirectory, next.projects))
             }
         }
     }

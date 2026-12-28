@@ -193,15 +193,22 @@ internal data class ProjectPayload(
     val name: String? = null,
     val repository: String? = null,
     val icon: OpenCodeProjectIcon? = null,
+    val vcs: String? = null,
+    val sandboxes: List<String> = emptyList(),
 ) {
-    fun project() = OpenCodeProject(
+    fun project(worktrees: List<String> = emptyList()) = OpenCodeProject(
         id = id,
         name = ProjectMark.displayName(name, repository, canonical),
         directory = canonical,
         repository = ProjectMark.repositorySlug(repository),
         icon = icon?.takeUnless { it.isEmpty },
+        worktrees = (worktrees + sandboxes).distinctBy(OpenCodeProject::normalizeDirectory)
+            .filterNot { it.isBlank() || OpenCodeProject.normalizeDirectory(it) == OpenCodeProject.normalizeDirectory(canonical) },
     )
 }
+
+@Serializable
+internal data class WorktreePayload(val directory: String, val strategy: String? = null)
 
 @Serializable
 internal data class SessionPayload(

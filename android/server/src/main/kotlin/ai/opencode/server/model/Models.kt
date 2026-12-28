@@ -6,6 +6,7 @@ import ai.opencode.server.R
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.Instant
+import java.util.Locale
 
 @Serializable
 data class OpenCodeProject(
@@ -16,7 +17,14 @@ data class OpenCodeProject(
     val repository: String? = null,
     /** Project icon metadata (`url`, `override`, `color`). */
     val icon: OpenCodeProjectIcon? = null,
+    val worktrees: List<String> = emptyList(),
 ) {
+    fun ownsDirectory(path: String): Boolean {
+        val target = normalizeDirectory(path)
+        if (target.isEmpty()) return false
+        return normalizeDirectory(directory) == target || worktrees.any { normalizeDirectory(it) == target }
+    }
+
     /** The uppercase fallback initial for this project's tile. */
     val initial: String get() = ProjectMark.initial(ProjectMark.displayName(name, repository, directory))
 
@@ -49,9 +57,32 @@ data class OpenCodeProject(
             return parts
         }
 
-        /** A folder chosen on the server: the known project at that directory, or one named by the folder. */
-        fun folder(directory: String, projects: List<OpenCodeProject>): OpenCodeProject {
-            projects.firstOrNull { it.directory == directory }?.let { return it }
+        fun normalizeDirectory(path: String): String {
+            val raw = path.trim().replace('\\', '/')
+            if (raw.isEmpty()) return ""
+            val isWindows = (raw.length >= 2 && raw[0].isLetter() && raw[1] == ':') || raw.startsWith("//")
+            val value = if (isWindows) raw.lowercase(Locale.ROOT) else raw
+            if (value.length == 2 && value[0].isLetter() && value[1] == ':') return "$value/"
+            val trimmed = value.trimEnd('/')
+            if (trimmed.length == value.length) return value
+            if (trimmed.isEmpty() || (trimmed.length == 2 && trimmed[1] == ':')) return "$trimmed/"
+            return trimmed
+        }
+
+        fun owner(directory: String, projects: List<OpenCodeProject>): OpenCodeProject? {
+            val target = normalizeDirectory(directory)
+            if (target.isEmpty()) return null
+            return projects.firstOrNull { normalizeDirectory(it.directory) == target }
+                ?: projects.firstOrNull { it.worktrees.isNotEmpty() && it.ownsDirectory(target) }
+        }
+
+        fun folder(directory: String, projects: List<OpenCodeProject>): OpenCodeProject =
+            owner(directory, projects) ?: unlistedFolder(directory)
+
+        fun draftFolder(directory: String, projects: List<OpenCodeProject>): OpenCodeProject =
+            projects.firstOrNull { it.directory == directory } ?: unlistedFolder(directory)
+
+        private fun unlistedFolder(directory: String): OpenCodeProject {
             val name = ProjectMark.displayName(null, null, directory)
             return OpenCodeProject("folder:$directory", name.ifEmpty { directory }, directory)
         }

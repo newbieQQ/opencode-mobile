@@ -261,7 +261,7 @@ fun restorePersistedComposer(
             } else {
                 if (entry.createdSession != null || entry.sessionID != null) continue
                 val directory = entry.directory
-                if (!directory.isNullOrEmpty()) currentProject = OpenCodeProject.folder(directory, projects)
+                if (!directory.isNullOrEmpty()) currentProject = OpenCodeProject.draftFolder(directory, projects)
             }
         } else if (entry.draftID != null) {
             persistence.promoteDraftOutboxToSession(serverID, entry.draftID, currentSession.id)

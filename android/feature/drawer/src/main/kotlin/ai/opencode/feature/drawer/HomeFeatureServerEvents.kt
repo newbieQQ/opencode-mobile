@@ -351,8 +351,9 @@ internal fun HomeFeature.reduceServerEvent(state: State, event: OpenCodeServerEv
         }
 
         is OpenCodeServerEvent.ProjectUpdated -> {
-            val project = event.project
-            val s = state.copy(projects = state.projects.upserting(project))
+            val projects = state.projects.upserting(event.project)
+            val project = projects.first { it.id == event.project.id }
+            val s = state.copy(projects = projects)
                 .updatingDetail { detail ->
                     detail.copy(
                         projects = detail.projects.upserting(project),
@@ -436,8 +437,12 @@ private fun reloadServerDetails(state: State): Effect<Action> {
 private fun List<OpenCodeProject>.upserting(project: OpenCodeProject): List<OpenCodeProject> {
     val index = indexOfFirst { it.id == project.id }
     if (index < 0) return listOf(project) + this
-    if (this[index] == project) return this
-    return toMutableList().also { it[index] = project }
+    val previous = this[index]
+    val merged = if (project.worktrees.isEmpty() && previous.worktrees.isNotEmpty()) {
+        project.copy(worktrees = previous.worktrees)
+    } else project
+    if (previous == merged) return this
+    return toMutableList().also { it[index] = merged }
 }
 
 /**

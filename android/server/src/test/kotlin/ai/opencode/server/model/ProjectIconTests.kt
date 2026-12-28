@@ -14,6 +14,43 @@ class ProjectIconTests {
     @get:Rule val isolation = TestIsolationRule()
 
     @Test
+    fun folderMatchesWorktreeAndNormalizesSeparators() {
+        val path = "C:/Users/demo/.local/share/opencode/worktree/a1f5ac/nimble-moon"
+        val windows = "c:\\Users\\DEMO\\.local\\share\\opencode\\worktree\\a1f5ac\\nimble-moon\\"
+        val owner = OpenCodeProject("cc6840", "MYOC", "C:/Users/demo/MYOC", worktrees = listOf(path))
+        val standalone = OpenCodeProject("other", "Standalone", path)
+        val blank = OpenCodeProject("blank", "Blank", "")
+        assertEquals(owner, OpenCodeProject.folder(windows, listOf(owner)))
+        assertEquals(standalone, OpenCodeProject.folder(windows, listOf(owner, standalone)))
+        val draft = OpenCodeProject.draftFolder(windows, listOf(owner))
+        assertEquals(windows, draft.directory)
+        assertEquals("folder:$windows", draft.id)
+        assertEquals(standalone, OpenCodeProject.draftFolder(path, listOf(owner, standalone)))
+        assertFalse(owner.ownsDirectory("$path-suffix"))
+        assertFalse(blank.ownsDirectory(""))
+        assertFalse(blank.ownsDirectory("   "))
+        assertNull(OpenCodeProject.owner("", listOf(blank, owner)))
+        assertEquals("/", OpenCodeProject.normalizeDirectory(" / "))
+        assertEquals("c:/", OpenCodeProject.normalizeDirectory("C:\\"))
+        assertEquals("c:/", OpenCodeProject.normalizeDirectory("C:"))
+        assertEquals("//server/share/repo", OpenCodeProject.normalizeDirectory("\\\\Server\\Share\\Repo\\"))
+        assertEquals("/Users/Demo/Repo", OpenCodeProject.normalizeDirectory("/Users/Demo/Repo/"))
+    }
+
+    @Test
+    fun matchingAProjectDoesNotRewriteTheDirectoryUsedForSending() {
+        val projects = listOf(OpenCodeProject("p", "Repo", "/repo"))
+        assertEquals("/repo ", OpenCodeProject.draftFolder("/repo ", projects).directory)
+        assertEquals("/repo/", OpenCodeProject.draftFolder("/repo/", projects).directory)
+    }
+
+    @Test
+    fun projectDeserializesWithoutWorktreesField() {
+        val project = Json.decodeFromString<OpenCodeProject>("""{"id":"p","name":"App","directory":"/app"}""")
+        assertEquals(emptyList<String>(), project.worktrees)
+    }
+
+    @Test
     fun derivesDisplayNameAndDisambiguatedInitials() {
         // Explicit name wins over repository and canonical folder.
         assertEquals("Board", ProjectMark.displayName(name = "Board", repository = "team-board", canonical = "/src/rewrite"))

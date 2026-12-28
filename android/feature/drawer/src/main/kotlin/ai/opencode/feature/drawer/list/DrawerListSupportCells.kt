@@ -413,6 +413,7 @@ fun DrawerListProjectHeaderCell(
     modifier: Modifier = Modifier,
     islands: Boolean = true,
     expanded: Boolean = true,
+    hiddenCount: Int = 0,
     toggle: (() -> Unit)? = null,
 ) {
     val colors = OpenCodeTheme.colors
@@ -470,7 +471,10 @@ fun DrawerListProjectHeaderCell(
         modifier
             .fillMaxWidth()
             .padding(top = if (isScope) 14.dp else 4.dp)
-            .padding(start = if (isScope) DrawerMetrics.rowEdge - 4.dp else DrawerMetrics.leadingEdge, end = DrawerMetrics.rowEdge - 6.dp)
+            .padding(
+                start = if (isScope) DrawerMetrics.rowEdge - 4.dp else DrawerMetrics.leadingEdge,
+                end = if (onNewSession == null) DrawerMetrics.leadingEdge else DrawerMetrics.rowEdge - 6.dp,
+            )
             .heightIn(min = OpenCodeMinTapTarget)
             .testTag("drawer-project-${project.id}"),
         verticalAlignment = Alignment.CenterVertically,
@@ -503,6 +507,9 @@ fun DrawerListProjectHeaderCell(
                     modifier = Modifier.semantics { heading() },
                 )
                 if (serverLabel != null) DrawerListServerLabel(serverLabel)
+            }
+            if (hiddenCount > 0) {
+                Text(hiddenCount.toString(), style = OpenCodeTextStyles.footnote, color = colors.secondaryText)
             }
         }
         if (onNewSession != null) {
@@ -613,14 +620,15 @@ fun DrawerListEmptyRow(search: String, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Under the last row: a spinner while the next page is read, or the read that failed with Try
- * Again.
- */
 @Composable
-fun DrawerListFooterRow(footer: DrawerListFooter, retry: () -> Unit, modifier: Modifier = Modifier) {
+fun DrawerListFooterRow(footer: DrawerListFooter, retry: () -> Unit, loadMore: () -> Unit, modifier: Modifier = Modifier) {
     val loadingDescription = stringResource(R.string.drawer_load_more_description)
     when (footer) {
+        DrawerListFooter.older -> Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            TextButton(onClick = loadMore, modifier = Modifier.heightIn(min = OpenCodeMinTapTarget).testTag("drawer-older")) {
+                Text(stringResource(R.string.drawer_section_older), style = OpenCodeTextStyles.footnote, fontWeight = FontWeight.SemiBold)
+            }
+        }
         DrawerListFooter.loading -> Box(
             modifier
                 .fillMaxWidth()

@@ -242,6 +242,12 @@ private fun HomeFeature.snapshotRefreshed(state: State, action: Action.SnapshotR
         localActivity = localActivity,
         locallyViewedMilliseconds = locallyViewed,
         projects = if (s.projects == incoming.projects) s.projects else incoming.projects,
+        drawerProject = s.drawerProject?.let { scope ->
+            if (s.drawerProjectServer != null) scope
+            else incoming.projects.firstOrNull { it.id == scope.id }
+                ?: OpenCodeProject.owner(scope.directory, incoming.projects)
+                ?: scope
+        },
         snapshotLoaded = true,
     )
     // The list is one page of the newest roots, not the whole server. Whatever is open or pinned
@@ -314,7 +320,7 @@ private fun HomeFeature.snapshotRefreshed(state: State, action: Action.SnapshotR
         val recents = s.projectsByRecency
         val start = s.newSessionDirectory
         s = s.updatingDetail {
-            it.copy(projects = recents, draftProject = it.draftProject ?: start?.let { dir -> OpenCodeProject.folder(dir, recents) } ?: recents.firstOrNull())
+            it.copy(projects = recents, draftProject = it.draftProject ?: start?.let { dir -> OpenCodeProject.draftFolder(dir, recents) } ?: recents.firstOrNull())
         }
     } else if (s.sessionDetail != null && s.sessionDetail?.projects != s.projects) {
         // A session finds its project's folder here (Move to).
