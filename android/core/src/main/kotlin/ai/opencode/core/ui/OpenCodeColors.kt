@@ -92,6 +92,13 @@ class OpenCodeColors(
     val warning: Color,
     private val bodyTextResolver: (Double) -> Color,
 ) {
+    val groupedHeader: Color = accentOn(groupedCanvas, minimumContrast = 4.5, fallback = strongText)
+
+    fun accentOn(background: Color, minimumContrast: Double, fallback: Color): Color {
+        val surface = ThemeRGBA(background.red.toDouble(), background.green.toDouble(), background.blue.toDouble())
+        return if (variant.accent.contrastRatio(surface) >= minimumContrast) accent else fallback
+    }
+
     /** Prose at [tone] (`0..1`) between canvas and text, mixed in OKLab. */
     fun bodyText(tone: Double): Color = when {
         tone >= 0.999 -> strongText

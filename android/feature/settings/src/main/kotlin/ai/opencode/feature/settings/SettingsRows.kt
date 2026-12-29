@@ -153,8 +153,8 @@ internal fun isAccessibilitySize(): Boolean = LocalDensity.current.fontScale >= 
 val SettingsRowMinHeight = 56.dp
 
 /**
- * One section of an inset-grouped Settings list: a header (sentence case, in the accent colour as
- * Android's Settings shows one), a [description] line under it as the desktop has, the rows on a
+ * One section of an inset-grouped Settings list: a header (sentence case, accented when legible),
+ * a [description] line under it as the desktop has, the rows on a
  * rounded card parted by [SettingsDivider] gaps, and a footer.
  */
 fun LazyListScope.settingsSection(
@@ -207,7 +207,7 @@ fun SettingsSection(
             Text(
                 header,
                 style = SettingsText.header,
-                color = MaterialTheme.colorScheme.primary,
+                color = OpenCodeTheme.colors.groupedHeader,
                 modifier = Modifier
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (description != null) 2.dp else 8.dp)
                     .semantics { heading() },

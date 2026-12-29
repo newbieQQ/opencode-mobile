@@ -182,7 +182,9 @@ data class ThemeRGBA(val r: Double, val g: Double, val b: Double, val a: Double 
         get() {
             val dark = ThemeRGBA(0.0667, 0.0667, 0.0784)
             val light = ThemeRGBA(1.0, 1.0, 1.0)
-            return if (light.contrastRatio(this) >= dark.contrastRatio(this)) light else dark
+            if (light.contrastRatio(this) >= 4.5) return light
+            if (dark.contrastRatio(this) >= 4.5) return dark
+            return ThemeRGBA(0.0, 0.0, 0.0)
         }
 
     fun withAlpha(alpha: Double): ThemeRGBA = copy(a = alpha)

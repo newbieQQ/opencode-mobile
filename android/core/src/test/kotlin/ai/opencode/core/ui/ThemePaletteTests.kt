@@ -152,6 +152,42 @@ class ThemePaletteTests {
         }
     }
 
+    private fun contrastRatio(foreground: Color, background: Color): Double {
+        val fg = ThemeRGBA(foreground.red.toDouble(), foreground.green.toDouble(), foreground.blue.toDouble(), foreground.alpha.toDouble())
+        val bg = ThemeRGBA(background.red.toDouble(), background.green.toDouble(), background.blue.toDouble(), background.alpha.toDouble())
+        return fg.contrastRatio(bg)
+    }
+
+    @Test
+    fun primaryButtonLabelsStayReadableInEveryFixedPalette() {
+        for (theme in AppTheme.entries.filterNot { it == AppTheme.System }) {
+            for (dark in listOf(false, true)) {
+                val colors = OpenCodeColors.resolve(theme, isDark = dark)
+                val scheme = colors.toColorScheme()
+                val ratio = contrastRatio(scheme.onPrimary, scheme.primary)
+                assertTrue("$theme dark=$dark onPrimary/primary contrast $ratio", ratio >= 4.5)
+            }
+        }
+    }
+
+    @Test
+    fun sectionHeadersAndDrawerIconsStayReadableInEveryFixedPalette() {
+        for (theme in AppTheme.entries.filterNot { it == AppTheme.System }) {
+            for (dark in listOf(false, true)) {
+                val colors = OpenCodeColors.resolve(theme, isDark = dark)
+                val header = contrastRatio(colors.groupedHeader, colors.groupedCanvas)
+                assertTrue("$theme dark=$dark group header contrast $header", header >= 4.5)
+                for (canvas in listOf(colors.variant.canvasWeak.color, colors.floating)) {
+                    val pin = colors.accentOn(canvas, minimumContrast = 3.0, fallback = colors.secondaryText)
+                    for (icon in listOf(pin, colors.secondaryText)) {
+                        val ratio = contrastRatio(icon, canvas)
+                        assertTrue("$theme dark=$dark drawer icon contrast $ratio", ratio >= 3.0)
+                    }
+                }
+            }
+        }
+    }
+
     @Test
     fun myocSurfaceRolesAndSelectionContrast() {
         val light = OpenCodeColors.resolve(AppTheme.Myoc, isDark = false)
@@ -169,12 +205,6 @@ class ThemePaletteTests {
         assertNotEquals(0xFF1B1C1F.toInt(), dark.codeBand.toArgb())
         assertNotEquals(dark.userBubble, dark.codeBand)
         assertEquals(0xFF333741.toInt(), darkHighContrast.groupedCard.toArgb())
-
-        fun contrastRatio(foreground: Color, background: Color): Double {
-            val fg = ThemeRGBA(foreground.red.toDouble(), foreground.green.toDouble(), foreground.blue.toDouble(), foreground.alpha.toDouble())
-            val bg = ThemeRGBA(background.red.toDouble(), background.green.toDouble(), background.blue.toDouble(), background.alpha.toDouble())
-            return fg.contrastRatio(bg)
-        }
 
         for ((mode, colors) in listOf("light" to light, "dark" to dark)) {
             val contrast = contrastRatio(colors.selection, colors.onSelection)

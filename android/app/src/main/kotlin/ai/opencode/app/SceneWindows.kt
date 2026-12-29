@@ -7,9 +7,11 @@ import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
 import ai.opencode.core.log.AppLog
 import ai.opencode.core.scene.ActiveScene
+import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.Reduced
 import ai.opencode.core.store.Reducer
 import ai.opencode.core.store.Store
+import ai.opencode.core.ui.ThemeSharedKeys
 import ai.opencode.core.ui.ThisDevice
 import ai.opencode.feature.drawer.AppAwayDate
 import ai.opencode.feature.drawer.HomeFeature
@@ -25,6 +27,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
 
 // Multiple Windows on a tablet, each a task running `MainActivity` (`singleInstancePerTask`) with
@@ -265,11 +270,25 @@ class RootStore(
             store = if (role == WindowRoster.Role.Primary) primary() else makeStore(restoredTarget, this)
             this.role = role
             pendingTarget = restoredTarget
+            if (roster.multipleWindows) followAppearanceMode()
             // The owner may show another store now.
             appWideWork.sync()
         }
         SceneWindows.attached(this)
         return store
+    }
+
+    // A mode change in a different window also ends this drawer's single-project view.
+    private fun followAppearanceMode() {
+        val modes = shared(ThemeSharedKeys.appearanceMode).flow
+        viewModelScope.launch {
+            modes.drop(1).collect {
+                val home = store.state.home ?: return@collect
+                if (home.drawerProject != null || home.drawerProjectServer != null) {
+                    store.send(AppFeature.Action.Home(HomeFeature.Action.DrawerProjectChanged(null)))
+                }
+            }
+        }
     }
 
     /**

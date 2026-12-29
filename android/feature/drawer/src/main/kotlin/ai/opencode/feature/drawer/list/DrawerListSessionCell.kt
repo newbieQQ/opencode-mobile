@@ -20,6 +20,7 @@ import ai.opencode.feature.drawer.style.DrawerRowEmphasis
 import ai.opencode.feature.drawer.style.DrawerSelectionStyle
 import ai.opencode.feature.drawer.style.DrawerTone
 import ai.opencode.feature.drawer.style.DrawerTunables
+import ai.opencode.feature.drawer.style.drawerCanvas
 import ai.opencode.feature.settings.R as SettingsR
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
@@ -493,10 +494,10 @@ fun DrawerListSessionCell(
             }
         }
         if (showLocate || showPin) {
-            val tint = when {
-                showLocate -> colors.secondaryText
-                row.isPinnedSection -> colors.accent
-                else -> colors.tertiaryText
+            val tint = if (!showLocate && row.isPinnedSection) {
+                colors.accentOn(colors.drawerCanvas, minimumContrast = 3.0, fallback = colors.secondaryText)
+            } else {
+                colors.secondaryText
             }
             CompositionLocalProvider(LocalContentColor provides tint) {
                 OpenCodeIconButton(
