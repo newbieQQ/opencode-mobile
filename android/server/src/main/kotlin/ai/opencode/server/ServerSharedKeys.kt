@@ -47,6 +47,17 @@ data class CachedHomeSnapshot(
     @Serializable(with = InstantSerializer::class) val capturedAt: Instant? = null,
 )
 
+@Serializable
+data class CachedDraftActivity(
+    @Serializable(with = InstantSerializer::class) val capturedAt: Instant,
+    val offsetSeconds: Int,
+    val steps: Map<String, Int>,
+) {
+    init {
+        require(offsetSeconds in -64800..64800)
+    }
+}
+
 /** The transcript cache: the last windows of recently opened sessions, bounded in count, age and bytes. */
 @Serializable
 data class CachedTranscriptSnapshots(
@@ -477,6 +488,10 @@ object ServerSharedKeys {
 
     /** Each saved server's last Home snapshot, keyed by its persistence ID. */
     val cachedHomeSnapshots = SharedKey.fileStorage<Map<String, CachedHomeSnapshot>>(FileDirectory.Caches, "home-snapshots.json", emptyMap())
+
+    val cachedDraftActivity = SharedKey.fileStorage<Map<String, CachedDraftActivity>>(
+        FileDirectory.ApplicationSupport, "draft-activity.json", emptyMap(),
+    )
 
     /** The single snapshot builds before [cachedHomeSnapshots] kept. */
     val legacyCachedHomeSnapshot = SharedKey.fileStorage<CachedHomeSnapshot?>(FileDirectory.Caches, "home-snapshot.json", null)

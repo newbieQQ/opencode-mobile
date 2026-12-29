@@ -58,6 +58,7 @@ import ai.opencode.server.live.requestRunMessages
 import ai.opencode.server.live.requestRunReply
 import ai.opencode.server.live.requestRunningShells
 import ai.opencode.server.live.requestSearchSessions
+import ai.opencode.server.live.requestSessionActivity
 import ai.opencode.server.live.requestSessionPage
 import ai.opencode.server.live.requestSendCommand
 import ai.opencode.server.live.requestSendDeliveredPrompt
@@ -124,6 +125,7 @@ import ai.opencode.server.model.OpenCodeUploadEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
 import java.io.File
+import java.time.OffsetDateTime
 import ai.opencode.server.live.requestActivateCredential
 import ai.opencode.server.live.requestCancelIntegrationCommand
 import ai.opencode.server.live.requestConnectIntegrationExternal
@@ -154,6 +156,7 @@ data class OpenCodeClient(
     val homeAttention: suspend (server: OpenCodeServer, roots: List<OpenCodeSession>, directories: List<String>) -> Set<String>,
     /** Root sessions whose title contains `query`, newest first (`GET /api/session?search=`). */
     val searchSessions: suspend (server: OpenCodeServer, query: String, limit: Int) -> List<OpenCodeSession>,
+    val sessionActivity: suspend (server: OpenCodeServer, from: OffsetDateTime) -> Map<String, Int>,
     /**
      * One page of root sessions for the drawer: a search's first page, or the page after a
      * cursor (`GET /api/session`). Not location-scoped.
@@ -352,6 +355,7 @@ data class OpenCodeClient(
             activeSessionParents = ::requestActiveSessionParents,
             homeAttention = ::requestHomeAttentionSharingWindows,
             searchSessions = ::requestSearchSessions,
+            sessionActivity = ::requestSessionActivity,
             sessionPage = ::requestSessionPage,
             transcript = ::requestTranscript,
             message = ::requestMessage,
@@ -453,6 +457,7 @@ data class OpenCodeClient(
                     activeSessionParents = { _, _, _ -> emptyMap() },
                     homeAttention = { _, _, _ -> unimplemented("homeAttention") },
                     searchSessions = { _, _, _ -> unimplemented("searchSessions") },
+                    sessionActivity = { _, _ -> unimplemented("sessionActivity") },
                     transcript = { _, _, _ -> unimplemented("transcript") },
                     message = { _, _, _ -> unimplemented("message") },
                     sendPrompt = { _, _, _, _, _, _, _ -> unimplemented("sendPrompt") },

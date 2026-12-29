@@ -188,6 +188,9 @@ internal fun SessionFeature.composedBody(): Reducer<State, Action> {
             }
             .onChange({ it.persistedComposerWatch }) { old, _, state -> reconcilePersistedComposer(old, state) }
             .onChange({ it.persistedSessionWatch }) { old, _, state -> reconcilePersistedSession(old, state) }
+            .onChange({ it.draftActivityWatch }) { _, identity, state ->
+                Reduced(state, if (identity == null) Effect.cancel(CancelID.DraftActivity) else pollDraftActivity(state, identity))
+            }
             // Each admission and answer of a voice prompt re-reads the pinned session and retunes
             // the watchdog, as a typed send and its reply do.
             .onChange({ it.voice?.admittedPromptIDs ?: emptyList() }) { _, _, state ->

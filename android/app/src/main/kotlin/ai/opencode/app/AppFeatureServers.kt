@@ -4,6 +4,7 @@ import ai.opencode.core.dependencies.PasteboardClient
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
+import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.Effect
 import ai.opencode.core.store.Reduced
 import ai.opencode.feature.system.SessionDirectory
@@ -143,6 +144,7 @@ internal fun serverDeleted(state: AppFeature.State, server: OpenCodeServer): Red
  */
 internal fun forgetIdentity(persistenceID: String, state: AppFeature.State): Reduced<AppFeature.State, AppFeature.Action> {
     dependency(ComposerPersistence).removeServer(persistenceID)
+    shared(ServerSharedKeys.cachedDraftActivity).update { it - persistenceID }
     val transcripts = ServerSharedKeys.cachedTranscriptSnapshots()
     if (transcripts.value.entries.any { it.serverID == persistenceID }) transcripts.update { it.removeEntries(persistenceID) }
     dependency(SystemIntegrationClient).removeServer(SessionDirectory.serverKey(persistenceID))

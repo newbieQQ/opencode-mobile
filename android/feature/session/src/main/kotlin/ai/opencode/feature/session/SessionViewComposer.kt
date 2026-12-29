@@ -1188,11 +1188,21 @@ private fun SessionComposerEnv.DraftProjectsOverlay(modifier: Modifier) {
                             )
                         }
                     }
+                    if (OpenCodeTheme.isIslands && showsDraftProjects && !isComposingDraft && !s.isCovered && !s.hasCall &&
+                        !host.composerPanelCovers && listTop.isFinite() && listTop > headerBottom && WindowInsets.ime.getBottom(density) == 0
+                    ) {
+                        DraftActivityHeader(store, s.taskIdentity, with(density) { (listTop - headerBottom).toDp() })
+                    }
                 },
                 modifier = Modifier.onGloballyPositioned { listTop = it.positionInWindow().y },
             ) { measurables, constraints ->
-                val list = measurables.single().measure(constraints)
-                layout(list.width, list.height) { if (!givesWay || shown > 0f) list.place(0, 0) }
+                val list = measurables.first().measure(constraints)
+                // Only the projects determine listTop, so the header never displaces a project or the editor.
+                val header = measurables.getOrNull(1)?.measure(constraints)
+                layout(list.width, list.height) {
+                    if (!givesWay || shown > 0f) list.place(0, 0)
+                    if (header != null) header.place(0, -header.height)
+                }
             }
         }
     }

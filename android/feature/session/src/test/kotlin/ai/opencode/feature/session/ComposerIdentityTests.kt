@@ -4,25 +4,33 @@ import ai.opencode.core.store.Reduced
 import ai.opencode.core.store.Reducer
 import ai.opencode.core.store.Store
 import ai.opencode.core.testing.TestIsolationRule
+import ai.opencode.core.ui.AppTheme
+import ai.opencode.core.ui.AppearanceMode
 import ai.opencode.core.ui.OpenCodeAppTheme
+import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.feature.session.SessionTestSupport.testServer
 import ai.opencode.feature.session.SessionTestSupport.testSession
 import ai.opencode.server.model.OpenCodeDelivery
 import ai.opencode.server.model.OpenCodePendingInput
+import ai.opencode.server.model.OpenCodeProject
 import ai.opencode.server.model.OpenCodeTranscriptItem
 import android.app.Activity
 import android.app.Application
+import android.graphics.Canvas
 import android.os.Bundle
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import java.time.OffsetDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,6 +45,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowChoreographer
 
 /**
  * Pushing and popping a subagent flips the session screen's `isCovered`, and the composer's text
@@ -48,6 +58,68 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class ComposerIdentityTests {
     @get:Rule val isolation = TestIsolationRule()
+
+    @Test @Config(qualifiers = "w390dp-h844dp-port-xhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun islandsActivityMatchesTheDraftColumnAndLeavesTheFieldAndProjectsInPlace() {
+        val project = OpenCodeProject(id = "p1", name = "Project", directory = "/work")
+        val draft = SessionFeature.State.draft(testServer, project, listOf(project))
+        val activity = DraftActivity(draft.taskIdentity, OffsetDateTime.parse("2026-12-29T12:00Z"), mapOf("2026-12-28" to 5))
+        val mode = mutableStateOf(AppearanceMode.Native)
+        val visibility = mutableListOf<Boolean>()
+        val store = Store(draft.copy(isVisible = true, draftActivity = activity), Reducer<SessionFeature.State, SessionFeature.Action> { state, action ->
+            if (action is SessionFeature.Action.DraftActivityVisible) visibility += action.visible
+            if (action is SessionFeature.Action.PreviewStateReplaced) Reduced(action.state) else Reduced(state)
+        })
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        ShadowChoreographer.setPaused(true)
+        val view = ComposeView(controller.get())
+        controller.get().setContentView(view)
+        fun bounds(tag: String) = findRoot(view)!!.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)
+            .singleOrNull { it.config.getOrNull(SemanticsProperties.TestTag) == tag }?.boundsInRoot
+        try {
+            view.setContent { OpenCodeTheme(theme = AppTheme.Myoc, mode = mode.value) { SessionView(store) } }
+            pump(view)
+            val projects = checkNotNull(bounds("draft-projects"))
+            val composer = checkNotNull(bounds("session-composer"))
+            val field = checkNotNull(findTextField(view))
+            assertEquals(null, bounds("draft-wordmark"))
+            assertEquals(emptyList<Boolean>(), visibility)
+            mode.value = AppearanceMode.Islands
+            pump(view)
+            assertEquals(listOf(true), visibility)
+            val logo = checkNotNull(bounds("draft-wordmark"))
+            val grid = checkNotNull(bounds("draft-activity"))
+            assertEquals(projects, bounds("draft-projects"))
+            assertEquals(composer, bounds("session-composer"))
+            assertEquals(field.id, findTextField(view)?.id)
+            assertEquals(listOf(composer.left, composer.right), listOf(logo.left, logo.right))
+            assertEquals(listOf(composer.left, composer.right), listOf(grid.left, grid.right))
+            check(logo.top > 0 && logo.bottom < grid.top && grid.bottom < projects.top)
+            val visible = store.state
+            store.send(SessionFeature.Action.PreviewStateReplaced(visible.setTranscriptCovered(true)))
+            pump(view)
+            assertEquals(listOf(true, false), visibility)
+            store.send(SessionFeature.Action.PreviewStateReplaced(visible))
+            pump(view)
+            assertEquals(listOf(true, false, true), visibility)
+            store.send(SessionFeature.Action.PreviewStateReplaced(visible.withRequestsConnectionIsAvailable(false)))
+            pump(view)
+            assertEquals(grid, bounds("draft-activity"))
+            store.send(SessionFeature.Action.PreviewStateReplaced(visible))
+            pump(view)
+            assertEquals(listOf(true, false, true), visibility)
+            mode.value = AppearanceMode.Native
+            pump(view)
+            assertEquals(listOf(true, false, true, false), visibility)
+            assertEquals(null, bounds("draft-activity"))
+        } finally {
+            view.disposeComposition()
+            controller.pause().stop().destroy()
+            store.close()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
 
     @Test fun pushingAndPoppingSubagentKeepsComposerStructuralIdentity() {
         val state = makeSessionState(
@@ -70,6 +142,7 @@ class ComposerIdentityTests {
             sessionStore.send(SessionFeature.Action.PreviewStateReplaced(sessionStore.state.copy(isCovered = !sessionStore.state.isCovered)))
         }
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        ShadowChoreographer.setPaused(true)
         val view = ComposeView(activity)
         activity.setContentView(view)
         try {
@@ -90,6 +163,7 @@ class ComposerIdentityTests {
             assertEquals(false, sessionStore.state.isCovered)
             assertEquals("Popping a subagent must not recreate the composer's text field", initialTextID, findTextField(view)?.id)
         } finally {
+            view.disposeComposition()
             activity.finish()
             scope.cancel()
         }
@@ -167,10 +241,11 @@ class ComposerIdentityTests {
         }
     }
 
-    /** Lets a few frames run. */
-    private fun pump() {
+    private fun pump(view: ComposeView? = null) {
         repeat(4) {
             shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(20))
+            // The draft header uses the project list's position from the previous draw.
+            view?.draw(Canvas())
         }
     }
 

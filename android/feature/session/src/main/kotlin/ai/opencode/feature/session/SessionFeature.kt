@@ -157,6 +157,8 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         val projects: List<OpenCodeProject> = emptyList(),
         /** A new computer's first session offers these until composing retires them. */
         val starterPrompts: List<String> = emptyList(),
+        val draftActivityHeader: TaskIdentity? = null,
+        val draftActivity: DraftActivity? = null,
         val items: List<OpenCodeTranscriptItem> = emptyList(),
         val isLoading: Boolean = false,
         val initialTranscriptRequestIsExternal: Boolean = false,
@@ -688,6 +690,8 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         data class ProjectPicked(val project: OpenCodeProject) : Action
         /** A recent project above a draft's composer was tapped. */
         data class DraftProjectTapped(val project: OpenCodeProject) : Action
+        data class DraftActivityVisible(val identity: State.TaskIdentity, val visible: Boolean) : Action
+        data class DraftActivityChanged(val activity: DraftActivity) : Action
         /** A starter prompt was tapped: it's typed into the composer, not sent. */
         data class StarterPromptTapped(val text: String) : Action
         /** Swaps the family member on screen in place. */
@@ -995,6 +999,7 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         data object Shells : CancelID
         data object Jobs : CancelID
         data object Goal : CancelID
+        data object DraftActivity : CancelID
         data class SideQuestion(val id: String) : CancelID
         data object Revert : CancelID
         data object MissingFolderMove : CancelID
@@ -1047,6 +1052,7 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
             SessionFeature::reduceDictation,
             SessionFeature::reduceRunLifecycle,
             SessionFeature::reduceModelsAndFamily,
+            SessionFeature::reduceDraftActivity,
             SessionFeature::reduceBrowserAndBackgroundWork,
             SessionFeature::reduceJobs,
             SessionFeature::reduceGoal,

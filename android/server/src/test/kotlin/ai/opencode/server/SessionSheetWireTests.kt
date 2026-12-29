@@ -8,6 +8,7 @@ import ai.opencode.server.model.OpenCodeModelRef
 import ai.opencode.server.model.model
 import ai.opencode.server.testing.WireFixture
 import ai.opencode.server.testing.WireFixture.Reply
+import java.time.OffsetDateTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -56,6 +57,38 @@ class SessionSheetWireTests {
             decodeContextUsage("[]".toByteArray())
             fail("Expected an OpenCodeClientError")
         } catch (_: OpenCodeClientError) {
+        }
+    }
+
+    @Test fun draftActivityReadsAllProjectsAndPreservesTheLocalOffset() = runTest {
+        val fixture = WireFixture {
+            Reply.Json(200, """{"data":{"models":[],"activity":[{"date":"2024-02-29","steps":7},{"date":"2024-02-28","steps":0}]}}""")
+        }
+        try {
+            val from = OffsetDateTime.parse("2023-03-03T00:00:00+05:30")
+            val activity = OpenCodeClient.liveValue.sessionActivity(fixture.server, from)
+            assertEquals(mapOf("2024-02-29" to 7, "2024-02-28" to 0), activity)
+            val request = fixture.requests.single()
+            assertEquals("GET /api/experimental/session/stats", request.route)
+            assertEquals(mapOf("tools" to "none", "from" to "1677781800000", "timezone" to "+05:30"), request.queryItems.toMap())
+            OpenCodeClient.liveValue.sessionActivity(fixture.server, OffsetDateTime.parse("2024-01-01T00:00Z"))
+            assertEquals("+00:00", fixture.requests.last().queryValue("timezone"))
+        } finally {
+            fixture.close()
+        }
+    }
+
+    @Test fun malformedActivityCannotReplaceSavedCountsWithAnEmptyCalendar() = runTest {
+        val from = OffsetDateTime.parse("2024-01-01T00:00Z")
+        for (day in listOf("""{"date":"2024-02-29","steps":-1}""", """{"date":"2024-02-30","steps":1}""")) {
+            val fixture = WireFixture { Reply.Json(200, """{"data":{"activity":[$day]}}""") }
+            try {
+                OpenCodeClient.liveValue.sessionActivity(fixture.server, from)
+                fail("An invalid day must fail the refresh")
+            } catch (_: OpenCodeClientError) {
+            } finally {
+                fixture.close()
+            }
         }
     }
 

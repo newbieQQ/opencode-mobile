@@ -1,8 +1,10 @@
 package ai.opencode.feature.session
 
 import ai.opencode.core.dependencies.Clock
+import ai.opencode.core.dependencies.DateClient
 import ai.opencode.core.dependencies.DependencyValues
 import ai.opencode.core.dependencies.ImmediateClock
+import ai.opencode.core.dependencies.TestClock
 import ai.opencode.core.dependencies.UuidClient
 import ai.opencode.core.store.PresentationAction
 import ai.opencode.feature.composer.PromptOutbox
@@ -25,6 +27,10 @@ import ai.opencode.server.model.OpenCodePendingRequests
 import ai.opencode.server.model.OpenCodeProject
 import ai.opencode.server.model.OpenCodeSession
 import ai.opencode.server.model.OpenCodeTranscriptItem
+import java.time.Instant
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -75,6 +81,231 @@ class NewSessionDraftTests {
 
     private val listed: (Action) -> Boolean = {
         it is Action.FolderBrowser && (it.action as? PresentationAction.Presented)?.action is FolderBrowserFeature.Action.Listed
+    }
+
+    @Test fun draftCalendarStartsMondayAndEndsOnLeapDayWithoutFutureOrHiddenCounts() = draftTest { h ->
+        val activity = DraftActivity(
+            h.draft().taskIdentity,
+            OffsetDateTime.parse("2024-02-29T03:30:00+05:30"),
+            mapOf("2024-02-18" to 42, "2024-02-19" to 1, "2024-02-26" to 4, "2024-02-29" to 16, "2024-03-01" to 108),
+        )
+        assertEquals(OffsetDateTime.parse("2023-03-03T00:00:00+05:30"), activity.from)
+        val calendar = activity.calendar(2)
+        assertEquals(LocalDate.parse("2024-02-19"), calendar.start)
+        assertEquals(listOf(1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 4), calendar.levels)
+        assertEquals(21, calendar.total)
+        assertEquals(20, activity.calendar(1).total)
+        assertEquals(361, activity.calendar(52).levels.size)
+        assertEquals(listOf(0, 0, 0, 0), activity.copy(steps = emptyMap()).calendar(1).levels)
+    }
+
+    @Test fun draftActivityReusesTheVisibleServerReadAndStopsRefreshingWhenHidden() = draftTest { h ->
+        val state = h.draft().copy(isVisible = true)
+        val id = state.taskIdentity
+        val clock = TestClock()
+        val now = Instant.parse("2026-12-29T04:00:00Z")
+        val reads = LockIsolated(listOf<OffsetDateTime>())
+        val store = h.store(state) {
+            this[Clock] = clock
+            this[DateClient] = DateClient { now.plusSeconds(clock.now().inWholeSeconds) }
+            this[OpenCodeClient] = this[OpenCodeClient].copy(sessionActivity = { target, from ->
+                assertEquals(server, target)
+                reads.append(from)
+                if (reads.value.size == 1) throw OpenCodeClientError(message = "Unavailable")
+                mapOf("2026-12-28" to 13)
+            })
+        }
+        val first = DraftActivity(id, now.atZone(ZoneId.systemDefault()).toOffsetDateTime(), null)
+        store.send(Action.DraftActivityVisible(id, true)) { it.copy(draftActivityHeader = id) }
+        store.receive(Action.DraftActivityChanged(first)) { it.copy(draftActivity = first) }
+        assertEquals(listOf(first.from), reads.value)
+        clock.advance(300.seconds)
+        val next = first.copy(at = first.at.plusMinutes(5), steps = mapOf("2026-12-28" to 13))
+        store.receive(Action.DraftActivityChanged(next)) { it.copy(draftActivity = next) }
+        store.send(Action.DraftActivityVisible(id, false)) { it.copy(draftActivityHeader = null) }
+        store.send(Action.DraftActivityVisible(id, true)) { it.copy(draftActivityHeader = id) }
+        clock.advance(60.seconds)
+        store.send(Action.DraftActivityVisible(id, false)) { it.copy(draftActivityHeader = null) }
+        clock.advance(600.seconds)
+        assertEquals(2, reads.value.size)
+        store.send(Action.DraftActivityChanged(next.copy(identity = id.copy(visit = id.visit + 1))))
+        store.finish()
+    }
+
+    @Test fun draftActivityRestoresAcrossVisitsAndProjectsEvenWhenOffline() = draftTest { h ->
+        val now = Instant.parse("2026-12-29T04:00:00Z")
+        val reads = LockIsolated(0)
+        fun open(state: SessionFeature.State) = h.store(state) {
+            this[Clock] = TestClock()
+            this[DateClient] = DateClient { now }
+            this[OpenCodeClient] = this[OpenCodeClient].copy(sessionActivity = { _, _ ->
+                reads.increment()
+                mapOf("2026-12-28" to 13)
+            })
+        }
+        val state = h.draft().copy(isVisible = true)
+        val activity = DraftActivity(state.taskIdentity, now.atZone(ZoneId.systemDefault()).toOffsetDateTime(), mapOf("2026-12-28" to 13))
+        val first = open(state)
+        first.send(Action.DraftActivityVisible(state.taskIdentity, true)) { it.copy(draftActivityHeader = state.taskIdentity) }
+        first.receive(Action.DraftActivityChanged(activity)) { it.copy(draftActivity = activity) }
+        first.send(Action.DraftActivityVisible(state.taskIdentity, false)) { it.copy(draftActivityHeader = null) }
+        first.finish()
+
+        val draft = h.draft(projects[1]).copy(isVisible = true, visit = 7)
+        for (connected in listOf(false, true)) {
+            val next = open(draft.withRequestsConnectionIsAvailable(connected))
+            next.send(Action.DraftActivityVisible(draft.taskIdentity, true)) {
+                it.copy(draftActivityHeader = draft.taskIdentity, draftActivity = activity.copy(identity = draft.taskIdentity))
+            }
+            next.send(Action.DraftActivityVisible(draft.taskIdentity, false)) { it.copy(draftActivityHeader = null) }
+            next.finish()
+        }
+        assertEquals(1, reads.value)
+        val other = draft.copy(server = server.copy(url = "http://localhost:10")).withRequestsConnectionIsAvailable(false)
+        val separate = open(other)
+        separate.send(Action.DraftActivityVisible(other.taskIdentity, true)) { it.copy(draftActivityHeader = other.taskIdentity) }
+        assertNull(separate.state.draftActivity)
+        separate.finish()
+    }
+
+    @Test fun draftActivityKeepsTheLastSuccessOnFailureAndAcceptsAnEmptyRefresh() = draftTest { h ->
+        val state = h.draft().copy(isVisible = true)
+        val id = state.taskIdentity
+        val now = Instant.parse("2026-12-29T04:00:00Z")
+        val clock = TestClock()
+        val reads = LockIsolated(0)
+        val store = h.store(state) {
+            this[Clock] = clock
+            this[DateClient] = DateClient { now.plusSeconds(clock.now().inWholeSeconds) }
+            this[OpenCodeClient] = this[OpenCodeClient].copy(sessionActivity = { _, _ ->
+                reads.increment()
+                when (reads.value) {
+                    1 -> mapOf("2026-12-28" to 5)
+                    2 -> throw OpenCodeClientError(message = "Unavailable")
+                    else -> emptyMap()
+                }
+            })
+        }
+        val initial = DraftActivity(id, now.atZone(ZoneId.systemDefault()).toOffsetDateTime(), mapOf("2026-12-28" to 5))
+        store.send(Action.DraftActivityVisible(id, true)) { it.copy(draftActivityHeader = id) }
+        store.receive(Action.DraftActivityChanged(initial)) { it.copy(draftActivity = initial) }
+        clock.advance(300.seconds)
+        store.receive(Action.DraftActivityChanged(initial.copy(at = initial.at.plusMinutes(5), steps = null)))
+        assertEquals(initial, store.state.draftActivity)
+        clock.advance(300.seconds)
+        val empty = initial.copy(at = initial.at.plusMinutes(10), steps = emptyMap())
+        store.receive(Action.DraftActivityChanged(empty)) { it.copy(draftActivity = empty) }
+        store.send(Action.DraftActivityVisible(id, false)) { it.copy(draftActivityHeader = null) }
+        store.finish()
+
+        val next = h.store(state) {
+            this[Clock] = TestClock()
+            this[DateClient] = DateClient { now.plusSeconds(86400) }
+            this[OpenCodeClient] = this[OpenCodeClient].copy(sessionActivity = { _, _ ->
+                reads.increment()
+                awaitCancellation()
+            })
+        }
+        next.send(Action.DraftActivityVisible(id, true)) { it.copy(draftActivityHeader = id, draftActivity = empty) }
+        assertEquals(4, reads.value)
+        next.send(Action.DraftActivityVisible(id, false)) { it.copy(draftActivityHeader = null) }
+        next.finish()
+    }
+
+    @Test fun draftActivityRejectsOutOfRangeDaysWithoutLosingTheSavedCalendar() = draftTest { h ->
+        val state = h.draft().copy(isVisible = true)
+        val id = state.taskIdentity
+        val current = DraftActivity(id, OffsetDateTime.parse("2026-12-29T23:00+08:00"), mapOf("2026-12-28" to 5))
+        val store = h.store(state.copy(draftActivityHeader = id))
+        store.send(Action.DraftActivityChanged(current)) { it.copy(draftActivity = current) }
+        for (date in listOf("2025-12-30", "2026-12-30")) {
+            store.send(Action.DraftActivityChanged(current.copy(steps = mapOf(date to 10))))
+        }
+        store.finish()
+        val offline = h.store(state.withRequestsConnectionIsAvailable(false))
+        offline.send(Action.DraftActivityVisible(id, true)) { it.copy(draftActivityHeader = id, draftActivity = current) }
+        offline.finish()
+    }
+
+    @Test fun mountedDraftRefreshesAtLocalMidnight() = draftTest { h ->
+        val state = h.draft().copy(isVisible = true)
+        val id = state.taskIdentity
+        val midnight = LocalDate.parse("2026-12-30").atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime()
+        val clock = TestClock()
+        val reads = LockIsolated(0)
+        val store = h.store(state) {
+            this[Clock] = clock
+            this[DateClient] = DateClient { midnight.toInstant().plusSeconds(clock.now().inWholeSeconds - 60) }
+            this[OpenCodeClient] = this[OpenCodeClient].copy(sessionActivity = { _, _ ->
+                reads.increment()
+                mapOf("2026-12-29" to 5)
+            })
+        }
+        val last = DraftActivity(id, midnight.minusMinutes(1), mapOf("2026-12-29" to 5))
+        store.send(Action.DraftActivityVisible(id, true)) { it.copy(draftActivityHeader = id) }
+        store.receive(Action.DraftActivityChanged(last)) { it.copy(draftActivity = last) }
+        clock.advance(60.seconds)
+        assertEquals(2, reads.value)
+        val next = last.copy(at = midnight)
+        store.receive(Action.DraftActivityChanged(next)) { it.copy(draftActivity = next) }
+        store.send(Action.DraftActivityVisible(id, false)) { it.copy(draftActivityHeader = null) }
+        store.finish()
+    }
+
+    @Test fun draftActivityCancelsAnInFlightReadOnDisconnectOrBackground() = draftTest { h ->
+        for (stop in listOf(Action.RequestsConnectionChanged(false), Action.SceneEnteredBackground)) {
+            val state = h.draft().copy(isVisible = true)
+            val reads = LockIsolated(0)
+            val cancelled = LockIsolated(0)
+            val store = h.store(state) {
+                this[OpenCodeClient] = this[OpenCodeClient].copy(sessionActivity = { _, _ ->
+                    reads.increment()
+                    try {
+                        awaitCancellation()
+                    } finally {
+                        cancelled.increment()
+                    }
+                })
+            }
+            store.send(Action.DraftActivityVisible(state.taskIdentity, true)) { it.copy(draftActivityHeader = state.taskIdentity) }
+            assertEquals(1, reads.value)
+            store.send(stop) {
+                if (stop == Action.SceneEnteredBackground) it.copy(isBackgrounded = true)
+                else it.withRequestsConnectionIsAvailable(false).withRequestFailureAwaitingReconnect(true)
+            }
+            assertEquals(1, cancelled.value)
+            store.send(Action.DraftActivityVisible(state.taskIdentity, true))
+            assertEquals(1, reads.value)
+            store.finish()
+        }
+    }
+
+    @Test fun draftActivityResumesAfterReconnectWithoutRemountingTheHeader() = draftTest { h ->
+        val state = h.draft().copy(isVisible = true)
+        val now = Instant.parse("2026-12-29T04:00:00Z")
+        val reads = LockIsolated(0)
+        val store = h.store(state) {
+            this[Clock] = TestClock()
+            this[DateClient] = DateClient { now }
+            this[OpenCodeClient] = this[OpenCodeClient].copy(sessionActivity = { _, _ ->
+                reads.increment()
+                if (reads.value == 1) awaitCancellation()
+                mapOf("2026-12-28" to 7)
+            })
+        }
+        store.send(Action.DraftActivityVisible(state.taskIdentity, true)) { it.copy(draftActivityHeader = state.taskIdentity) }
+        store.send(Action.RequestsConnectionChanged(false)) {
+            it.withRequestsConnectionIsAvailable(false).withRequestFailureAwaitingReconnect(true)
+        }
+        store.send(Action.RequestsConnectionChanged(true)) { it.withRequestsConnectionIsAvailable(true) }
+        assertEquals(2, reads.value)
+        val restored = DraftActivity(state.taskIdentity, now.atZone(ZoneId.systemDefault()).toOffsetDateTime(), mapOf("2026-12-28" to 7))
+        store.receive(Action.DraftActivityChanged(restored)) { it.copy(draftActivity = restored) }
+        store.send(Action.DraftActivityVisible(state.taskIdentity, false)) { it.copy(draftActivityHeader = null) }
+        store.send(Action.RequestsConnectionChanged(false)) { it.withRequestsConnectionIsAvailable(false) }
+        store.send(Action.RequestsConnectionChanged(true)) { it.withRequestsConnectionIsAvailable(true) }
+        assertEquals(2, reads.value)
+        store.finish()
     }
 
     // region Recent projects

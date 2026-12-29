@@ -14,6 +14,9 @@ import ai.opencode.server.retry.NetworkRetry
 import ai.opencode.server.retry.RequestIdempotency
 import ai.opencode.server.retry.RetryPolicy
 import ai.opencode.server.retry.withRetryPolicy
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -80,6 +83,28 @@ internal suspend fun requestInterrupt(server: OpenCodeServer, sessionID: String)
 
 internal suspend fun requestSearchSessions(server: OpenCodeServer, query: String, limit: Int): List<OpenCodeSession> =
     requestRootSessions(server, search = query, includeEmptySearch = true, limit = limit)
+
+@Serializable private data class SessionStatsPayload(val activity: List<Day>) {
+    @Serializable data class Day(val date: String, val steps: Int) {
+        init {
+            require(steps >= 0 && date.length == 10)
+            LocalDate.parse(date)
+        }
+    }
+}
+
+internal suspend fun requestSessionActivity(server: OpenCodeServer, from: OffsetDateTime): Map<String, Int> {
+    val stats = request<DataPayload<SessionStatsPayload>>(
+        "/api/experimental/session/stats",
+        query = listOf(
+            "tools" to "none",
+            "from" to from.toInstant().toEpochMilli().toString(),
+            "timezone" to if (from.offset == ZoneOffset.UTC) "+00:00" else from.offset.id,
+        ),
+        server = server,
+    )
+    return stats.data.activity.associate { it.date to it.steps }
+}
 
 /**
  * The drawer's search and its older pages. A cursor carries the filters of the read it came

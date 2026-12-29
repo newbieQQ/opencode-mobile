@@ -7,11 +7,13 @@ import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.TestStore
 import ai.opencode.core.testing.TestIsolationRule
 import ai.opencode.feature.drawer.HomeFeature
+import ai.opencode.server.CachedDraftActivity
 import ai.opencode.server.OpenCodeClient
 import ai.opencode.server.OpenCodeClientError
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.ServerSharedKeys
 import ai.opencode.server.model.OpenCodeHomeSnapshot
+import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -252,15 +254,20 @@ class ServerSwitchingTests {
         val studio = OpenCodeServer(url = "http://10.0.0.4:4096", username = "opencode", password = "b")
         val state = connected(laptop)
         saveAll(listOf(laptop, studio))
+        val activity = shared.run { shared(ServerSharedKeys.cachedDraftActivity) }
+        val snapshot = CachedDraftActivity(Instant.EPOCH, 0, mapOf("1970-01-01" to 13))
+        activity.set(mapOf(laptop.persistenceID to snapshot, studio.persistenceID to snapshot))
         val store = store(state)
         store.exhaustive = false
 
         store.send(delegate(HomeFeature.DelegateAction.ServerRemovalConfirmed(studio)))
         assertEquals(listOf(laptop), savedServers)
+        assertEquals(mapOf(laptop.persistenceID to snapshot), activity.value)
         assertEquals(laptop, store.state.home?.server)
 
         store.send(delegate(HomeFeature.DelegateAction.ServerRemovalConfirmed(laptop)))
         assertTrue(savedServers.isEmpty())
+        assertTrue(activity.value.isEmpty())
         assertNull(savedServer)
         assertNull(store.state.home)
         assertEquals(AppFeature.State.Connection.Picking, store.state.connection)

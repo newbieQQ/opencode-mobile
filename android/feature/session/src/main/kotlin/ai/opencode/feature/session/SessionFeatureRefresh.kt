@@ -143,7 +143,7 @@ private fun stopWatchdog(state: SessionFeature.State): Reduced<SessionFeature.St
 }
 
 /**
- * Stops every timed read of the server: the pending-work polls and the watchdog. Requests that
+ * Stops timed reads for pending work and the watchdog. Requests that
  * answer the person (replies, sends) carry on.
  */
 internal fun quietServerPolling(state: SessionFeature.State): Reduced<SessionFeature.State, Action> {

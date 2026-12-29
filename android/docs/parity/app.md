@@ -4,6 +4,8 @@ Module: `:app`. iOS folder: `OpenCode/App/`. 12 files, 3,858 lines.
 
 Status values: `todo`, `partial: <what is missing>`, `done`, `n/a: <reason and what it maps to>`.
 
+In MYOC Android, `AppFeatureServers.kt` removes the Islands activity snapshot in `forgetIdentity` when the saved server is deleted or its identity changes. Other servers keep their own counts.
+
 | iOS file | Lines | Kotlin file(s) | Status | Notes |
 | --- | ---: | --- | --- | --- |
 | App icon and connection wordmark | — | `app/src/main/res`, `AppView.kt` | done | MYOC uses a blue mark on white for the adaptive launcher and system splash. Android supplies the outer mask and themed tint. Debug builds use the inverse icon. The connection screen selects the MYOC wordmark for the active app theme. |

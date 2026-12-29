@@ -6,6 +6,10 @@ iOS folder: `OpenCode/Server/`, plus the server-facing Core files `ServerID.swif
 extensions at the bottom of `AppLog.swift`. Paths below are relative to
 `server/src/main/kotlin/ai/opencode/server/`.
 
+MYOC Android adds `OpenCodeClient.sessionActivity` in `live/LiveSessions.kt` for the Islands draft. Like the desktop client it reads `GET /api/experimental/session/stats` with `tools=none`, the range start in Unix milliseconds and the current numeric UTC offset. It omits project and location filters and consumes only `data.activity` (date and model call count). A server without this endpoint can still create sessions.
+
+`ServerSharedKeys.cachedDraftActivity` stores `CachedDraftActivity` in `filesDir/support/draft-activity.json` for the eight most recently refreshed server identities. Each snapshot contains up to 52 weeks of daily counts, the observation time and the UTC offset. The file uses the shared store’s asynchronous writer.
+
 Status values: `todo`, `partial: <what is missing>`, `done`, `n/a: <reason and what it maps to>`.
 
 ## OpenCode/Server
