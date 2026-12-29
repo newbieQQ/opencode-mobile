@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Ulkonäkö</string>
-    <string name="settings_appearance_mode_header">Tila</string>
+    <string name="settings_appearance_mode_header">Käyttöliittymän tila</string>
+    <string name="settings_appearance_scheme_header">Väritila</string>
     <string name="settings_appearance_theme">Teema</string>
 
     <!-- Appearance › Themes -->

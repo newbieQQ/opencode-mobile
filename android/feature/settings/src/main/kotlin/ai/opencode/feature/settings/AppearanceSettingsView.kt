@@ -6,19 +6,20 @@ import ai.opencode.core.ui.OpenCodeTopBar
 import ai.opencode.core.ui.OpenCodeTopBarBackButton
 import ai.opencode.core.ui.rememberOverscrollIfContentScrolls
 import ai.opencode.core.motion.rememberReduceMotion
-import ai.opencode.core.sharing.shared
 import ai.opencode.core.ui.AppTheme
 import ai.opencode.core.ui.AppearanceColorScheme
+import ai.opencode.core.ui.AppearanceMode
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.ui.OpenCodeSearchField
 import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.OpenCodeSpacing
 import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
 import ai.opencode.core.ui.ThemeDefinition
+import ai.opencode.core.ui.rememberAppAppearance
 import ai.opencode.core.ui.rememberThemeDefinition
-import ai.opencode.core.ui.ThemeSharedKeys
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.material3.HorizontalDivider
@@ -58,7 +59,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -102,31 +102,35 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.math.min
 
-/**
- * Settings → Appearance: System / Light / Dark mode override and a `Theme` row with a three-dot
- * palette swatch that pushes [ThemesSettingsView] (`Settings › Appearance › Themes`). Choosing a
- * theme or mode re-themes Settings in place: `OpenCodeAppTheme` at the root observes the keys,
- * and Compose cross-fades the colours.
- */
 @Composable
 fun AppearanceSettingsView(store: SettingsStore) {
-    val appTheme by remember { shared(ThemeSharedKeys.appTheme).flow }.collectAsState()
-    val scheme by remember { shared(ThemeSharedKeys.appearanceColorScheme).flow }.collectAsState()
+    val appearance = rememberAppAppearance()
+    val appTheme = appearance.theme
     val currentLanguage = rememberAppLanguage()
-    val isDark = scheme.resolveIsDark(isSystemInDarkTheme())
+    val isDark = appearance.colorScheme.resolveIsDark(isSystemInDarkTheme())
     val send = { action: HomeSettingsFeature.Action -> store.send(SettingsFeature.Action.Settings(action)) }
-    // Back from the Theme picker puts TalkBack back on the Theme row.
     val returnFocus = rememberSettingsReturnFocus(store, page = SettingsPage.Appearance)
     val modeHeader = stringResource(R.string.settings_appearance_mode_header)
+    val schemeHeader = stringResource(R.string.settings_appearance_scheme_header)
+    val segmentPadding = Modifier.padding(horizontal = OpenCodeSpacing.s12, vertical = OpenCodeSpacing.s6)
 
     SettingsPageScaffold(title = stringResource(R.string.settings_appearance_title), store = store) {
         settingsSection(key = "mode", header = modeHeader) {
             SettingsSegmentedControl(
+                options = AppearanceMode.entries,
+                selected = appearance.mode,
+                title = { it.title },
+                onSelect = { send(HomeSettingsFeature.Action.AppearanceModeChanged(it)) },
+                modifier = segmentPadding,
+            )
+        }
+        settingsSection(key = "scheme", header = schemeHeader) {
+            SettingsSegmentedControl(
                 options = AppearanceColorScheme.entries,
-                selected = scheme,
+                selected = appearance.colorScheme,
                 title = { it.title },
                 onSelect = { send(HomeSettingsFeature.Action.AppearanceColorSchemeChanged(it)) },
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                modifier = segmentPadding,
             )
         }
         settingsSection(key = "theme") {
@@ -187,9 +191,9 @@ fun AppearanceSettingsView(store: SettingsStore) {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ThemesSettingsView(store: SettingsStore) {
-    val appTheme by remember { shared(ThemeSharedKeys.appTheme).flow }.collectAsState()
-    val scheme by remember { shared(ThemeSharedKeys.appearanceColorScheme).flow }.collectAsState()
-    val isDark = scheme.resolveIsDark(isSystemInDarkTheme())
+    val appearance = rememberAppAppearance()
+    val appTheme = appearance.theme
+    val isDark = appearance.colorScheme.resolveIsDark(isSystemInDarkTheme())
     val reduceMotion = rememberReduceMotion()
     val colors = OpenCodeTheme.colors
     val canvas = rememberThemeDefinition(appTheme).variant(isDark).canvas.color

@@ -16,15 +16,12 @@ import kotlin.math.sin
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/**
- * The curated starter themes in Settings → Appearance. [System] is the default palette, not
- * Material You. Stored by raw value, so don't rename the values.
- */
+/** Colour palettes stored by raw value. */
 @Serializable
 enum class AppTheme(val rawValue: String, private val brandTitle: String?) {
     @SerialName("system") System("system", null),
     @SerialName("oc-2") OpenCode("oc-2", "OpenCode"),
-    @SerialName("islands") Islands("islands", null),
+    @SerialName("myoc") Myoc("myoc", "MYOC"),
     @SerialName("alabaster") Alabaster("alabaster", "Alabaster"),
     @SerialName("amoled") Amoled("amoled", "AMOLED"),
     @SerialName("aura") Aura("aura", "Aura"),
@@ -75,19 +72,20 @@ enum class AppTheme(val rawValue: String, private val brandTitle: String?) {
 
     val id: String get() = rawValue
 
-    val isIslands: Boolean get() = this == Islands
-
-    /** Brand names stay as they are; only System and Islands are translated. */
-    val title: String
-        get() = when (this) {
-            System -> localized(R.string.core_theme_system_title)
-            Islands -> localized(R.string.core_theme_islands_title)
-            else -> requireNotNull(brandTitle)
-        }
+    val title: String get() = brandTitle ?: localized(R.string.core_theme_system_title)
 
     companion object {
         fun fromRawValue(rawValue: String): AppTheme? = entries.firstOrNull { it.rawValue == rawValue }
     }
+}
+
+@Serializable
+enum class AppearanceMode(@StringRes private val titleRes: Int) {
+    @SerialName("native") Native(R.string.core_appearance_mode_native_title),
+    @SerialName("islands") Islands(R.string.core_appearance_mode_islands_title),
+    ;
+
+    val title: String get() = localized(titleRes)
 }
 
 /** System / Light / Dark appearance override in Settings → Appearance. */
@@ -417,7 +415,7 @@ object ThemePalette {
     fun definition(theme: AppTheme): ThemeDefinition = when (theme) {
         AppTheme.System -> system
         AppTheme.OpenCode -> BrandPalette.opencode
-        AppTheme.Islands -> BrandPalette.islands
+        AppTheme.Myoc -> BrandPalette.myoc
         AppTheme.Alabaster -> alabaster
         AppTheme.Amoled -> amoled
         AppTheme.Aura -> aura

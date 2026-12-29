@@ -60,7 +60,7 @@ val OpenCodeShapes = Shapes(
     extraLarge = RoundedCornerShape(OpenCodeRadius.sheet),
 )
 
-/** The islands theme's rounder shape scale: 6, 8, 12, 14, 20. */
+/** The rounder shape scale for Islands mode. */
 val OpenCodeIslandsShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(8.dp),

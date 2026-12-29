@@ -76,15 +76,14 @@ internal object BrandPalette {
         ),
     )
 
-    /** The dark card colour islands surfaces use instead of [ThemeVariant.userBubble]. */
-    internal val islandsDarkCardSurface = hex("#1B1C1F")
+    internal val myocDarkCardSurface = hex("#1B1C1F")
 
-    /** The dark islands selection fill, paired with white onSelection (contrast 5.28:1). */
-    internal val islandsDarkSelection = hex("#3562E0")
+    /** Paired with white onSelection for 5.28:1 contrast. */
+    internal val myocDarkSelection = hex("#3562E0")
 
-    val islands = ThemeDefinition(
-        id = AppTheme.Islands,
-        title = "Islands",
+    val myoc = ThemeDefinition(
+        id = AppTheme.Myoc,
+        title = "MYOC",
         light = ThemeVariant(
             canvas = hex("#FFFFFF"),
             canvasWeak = hex("#F7F7F7"),

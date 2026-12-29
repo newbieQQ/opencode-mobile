@@ -4,7 +4,7 @@ Module: `:feature:session`. iOS folders: `OpenCode/Session/`. 47 files, 24,329 l
 
 The Android project drawer keeps `SessionView+Header.swift` and `SessionView+Composer.swift` behavior in the native session pane. The measured title opens session details or the draft project picker. More shows the context gauge only when a fraction is available. Keyboard expansion, dictation, calls and request review keep their existing controls and insets on both phone and tablet.
 
-On tablets in docked islands mode, the main session card receives a consistent card surface through the stable upper `LocalOpenCodeColors provides cardColors` (`OpenCodeColors.withCanvas(islandCardSurface)` — `#FFFFFF` light, `#1B1C1F` dark) and a local `MaterialTheme(colorScheme = cardScheme)` inside `SessionDrawerContainer`'s `movableContentOf`, preserving the moved session's identity across Catch Up; its card background uses `cardColors.canvas`. Native mode (the other 48 themes) passes the original colour instances through unchanged.
+In docked Islands mode on tablets, the main session card uses the selected palette’s floating surface in dark appearance (`#1B1C1F` for MYOC) and its canvas in light appearance. `SessionDrawerContainer` supplies `cardColors` and `cardScheme` inside `movableContentOf` so the session keeps its identity across Catch Up. Native mode passes the original colour instances through for every palette.
 
 Status values: `todo`, `partial: <what is missing>`, `done`, `n/a: <reason and what it maps to>`. Fill in the Kotlin file(s) as you port; see [README.md](README.md).
 

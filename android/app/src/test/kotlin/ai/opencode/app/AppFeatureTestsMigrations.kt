@@ -4,6 +4,10 @@ import ai.opencode.core.sharing.SharedKey
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.testing.TestIsolationRule
+import ai.opencode.core.ui.AppTheme
+import ai.opencode.core.ui.AppearanceColorScheme
+import ai.opencode.core.ui.AppearanceMode
+import ai.opencode.core.ui.ThemeSharedKeys
 import ai.opencode.feature.transcript.SessionSeenWatermark
 import ai.opencode.feature.transcript.sessionSeenWatermarks
 import ai.opencode.server.CachedHomeSnapshot
@@ -22,6 +26,35 @@ class AppFeatureTestsMigrations {
     @get:Rule val isolation = TestIsolationRule()
 
     private val shared = AppTestShared()
+
+    @Test
+    fun legacyAppearanceSplitsOnceAtStartup() {
+        val legacy = SharedKey.appStorage("appearance-theme", "")
+        for ((raw, mode, theme) in listOf(
+            Triple(null, AppearanceMode.Islands, AppTheme.Myoc),
+            Triple("islands", AppearanceMode.Islands, AppTheme.Myoc),
+            Triple("system", AppearanceMode.Native, AppTheme.System),
+            Triple("oc-2", AppearanceMode.Native, AppTheme.OpenCode),
+            Triple("tokyonight", AppearanceMode.Native, AppTheme.TokyoNight),
+        )) {
+            val install = AppTestShared()
+            install.run {
+                if (raw != null) shared(legacy).set(raw)
+                shared(ThemeSharedKeys.appearanceColorScheme).set(AppearanceColorScheme.Dark)
+                splitLegacyAppearance(install.store)
+                assertEquals(raw, mode, shared(ThemeSharedKeys.appearanceMode).value)
+                assertEquals(raw, theme, shared(ThemeSharedKeys.appTheme).value)
+                assertEquals(AppearanceColorScheme.Dark, shared(ThemeSharedKeys.appearanceColorScheme).value)
+                assertFalse(install.store.contains(legacy))
+
+                shared(ThemeSharedKeys.appTheme).set(AppTheme.Gruvbox)
+                shared(ThemeSharedKeys.appearanceMode).set(AppearanceMode.Islands)
+                splitLegacyAppearance(install.store)
+                assertEquals(AppTheme.Gruvbox, shared(ThemeSharedKeys.appTheme).value)
+                assertEquals(AppearanceMode.Islands, shared(ThemeSharedKeys.appearanceMode).value)
+            }
+        }
+    }
 
     /** The voice orb is Wisp's alone: a saved orb style is dropped at launch. */
     @Test

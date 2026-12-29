@@ -26,8 +26,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +49,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeProviderCompat
 
+private val LocalAppearanceMode = compositionLocalOf { AppearanceMode.Native }
+
 /**
  * The app's theme: [MaterialExpressiveTheme] plus [OpenCodeColors] for colours Material has no role
  * for. At the app root use [OpenCodeAppTheme].
@@ -61,6 +63,7 @@ fun OpenCodeTheme(
     highContrast: Boolean = rememberHighContrast(),
     strongBorders: Boolean = highContrast || rememberHighContrastText(),
     reduceMotion: Boolean = rememberReduceMotion(),
+    mode: AppearanceMode = LocalAppearanceMode.current,
     content: @Composable () -> Unit,
 ) {
     val isDark = appearance.resolveIsDark(isSystemInDarkTheme())
@@ -89,11 +92,11 @@ fun OpenCodeTheme(
         }
         onDispose {}
     }
-    CompositionLocalProvider(LocalOpenCodeColors provides colors, LocalClipboard provides clipboard) {
+    CompositionLocalProvider(LocalAppearanceMode provides mode, LocalOpenCodeColors provides colors, LocalClipboard provides clipboard) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = motionScheme,
-            shapes = if (theme.isIslands) OpenCodeIslandsShapes else OpenCodeShapes,
+            shapes = if (mode == AppearanceMode.Islands) OpenCodeIslandsShapes else OpenCodeShapes,
             typography = OpenCodeTypography,
             content = content,
         )
@@ -151,7 +154,7 @@ private inline fun <T> nullIfServiceDead(read: () -> T?): T? =
 fun OpenCodeAppTheme(content: @Composable () -> Unit) {
     val appearance = rememberAppAppearance()
     SystemBarAppearance(isDark = appearance.colorScheme.resolveIsDark(isSystemInDarkTheme()))
-    OpenCodeTheme(theme = appearance.theme, appearance = appearance.colorScheme, content = content)
+    OpenCodeTheme(theme = appearance.theme, appearance = appearance.colorScheme, mode = appearance.mode, content = content)
 }
 
 /**
@@ -181,16 +184,15 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 
 /** The persisted Settings → Appearance choice. */
 @Immutable
-data class AppAppearance(val theme: AppTheme, val colorScheme: AppearanceColorScheme)
+data class AppAppearance(val theme: AppTheme, val colorScheme: AppearanceColorScheme, val mode: AppearanceMode)
 
 /** Observes [ThemeSharedKeys] (read-only; mutate from the Settings reducer). */
 @Composable
 fun rememberAppAppearance(): AppAppearance {
-    val themeShared = remember { shared(ThemeSharedKeys.appTheme) }
-    val schemeShared = remember { shared(ThemeSharedKeys.appearanceColorScheme) }
-    val theme: State<AppTheme> = themeShared.flow.collectAsState()
-    val scheme: State<AppearanceColorScheme> = schemeShared.flow.collectAsState()
-    return AppAppearance(theme.value, scheme.value)
+    val theme by remember { shared(ThemeSharedKeys.appTheme).flow }.collectAsState()
+    val scheme by remember { shared(ThemeSharedKeys.appearanceColorScheme).flow }.collectAsState()
+    val mode by remember { shared(ThemeSharedKeys.appearanceMode).flow }.collectAsState()
+    return AppAppearance(theme, scheme, mode)
 }
 
 /**
@@ -246,7 +248,7 @@ object OpenCodeTheme {
         @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme
 
     val isIslands: Boolean
-        @Composable @ReadOnlyComposable get() = colors.theme.isIslands
+        @Composable @ReadOnlyComposable get() = LocalAppearanceMode.current == AppearanceMode.Islands
 
     /** Panel corner radius: 14 dp in islands, the native panel radius otherwise. */
     val panelRadius: Dp

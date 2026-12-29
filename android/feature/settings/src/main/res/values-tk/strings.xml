@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Daş görnüşi</string>
-    <string name="settings_appearance_mode_header">Režim</string>
+    <string name="settings_appearance_mode_header">Interfeýs tertibi</string>
+    <string name="settings_appearance_scheme_header">Reňk tertibi</string>
     <string name="settings_appearance_theme">Mowzuk</string>
 
     <!-- Appearance › Themes -->

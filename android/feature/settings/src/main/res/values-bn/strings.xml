@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">চেহারা</string>
-    <string name="settings_appearance_mode_header">মোড</string>
+    <string name="settings_appearance_mode_header">ইন্টারফেস মোড</string>
+    <string name="settings_appearance_scheme_header">রঙের ধরন</string>
     <string name="settings_appearance_theme">থিম</string>
 
     <!-- Appearance › Themes -->

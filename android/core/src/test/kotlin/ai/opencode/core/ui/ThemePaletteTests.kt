@@ -6,7 +6,6 @@ import ai.opencode.core.testing.TestIsolationRule
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
@@ -28,7 +27,7 @@ class ThemePaletteTests {
     fun allCuratedThemesResolveLightAndDarkPalettes() {
         assertEquals(
             listOf(
-                "system", "oc-2", "islands", "alabaster", "amoled", "aura", "ayu", "carbonfox", "catppuccin",
+                "system", "oc-2", "myoc", "alabaster", "amoled", "aura", "ayu", "carbonfox", "catppuccin",
                 "catppuccin-frappe", "catppuccin-macchiato", "cobalt2", "cursor", "cyberdream", "dracula",
                 "dune", "eink", "espresso", "everforest", "flexoki", "github", "gruvbox", "kanagawa",
                 "lucent-orng", "material", "matrix", "mercury", "modus", "monokai", "nightowl", "nord",
@@ -119,19 +118,31 @@ class ThemePaletteTests {
     }
 
     @Test
-    fun islandsThemeIsMarkedAndIsTheDefault() {
-        assertTrue(AppTheme.Islands.isIslands)
-        assertFalse(AppTheme.OpenCode.isIslands)
-        assertFalse(AppTheme.System.isIslands)
-        assertEquals(AppTheme.Islands, ThemeSharedKeys.appTheme.default)
+    fun modeAndPaletteSurviveRestartIndependently() {
+        val bytes = InMemorySharedBytes()
+        val store = SharedStore(bytes)
+        val mode = ThemeSharedKeys.appearanceMode
+        val palette = ThemeSharedKeys.appTheme
+        store.reference(palette).set(AppTheme.TokyoNight)
+        assertEquals(AppearanceMode.Islands, SharedStore(bytes).reference(mode).value)
+        store.reference(mode).set(AppearanceMode.Native)
+        val restarted = SharedStore(bytes)
+        assertEquals(AppearanceMode.Native, restarted.reference(mode).value)
+        assertEquals(AppTheme.TokyoNight, restarted.reference(palette).value)
+        restarted.reference(palette).set(AppTheme.Myoc)
+        assertEquals(AppearanceMode.Native, SharedStore(bytes).reference(mode).value)
+        restarted.reference(mode).set(AppearanceMode.Islands)
+        assertEquals(AppTheme.Myoc, SharedStore(bytes).reference(palette).value)
+        assertEquals(AppearanceMode.Islands, SharedStore(bytes).reference(mode).value)
     }
 
     @Test
-    fun persistedThemeRawBytesSurviveRestartAndFreshStorageDefaultsToIslands() {
+    fun persistedPaletteRawBytesSurviveRestart() {
         val key = ThemeSharedKeys.appTheme
         val bytes = InMemorySharedBytes()
         for ((raw, theme) in listOf(
             "oc-2" to AppTheme.OpenCode,
+            "myoc" to AppTheme.Myoc,
             "system" to AppTheme.System,
             "tokyonight" to AppTheme.TokyoNight,
         )) {
@@ -139,16 +150,13 @@ class ThemePaletteTests {
             val restarted = SharedStore(bytes)
             assertEquals(theme, restarted.reference(key).value)
         }
-
-        val fresh = SharedStore(InMemorySharedBytes())
-        assertEquals(AppTheme.Islands, fresh.reference(key).value)
     }
 
     @Test
-    fun islandsSurfaceRolesAndSelectionContrast() {
-        val light = OpenCodeColors.resolve(AppTheme.Islands, isDark = false)
-        val dark = OpenCodeColors.resolve(AppTheme.Islands, isDark = true)
-        val darkHighContrast = OpenCodeColors.resolve(AppTheme.Islands, isDark = true, highContrast = true)
+    fun myocSurfaceRolesAndSelectionContrast() {
+        val light = OpenCodeColors.resolve(AppTheme.Myoc, isDark = false)
+        val dark = OpenCodeColors.resolve(AppTheme.Myoc, isDark = true)
+        val darkHighContrast = OpenCodeColors.resolve(AppTheme.Myoc, isDark = true, highContrast = true)
 
         assertEquals(0xFFF7F7F7.toInt(), light.groupedCanvas.toArgb())
         assertEquals(0xFFFFFFFF.toInt(), light.groupedCard.toArgb())
@@ -170,7 +178,7 @@ class ThemePaletteTests {
 
         for ((mode, colors) in listOf("light" to light, "dark" to dark)) {
             val contrast = contrastRatio(colors.selection, colors.onSelection)
-            assertTrue("Islands ($mode) selection/onSelection contrast $contrast is below 4.5:1", contrast >= 4.5)
+            assertTrue("MYOC ($mode) selection/onSelection contrast $contrast is below 4.5:1", contrast >= 4.5)
         }
 
         val darkCard = Color(0xFF1B1C1F)
@@ -185,19 +193,19 @@ class ThemePaletteTests {
             for ((label, foreground) in listOf("accent" to colors.accent, "primary" to primary)) {
                 for ((surfaceName, surface) in listOf("card" to card, "floating" to darkFloating, "canvas" to darkCanvas)) {
                     val contrast = contrastRatio(foreground, surface)
-                    assertTrue("Islands ($mode) $label/$surfaceName contrast $contrast is below 4.5:1", contrast >= 4.5)
+                    assertTrue("MYOC ($mode) $label/$surfaceName contrast $contrast is below 4.5:1", contrast >= 4.5)
                 }
             }
             for ((surfaceName, surface) in listOf("card" to card, "floating" to darkFloating)) {
                 val contrast = contrastRatio(colors.tertiaryText, surface)
-                assertTrue("Islands ($mode) tertiaryText/$surfaceName contrast $contrast is below 4.5:1", contrast >= 4.5)
+                assertTrue("MYOC ($mode) tertiaryText/$surfaceName contrast $contrast is below 4.5:1", contrast >= 4.5)
             }
         }
     }
 
     @Test
     fun withCanvasReplacesOnlyCanvasAndPreservesResolver() {
-        val colors = OpenCodeColors.resolve(AppTheme.Islands, isDark = true)
+        val colors = OpenCodeColors.resolve(AppTheme.Myoc, isDark = true)
         assertSame(colors, colors.withCanvas(colors.canvas))
 
         val replacement = Color(0xFF202124)

@@ -53,7 +53,7 @@ internal fun HomeFeature.builtBody(): Reducer<State, Action> {
     val full = fullBody()
     val sessions = detailSessionsCore()
     return Reducer { state, action ->
-        val crossesThemeBoundary = action.crossesIslandsThemeBoundary(settingsShown = state.settings != null)
+        val modeChanged = action.changesAppearanceMode(settingsShown = state.settings != null)
         val isFast = isFastStreamAction(state, action)
         var reduced = if (isFast) sessions.reduce(state, action) else full.reduce(state, action)
         // The fast path skips the watches below it, the followed run's too.
@@ -62,7 +62,7 @@ internal fun HomeFeature.builtBody(): Reducer<State, Action> {
             reduced = Reduced(synced.state, Effect.merge(reduced.effect, synced.effect))
         }
         var s = reduced.state
-        if (crossesThemeBoundary) s = s.clearingDrawerProject()
+        if (modeChanged) s = s.clearingDrawerProject()
         // The Catch Up preview's revision bumps when its inputs change for the same session.
         val oldSlice = state.catchUpPreviewSlice
         val newSlice = s.catchUpPreviewSlice

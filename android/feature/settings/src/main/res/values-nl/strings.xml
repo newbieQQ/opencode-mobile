@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Uiterlijk</string>
-    <string name="settings_appearance_mode_header">Modus</string>
+    <string name="settings_appearance_mode_header">Interfacemodus</string>
+    <string name="settings_appearance_scheme_header">Kleurmodus</string>
     <string name="settings_appearance_theme">Thema</string>
 
     <!-- Appearance › Themes -->

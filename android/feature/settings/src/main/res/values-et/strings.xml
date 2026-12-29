@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Välimus</string>
-    <string name="settings_appearance_mode_header">Režiim</string>
+    <string name="settings_appearance_mode_header">Kasutajaliidese režiim</string>
+    <string name="settings_appearance_scheme_header">Värvirežiim</string>
     <string name="settings_appearance_theme">Teema</string>
 
     <!-- Appearance › Themes -->

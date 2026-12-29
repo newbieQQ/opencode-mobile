@@ -13,6 +13,7 @@ import ai.opencode.core.haptics.HapticsClient
 import ai.opencode.core.log.AppLog
 import ai.opencode.core.sharing.ExperimentalFeature
 import ai.opencode.core.sharing.shared
+import ai.opencode.core.ui.AppearanceMode
 import ai.opencode.core.ui.ThemeSharedKeys
 import ai.opencode.core.store.Effect
 import ai.opencode.core.store.Reduced
@@ -146,7 +147,7 @@ internal fun HomeFeature.reduceDrawer(state: State, action: Action): HomeReduced
         Action.NewSessionTapped -> {
             // A draft is local; the server is only needed on first send. Only a confirmed outage blocks it.
             if (state.connectionStatus == HomeConnectionFeature.State.ConnectionStatus.disconnected) return Reduced(state)
-            val listsOwnProject = !shared(ThemeSharedKeys.appTheme).value.isIslands &&
+            val listsOwnProject = shared(ThemeSharedKeys.appearanceMode).value == AppearanceMode.Native &&
                 dependency(ExperimentalFeatures)(ExperimentalFeature.sessionList) && state.drawerProjectServer == null
             val project = if (listsOwnProject) state.drawerProject else null
             return Reduced(state.leavingCatchUp().openingDraft(directory = project?.directory, reason = "you tapped New Session"))

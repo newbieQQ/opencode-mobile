@@ -127,18 +127,18 @@ internal fun reducePreferences(state: State, action: HomeSettingsFeature.Action)
     }
 }
 
-/** True when this action changes the persisted theme across the native/islands mode boundary. */
-internal fun HomeFeature.Action.crossesIslandsThemeBoundary(settingsShown: Boolean): Boolean {
-    val newTheme = when (this) {
-        is HomeFeature.Action.Settings -> (action as? HomeSettingsFeature.Action.AppThemeChanged)?.theme
+internal fun HomeFeature.Action.changesAppearanceMode(settingsShown: Boolean): Boolean {
+    val preference = when (this) {
+        is HomeFeature.Action.Settings -> action
         is HomeFeature.Action.SettingsScreen -> {
             if (!settingsShown) return false
             val presented = (action as? PresentationAction.Presented)?.action
-            ((presented as? SettingsFeature.Action.Settings)?.action as? HomeSettingsFeature.Action.AppThemeChanged)?.theme
+            (presented as? SettingsFeature.Action.Settings)?.action
         }
-        else -> null
-    } ?: return false
-    return shared(ThemeSharedKeys.appTheme).value.isIslands != newTheme.isIslands
+        else -> return false
+    }
+    return preference is HomeSettingsFeature.Action.AppearanceModeChanged &&
+        preference.mode != shared(ThemeSharedKeys.appearanceMode).value
 }
 
 /** Drops a single-project scope that belongs to the other drawer mode. */

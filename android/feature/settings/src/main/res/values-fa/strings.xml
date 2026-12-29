@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">ظاهر</string>
-    <string name="settings_appearance_mode_header">حالت</string>
+    <string name="settings_appearance_mode_header">حالت رابط کاربری</string>
+    <string name="settings_appearance_scheme_header">حالت رنگ</string>
     <string name="settings_appearance_theme">تم</string>
 
     <!-- Appearance › Themes -->

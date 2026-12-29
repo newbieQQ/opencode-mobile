@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Izskats</string>
-    <string name="settings_appearance_mode_header">Režīms</string>
+    <string name="settings_appearance_mode_header">Saskarnes režīms</string>
+    <string name="settings_appearance_scheme_header">Krāsu režīms</string>
     <string name="settings_appearance_theme">Tēma</string>
 
     <!-- Appearance › Themes -->

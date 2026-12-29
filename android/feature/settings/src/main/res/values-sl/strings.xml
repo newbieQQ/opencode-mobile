@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Videz</string>
-    <string name="settings_appearance_mode_header">Način</string>
+    <string name="settings_appearance_mode_header">Način vmesnika</string>
+    <string name="settings_appearance_scheme_header">Barvni način</string>
     <string name="settings_appearance_theme">Tema</string>
 
     <!-- Appearance › Themes -->

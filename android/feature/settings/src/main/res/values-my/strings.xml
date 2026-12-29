@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">အသွင်အပြင်</string>
-    <string name="settings_appearance_mode_header">မုဒ်</string>
+    <string name="settings_appearance_mode_header">အင်တာဖေ့စ်မုဒ်</string>
+    <string name="settings_appearance_scheme_header">အရောင်မုဒ်</string>
     <string name="settings_appearance_theme">အပြင်အဆင်</string>
 
     <!-- Appearance › Themes -->

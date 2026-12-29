@@ -169,7 +169,7 @@ class OpenCodeColors(
                 canvas = v.canvas.color,
                 groupedCanvas = (if (isDark) v.canvas else v.canvasWeak).color,
                 groupedCard = when {
-                    theme == AppTheme.Islands && isDark && !highContrast -> BrandPalette.islandsDarkCardSurface
+                    theme == AppTheme.Myoc && isDark && !highContrast -> BrandPalette.myocDarkCardSurface
                     !isDark -> v.canvas
                     !system && highContrast -> v.surfaceStrong
                     else -> v.userBubble
@@ -190,15 +190,14 @@ class OpenCodeColors(
                 signal = v.link.color,
                 selection = when {
                     theme == AppTheme.OpenCode -> DesktopAccent.bgAccent
-                    theme == AppTheme.Islands -> if (isDark) BrandPalette.islandsDarkSelection.color else v.accent.color
+                    theme == AppTheme.Myoc && isDark -> BrandPalette.myocDarkSelection.color
                     system -> v.link.color
                     else -> v.accent.color
                 },
-                onSelection = if (theme == AppTheme.OpenCode || theme == AppTheme.Islands || system) Color.White else v.accent.highContrastForeground.color,
+                onSelection = if (theme == AppTheme.OpenCode || theme == AppTheme.Myoc || system) Color.White else v.accent.highContrastForeground.color,
                 focusRing = when {
                     theme == AppTheme.OpenCode -> DesktopAccent.borderFocus
-                    theme == AppTheme.Islands -> v.link.color
-                    system -> v.link.color
+                    theme == AppTheme.Myoc || system -> v.link.color
                     else -> v.accent.color
                 },
                 rowDivider = when {
@@ -265,7 +264,7 @@ fun OpenCodeColors.toColorScheme(): ColorScheme {
     val container = v.canvasWeak.mixedInOklab(v.userBubble, 0.5)
     // Desktop floating surfaces (sheets, menus, popovers): white in light, a step up in dark.
     val floatingSurface = when {
-        theme == AppTheme.Islands && isDark -> BrandPalette.islandsDarkCardSurface
+        theme == AppTheme.Myoc && isDark -> BrandPalette.myocDarkCardSurface
         isDark -> v.darkFloatingFill()
         else -> canvas
     }

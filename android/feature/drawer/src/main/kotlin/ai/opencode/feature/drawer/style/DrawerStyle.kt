@@ -597,7 +597,7 @@ internal val LocalDockedIslandDrawer = compositionLocalOf { false }
 val OpenCodeColors.drawerCanvas: Color
     @Composable @ReadOnlyComposable
     get() = when {
-        LocalDockedIslandDrawer.current && theme.isIslands -> OpenCodeSurfaces.color
+        LocalDockedIslandDrawer.current -> OpenCodeSurfaces.color
         theme == AppTheme.System -> canvas
         else -> variant.canvasWeak.color
     }

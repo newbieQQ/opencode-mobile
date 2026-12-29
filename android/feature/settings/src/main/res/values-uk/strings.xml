@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Зовнішній вигляд</string>
-    <string name="settings_appearance_mode_header">Режим</string>
+    <string name="settings_appearance_mode_header">Режим інтерфейсу</string>
+    <string name="settings_appearance_scheme_header">Режим кольорів</string>
     <string name="settings_appearance_theme">Тема</string>
 
     <!-- Appearance › Themes -->

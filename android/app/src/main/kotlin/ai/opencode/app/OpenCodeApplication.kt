@@ -5,6 +5,7 @@ import ai.opencode.core.dependencies.DependencyValues
 import ai.opencode.core.haptics.AudioSessionHaptics
 import ai.opencode.core.log.AppLog
 import ai.opencode.core.scene.ActiveScene
+import ai.opencode.core.sharing.SharedStore
 import ai.opencode.devtools.DevTools
 import ai.opencode.feature.media.AgentImageSizeCache
 import ai.opencode.feature.media.MediaReferenceClient
@@ -117,6 +118,7 @@ class OpenCodeApplication : Application(), Configuration.Provider {
         ActiveScene.install(this)
         if (BuildConfig.DEBUG) AppLog.minimumPriority = Log.DEBUG
         DevTools.install()
+        splitLegacyAppearance(dependency(SharedStore))
         // Voice's admitted sends, log uploads, diagnostics sinks and screen hold (installed
         // before anything resolves their keys).
         AppDependencies.install(this)

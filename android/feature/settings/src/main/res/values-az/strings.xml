@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Görünüş</string>
-    <string name="settings_appearance_mode_header">Rejim</string>
+    <string name="settings_appearance_mode_header">İnterfeys rejimi</string>
+    <string name="settings_appearance_scheme_header">Rəng sxemi</string>
     <string name="settings_appearance_theme">Mövzu</string>
 
     <!-- Appearance › Themes -->

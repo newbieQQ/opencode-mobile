@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">دِکھ</string>
-    <string name="settings_appearance_mode_header">موڈ</string>
+    <string name="settings_appearance_mode_header">انٹرفیس موڈ</string>
+    <string name="settings_appearance_scheme_header">رنگاں دی سکیم</string>
     <string name="settings_appearance_theme">تھیم</string>
 
     <!-- Appearance › Themes -->

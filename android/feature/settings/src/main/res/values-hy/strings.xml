@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Արտաքին տեսք</string>
-    <string name="settings_appearance_mode_header">Ռեժիմ</string>
+    <string name="settings_appearance_mode_header">Միջերեսի ռեժիմ</string>
+    <string name="settings_appearance_scheme_header">Գունային ռեժիմ</string>
     <string name="settings_appearance_theme">Թեմա</string>
 
     <!-- Appearance › Themes -->

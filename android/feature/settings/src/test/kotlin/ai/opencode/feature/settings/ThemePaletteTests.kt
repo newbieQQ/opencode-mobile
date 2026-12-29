@@ -11,6 +11,7 @@ import ai.opencode.core.strings.StringsClient
 import ai.opencode.core.testing.TestIsolationRule
 import ai.opencode.core.ui.AppTheme
 import ai.opencode.core.ui.AppearanceColorScheme
+import ai.opencode.core.ui.AppearanceMode
 import ai.opencode.core.ui.ThemeSharedKeys
 import ai.opencode.server.OpenCodeServer
 import kotlinx.coroutines.test.runTest
@@ -49,7 +50,7 @@ class ThemePaletteTests {
         assertEquals(AppearanceColorScheme.Dark, shared.get(ThemeSharedKeys.appearanceColorScheme))
         assertEquals(listOf("selection", "selection"), recordedHaptics.value)
 
-        // Sending the same mode is a quiet no-op.
+        // Sending the same color scheme is a quiet no-op.
         store.send(HomeSettingsFeature.Action.AppearanceColorSchemeChanged(AppearanceColorScheme.Dark))
         assertEquals(listOf("selection", "selection"), recordedHaptics.value)
 
@@ -78,9 +79,10 @@ class ThemePaletteTests {
         assertEquals(emptyList<AppTheme>(), themesMatching("no such theme"))
     }
 
-    @Test fun freshStorageDefaultsToIslandsThemeAndSystemAppearance() {
+    @Test fun freshStorageDefaultsToIslandsModeWithMyocColorsAndSystemAppearance() {
         val shared = SettingsTestShared()
-        assertEquals(AppTheme.Islands, shared.get(ThemeSharedKeys.appTheme))
+        assertEquals(AppearanceMode.Islands, shared.get(ThemeSharedKeys.appearanceMode))
+        assertEquals(AppTheme.Myoc, shared.get(ThemeSharedKeys.appTheme))
         assertEquals(AppearanceColorScheme.System, shared.get(ThemeSharedKeys.appearanceColorScheme))
     }
 
@@ -106,7 +108,7 @@ class ThemePaletteTests {
         }
     }
 
-    @Test fun choosingIslandsFromAnotherThemePersistsAndPlaysSelection() = runTest {
+    @Test fun changingModePreservesPaletteAndBrightnessAndOnlyPlaysSelectionOnChange() = runTest {
         val recordedHaptics = HapticsRecorder()
         val shared = SettingsTestShared()
         val server = OpenCodeServer(url = "http://localhost:9", username = "", password = "")
@@ -114,31 +116,45 @@ class ThemePaletteTests {
             this[SharedStore] = shared.store
             this[HapticsClient] = recordedHaptics.client
         }
-        shared.set(ThemeSharedKeys.appTheme, AppTheme.OpenCode)
-
-        store.send(HomeSettingsFeature.Action.AppThemeChanged(AppTheme.Islands))
-        assertEquals(AppTheme.Islands, shared.get(ThemeSharedKeys.appTheme))
+        shared.set(ThemeSharedKeys.appTheme, AppTheme.TokyoNight)
+        shared.set(ThemeSharedKeys.appearanceColorScheme, AppearanceColorScheme.Dark)
+        store.send(HomeSettingsFeature.Action.AppearanceModeChanged(AppearanceMode.Native))
+        store.send(HomeSettingsFeature.Action.AppearanceModeChanged(AppearanceMode.Native))
+        assertEquals(AppearanceMode.Native, shared.get(ThemeSharedKeys.appearanceMode))
+        assertEquals(AppTheme.TokyoNight, shared.get(ThemeSharedKeys.appTheme))
+        assertEquals(AppearanceColorScheme.Dark, shared.get(ThemeSharedKeys.appearanceColorScheme))
         assertEquals(listOf("selection"), recordedHaptics.value)
+
+        store.send(HomeSettingsFeature.Action.AppThemeChanged(AppTheme.Myoc))
+        store.send(HomeSettingsFeature.Action.AppearanceColorSchemeChanged(AppearanceColorScheme.Light))
+        assertEquals(AppearanceMode.Native, shared.get(ThemeSharedKeys.appearanceMode))
+        store.send(HomeSettingsFeature.Action.AppearanceModeChanged(AppearanceMode.Islands))
+        store.send(HomeSettingsFeature.Action.AppThemeChanged(AppTheme.System))
+        assertEquals(AppearanceMode.Islands, shared.get(ThemeSharedKeys.appearanceMode))
+        assertEquals(AppTheme.System, shared.get(ThemeSharedKeys.appTheme))
+        assertEquals(AppearanceColorScheme.Light, shared.get(ThemeSharedKeys.appearanceColorScheme))
         store.finish()
     }
 
-    @Test fun themesMatchingFindsIslandsByIdAndLocalizedTitle() {
-        assertEquals(listOf(AppTheme.Islands), themesMatching("islands"))
+    @Test fun modeNamesAreExcludedFromThemeSearch() {
+        assertEquals(listOf(AppTheme.Myoc), themesMatching("MYOC"))
+        assertTrue(themesMatching("islands").isEmpty())
+        assertTrue(themesMatching("native").isEmpty())
         for (title in listOf("孤岛", "孤島")) {
             val strings = StringsClient(
                 string = { id, _ ->
                     when (id) {
-                        CoreR.string.core_theme_islands_title -> title
+                        CoreR.string.core_appearance_mode_islands_title -> title
                         CoreR.string.core_theme_system_title -> "System"
                         else -> ""
                     }
                 },
                 plural = { _, _, _ -> "" },
             )
-            assertEquals(
-                listOf(AppTheme.Islands),
-                withDependencies({ this[StringsClient] = strings }) { themesMatching(title) },
-            )
+            withDependencies({ this[StringsClient] = strings }) {
+                assertEquals(title, AppearanceMode.Islands.title)
+                assertTrue(themesMatching(title).isEmpty())
+            }
         }
     }
 }

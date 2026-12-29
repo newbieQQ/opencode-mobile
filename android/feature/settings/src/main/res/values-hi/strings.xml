@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">उपस्थिति</string>
-    <string name="settings_appearance_mode_header">मोड</string>
+    <string name="settings_appearance_mode_header">इंटरफ़ेस मोड</string>
+    <string name="settings_appearance_scheme_header">रंग मोड</string>
     <string name="settings_appearance_theme">थीम</string>
 
     <!-- Appearance › Themes -->

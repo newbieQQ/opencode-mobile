@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">外观</string>
-    <string name="settings_appearance_mode_header">模式</string>
+    <string name="settings_appearance_mode_header">界面模式</string>
+    <string name="settings_appearance_scheme_header">明暗</string>
     <string name="settings_appearance_theme">主题</string>
 
     <!-- Appearance › Themes -->

@@ -9,6 +9,9 @@ import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.SharedStore
 import ai.opencode.core.sharing.adoptNewExperimentsIntoAll
 import ai.opencode.core.sharing.installHistory
+import ai.opencode.core.ui.AppTheme
+import ai.opencode.core.ui.AppearanceMode
+import ai.opencode.core.ui.ThemeSharedKeys
 import ai.opencode.feature.settings.whatsnew.WhatsNewEntry
 import ai.opencode.feature.settings.whatsnew.WhatsNewFeature
 import ai.opencode.feature.settings.whatsnew.all
@@ -56,6 +59,18 @@ private fun recordInstallHistory(store: SharedStore, savedServers: List<OpenCode
 /** Runs in [AppFeature.State.initial], before Home restores the saved server. */
 internal fun migrateBeforeRestore() {
     retireNewMessagesDivider(dependency(SharedStore))
+}
+
+internal fun splitLegacyAppearance(store: SharedStore) {
+    val legacy = SharedKey.appStorage("appearance-theme", "")
+    if (!store.contains(legacy)) return
+    // The legacy "islands" value already matches both defaults.
+    val palette = AppTheme.fromRawValue(store.reference(legacy).value)
+    if (palette != null) {
+        if (!store.contains(ThemeSharedKeys.appTheme)) store.reference(ThemeSharedKeys.appTheme).set(palette)
+        if (!store.contains(ThemeSharedKeys.appearanceMode)) store.reference(ThemeSharedKeys.appearanceMode).set(AppearanceMode.Native)
+    }
+    store.remove(legacy)
 }
 
 /** Clears the stale seen watermarks once, so they fall back to the server's viewed time. */

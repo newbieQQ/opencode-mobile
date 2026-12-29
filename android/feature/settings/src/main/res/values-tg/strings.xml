@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Намуди зоҳирӣ</string>
-    <string name="settings_appearance_mode_header">Реҷа</string>
+    <string name="settings_appearance_mode_header">Реҷаи интерфейс</string>
+    <string name="settings_appearance_scheme_header">Реҷаи ранг</string>
     <string name="settings_appearance_theme">Мавзӯъ</string>
 
     <!-- Appearance › Themes -->

@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Erscheinungsbild</string>
-    <string name="settings_appearance_mode_header">Modus</string>
+    <string name="settings_appearance_mode_header">Oberflächenmodus</string>
+    <string name="settings_appearance_scheme_header">Farbmodus</string>
     <string name="settings_appearance_theme">Thema</string>
 
     <!-- Appearance › Themes -->

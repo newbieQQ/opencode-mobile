@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">المظهر</string>
-    <string name="settings_appearance_mode_header">الوضع</string>
+    <string name="settings_appearance_mode_header">وضع الواجهة</string>
+    <string name="settings_appearance_scheme_header">نمط الألوان</string>
     <string name="settings_appearance_theme">السمة</string>
 
     <!-- Appearance › Themes -->

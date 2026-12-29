@@ -2,7 +2,8 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Tashqi ko\'rinish</string>
-    <string name="settings_appearance_mode_header">Rejim</string>
+    <string name="settings_appearance_mode_header">Interfeys rejimi</string>
+    <string name="settings_appearance_scheme_header">Rang rejimi</string>
     <string name="settings_appearance_theme">Mavzu</string>
 
     <!-- Appearance › Themes -->
