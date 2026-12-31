@@ -85,7 +85,7 @@ class ExperimentalFeatureTests {
             ExperimentalGroup.entries.flatMap { it.features }.toSet(),
         )
         assertEquals(
-            listOf(ExperimentalFeature.hideModels, ExperimentalFeature.autoAcceptPermissions),
+            listOf(ExperimentalFeature.hideModels, ExperimentalFeature.autoAcceptPermissions, ExperimentalFeature.shareSheetDictation),
             ExperimentalGroup.composer.features,
         )
         assertEquals(
@@ -102,7 +102,7 @@ class ExperimentalFeatureTests {
             ),
             ExperimentalGroup.drawer.features,
         )
-        assertEquals(listOf(ExperimentalFeature.inAppBrowser), ExperimentalGroup.transcript.features)
+        assertEquals(listOf(ExperimentalFeature.inAppBrowser, ExperimentalFeature.mediaCarousel), ExperimentalGroup.transcript.features)
         assertEquals(listOf("Composer", "Calls", "Drawer", "Transcript"), ExperimentalGroup.entries.map { it.title })
     }
 

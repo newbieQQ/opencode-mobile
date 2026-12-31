@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">에이전트 선택</string>
     <string name="core_experiment_hide_models_title">사용하지 않는 모델 숨기기</string>
+    <string name="core_experiment_share_sheet_dictation_title">공유 시트 음성 입력</string>
     <string name="core_experiment_auto_accept_permissions_title">권한 자동 수락</string>
     <string name="core_experiment_background_call_intent_title">백그라운드 통화 단축키</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode 세션 위임</string>
@@ -28,6 +29,7 @@
     <string name="core_experiment_sound_effects_title">효과음</string>
     <string name="core_experiment_server_address_links_title">서버 URL로 링크 열기</string>
     <string name="core_experiment_in_app_browser_title">앱 내 브라우저</string>
+    <string name="core_experiment_media_carousel_title">미디어 캐러셀</string>
     <string name="core_experiment_since_you_left_title">자리를 비운 동안</string>
     <string name="core_experiment_session_switcher_title">세션 전환</string>
     <string name="core_experiment_server_title_switch_title">제목으로 전환</string>

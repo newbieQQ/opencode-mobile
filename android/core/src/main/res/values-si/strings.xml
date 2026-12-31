@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">නියෝජිතයා තේරීම</string>
     <string name="core_experiment_hide_models_title">භාවිත නොකරන ආකෘති සඟවන්න</string>
+    <string name="core_experiment_share_sheet_dictation_title">බෙදාගැනීමේ පැනලයේ හඬින් ලිවීම</string>
     <string name="core_experiment_auto_accept_permissions_title">අවසර ස්වයංක්‍රීයව පිළිගන්න</string>
     <string name="core_experiment_background_call_intent_title">පසුබිම් ඇමතුම් කෙටිමඟ</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode සැසි පවරන්නා</string>
@@ -28,6 +29,7 @@
     <string name="core_experiment_sound_effects_title">ශබ්ද ප්රයෝග</string>
     <string name="core_experiment_server_address_links_title">සේවාදායක ලිපිනය අනුව සබැඳි විවෘත කරන්න</string>
     <string name="core_experiment_in_app_browser_title">යෙදුම තුළ බ්‍රවුසරය</string>
+    <string name="core_experiment_media_carousel_title">මාධ්‍ය කැරොසලය</string>
     <string name="core_experiment_since_you_left_title">ඔබ ගිය පසු</string>
     <string name="core_experiment_session_switcher_title">සැසි මාරුකරණය</string>
     <string name="core_experiment_server_title_switch_title">මාතෘකාවෙන් මාරු කරන්න</string>

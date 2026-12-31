@@ -55,14 +55,7 @@ in the background.”
 - **Left out** (`joinsAll: false` in its `row`): experiments that ask for a permission
   or share data, so nobody gets a prompt just for trying everything. Today that's Background
   Action Button Call, which starts the microphone in the background, and Share Screen with
-  Agents, which sends the agent a picture of the app. Agent Selection is left out too (Ryan,
-  2026-11-22): its chip sits in every composer, so the composer row shows only the model
-  chip unless someone turns it on themselves. Switches outside the pane never join.
-- **Agent Selection leaving All** (`removeAgentSelectionFromAllIfNeeded`, once per install,
-  marker `agent-selection-left-all`): at launch with All Experiments on, a switch All
-  turned on goes off; one saved on before All turned on stays, and with All off nothing
-  changes (it was turned on by hand). Its saved switch and skip are cleared, since All no
-  longer reads them. `AppFeatureTests` pins it.
+  Agents, which sends the agent a picture of the app. Switches outside the pane never join.
 - **Side effects:** each switch it changes is sent as `HomeSettingsFeature`'s
   `experimentalFeatureApplied`, which does what flipping it by hand does: Sound Effects
   preloads, and Home ends a Session Live Activity switched off.
@@ -83,11 +76,12 @@ There are no style menus: every experiment is one switch. Two menus were folded 
 | --- | --- | --- |
 | `inAppBrowser` | Opens public web links in a page pushed over the session | Below |
 | `nativeMermaid` | Streams and draws Mermaid diagrams natively with Rune’s engine (`RuneMermaidKit` + CoreGraphics `Canvas` + vector PDF viewer), replacing Pele/`WKWebView` while on | [transcript.md](transcript.md#mermaid-mermaidrenderer--experimental-nativemermaidcard) |
-| `agentSelection` | Not part of All Experiments. An agent chip beside the model chip lists the server's primary agents (`GET /api/agent`, primary or all, not hidden); a pick is remembered per session and applied with `POST /api/session/{id}/agent` just before the next send; Settings › Sessions › Default Agent picks what new sessions start with (OC-511) | [composer.md](composer.md#agent-selection-experimental-agentselection-oc-511) |
+| `compactImagePreviews` | Images on servers with `media_blob` load as copies sized for the screen, once near it and after the text; on a slow link or in Low Data Mode they wait for a tap; the viewer, Save, Share and drags take the original | [media.md](media.md#compact-image-previews-experimental-compactimagepreviews) |
 | `hideModels` | Settings › Models chooses which of this server’s models One Picker lists, with Show All at its foot (OC-510) | [composer.md](composer.md#hide-unused-models-experimental-hidemodels-oc-510) |
 | `shareSheetDictation` | The composer's dictation in `OpenCodeShare`: the same mic (hold to talk and let go to send, slide up to lock, slide left or × to cancel, tap for hands-free), the warm-pearl `DotScopeView` bar, and on-device `SpeechAnalyzer` words kept out of the draft until Stop or Send; mirrored to the App Group defaults (`ShareDictationSettings`) | [system-integrations.md](system-integrations.md#share-extension-opencodeshare-d-38) |
 | `backgroundCallIntent` | The Background Call App Shortcut (Action button) starts the call with the app left in the background, in the Dynamic Island and Lock Screen; off, it opens the app like Start Voice Call | [system-integrations.md](system-integrations.md#intents-and-quick-actions) |
 | `inboxSidebar` | The drawer lists sessions as an inbox: one item per session with its project and Needs your input, Working, or the latest reply; Needs your input first, then unread, then newest; swipe to Mark as Read or Archive; Select ticks several sessions to Mark as Read or Unread, Archive, Delete, Mute or Select All at once; an Archived row under Catch Up opens the server's archived sessions to search, open, Unarchive or Delete (OC-598) | [Below](#inbox-sidebar-oc-598) |
+| `quickSessionOpening` | A session tapped in the drawer is answered in the tap's own frame: the drawer closes on the render server, the header names the session, and its cached rows follow on the next frame, before the rest of its screen is built | [drawer-and-settings.md](drawer-and-settings.md#quick-session-opening-experimental-quicksessionopening) |
 | `sessionLiveActivity` | A send from this phone starts a Live Activity for its run: Working with the agent's step and a timer, Needs your input, then Done with the reply's opening line or Failed, ending 4 minutes after it settles; tapping opens the session (OC-576) | [system-integrations.md](system-integrations.md#session-live-activity-experimental-oc-576) |
 | `soundEffects` | Soft Glass sounds (D-142, OC-588) beside the haptics: Reply Done, Needs Input, Catch Up Done, Error, and an optional Send; Volume and Send Sound beneath the switch | [Below](#sound-effects-oc-588-d-142) |
 | `voiceSessionDelegator` | Settings › Voice › Delegator lets GPT-Live calls (on the phone's key or a server's) steer delegations straight into an OpenCode session on the connected server (**Automatic** `"Voice"` session, **Viewed Session**, or a picked session) instead of the stateless `/v1/responses` delegator, with live tool captions and `ios_voice_*` phone-side tool effects | [voice-gpt-live.md](voice-gpt-live.md#opencode-session-delegator-experimental-voicesessiondelegator) |
@@ -112,6 +106,9 @@ gone; `ExperimentalFeature.retiredKeys` clears their saved keys at launch.
 - **Calls:** Server Voice, Living Orb, Open Links from Calls and Audio in Calls ship for
   everyone; the standard call bar, its scrolling captions, Call Tray and the call-style
   migration are removed. OpenCode Console voice was removed too.
+- **Now a normal setting:** Agent Selection is in Settings › Sessions, off by default
+  (`agent-selection`, [composer.md](composer.md#agent-selection-oc-511)). It starts on for
+  anyone who had the experiment on (`removeRetiredSwitches`).
 - **Moved or retired:** The Onboarding Playground lives in Settings › Developer › Playgrounds
   ([tuning.md](tuning.md#playgrounds-no-server-needed)); Server Details is a Settings › Developer
   row; Welcome Preview (`welcome-preview`) was retired after Resonance shipped.
@@ -312,10 +309,10 @@ session handling.
 
 ## Media Carousel (`media-carousel`)
 
-Off by default in **Settings › Experimental › Transcript** (`ExperimentalFeature.mediaCarousel`, `joinsAll: true`). When off, multi-image tool outputs, agent image galleries, and `FullscreenViewer` keep their exact shipped layouts and animations.
+Off by default in **Settings › Experimental › Transcript** (`ExperimentalFeature.mediaCarousel`, `joinsAll: true`). Gates the inline horizontal peeking carousel only; when off, multi-image tool outputs and agent image galleries keep their shipped mosaic/bento layouts. The fullscreen bottom filmstrip scrubber (`MediaFilmstripScrubber`) is now shipped for everyone whenever `FullscreenViewer` has `>= 2` pages (see [media.md](media.md)).
 
 - **Inline horizontal carousel (`MediaCarouselStrip`, `OpenCode/Media/MediaCarousel.swift`):** When enabled and a `ToolImageMosaic` or `AgentImageGallery` batch has `>= 2` images (single images keep their normal layout), images render in a lazy full-bleed horizontal `ScrollView` (keyed by a stable `stripID` so reused cells never inherit another carousel's scroll offset) aligned flush to `TranscriptMetrics.contentGutter` on card 1 while subsequent cards peek edge-to-edge. Every card shares a uniform height (`260 pt` default, tunable via `MediaCarouselTunables`), with width derived from aspect ratio clamped to `[140 pt, min(viewportWidth * 0.78, 300 pt)]`, `12 pt` continuous corners, subtle hairline border, `960 px` tool-card thumbnail decodes, no `+N` truncation, and full native zoom-flight transitions into `FullscreenViewer`. Horizontal scrolling notifies `AgentImageVisibility.shared.setNeedsUpdate()` so off-screen agent images scrolling in from the right wake up and load immediately.
-- **Fullscreen bottom filmstrip scrubber (`MediaFilmstripScrubber`, `OpenCode/Media/MediaFilmstripScrubber.swift`):** In `FullscreenViewer` with `>= 2` pages and controls visible (including while pinch-zoomed), a centered horizontal thumbnail filmstrip floats above the bottom bar. The active thumbnail centers with a crisp white outline and extra side breathing gaps; swiping pages, tapping thumbnails, or scrubbing directly across the strip stays in two-way sync, playing `.selection` haptics via `@Dependency(\.haptics)` on both filmstrip taps (`filmstripTapped`) and deduplicated scrub boundary crossings (`filmstripScrubbed`). Thumbnails prefer compact memory-cached thumbnails (`MediaReferenceResolver.cachedThumbnail`, `SessionMediaTileLoader.cached`, `AgentImagePreviews`) before falling back to `page.image`, and run off-main-actor thumbnail decoding or in-project `SessionMediaTileLoader.load` only while idle (`!isScrubbing`). `MediaFilmstripTouchView` restricts hit-testing via `point(inside:with:)` to the rendered thumbnail extent so empty side margins pass taps and dismiss/zoom drags through, while `MediaPresentation.swift` (`gestureRecognizer(_:shouldReceive:)`) excludes filmstrip touches from `dismissPan`.
+- **Fullscreen bottom filmstrip scrubber (graduated; `MediaFilmstripScrubber`, `OpenCode/Media/MediaFilmstripScrubber.swift`):** In `FullscreenViewer` with `>= 2` pages and controls visible (including while pinch-zoomed), a centered horizontal thumbnail filmstrip floats above the bottom bar. The active thumbnail centers with a crisp white outline and extra side breathing gaps; swiping pages, tapping thumbnails, or scrubbing directly across the strip stays in two-way sync, playing `.selection` haptics via `@Dependency(\.haptics)` on both filmstrip taps (`filmstripTapped`) and deduplicated scrub boundary crossings (`filmstripScrubbed`). Thumbnails prefer compact memory-cached thumbnails (`MediaReferenceResolver.cachedThumbnail`, `SessionMediaTileLoader.cached`, `AgentImagePreviews`) before falling back to `page.image`, and run off-main-actor thumbnail decoding or in-project `SessionMediaTileLoader.load` only while idle (`!isScrubbing`). `MediaFilmstripTouchView` restricts hit-testing via `point(inside:with:)` to the rendered thumbnail extent so empty side margins pass taps and dismiss/zoom drags through, while `MediaPresentation.swift` (`gestureRecognizer(_:shouldReceive:)`) excludes filmstrip touches from `dismissPan`.
 
 ## Cold Launch (OC-525; replaces Launch Bloom, OC-427)
 

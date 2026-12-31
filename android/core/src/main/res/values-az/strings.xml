@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Agent seçimi</string>
     <string name="core_experiment_hide_models_title">İstifadə olunmayan modelləri gizlət</string>
+    <string name="core_experiment_share_sheet_dictation_title">Paylaşma panelində diktə</string>
     <string name="core_experiment_auto_accept_permissions_title">İcazələri avtomatik qəbul et</string>
     <string name="core_experiment_background_call_intent_title">Arxa plan zəngi üçün qısa yol</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode sessiya yönləndiricisi</string>
@@ -28,6 +29,7 @@
     <string name="core_experiment_sound_effects_title">Səs effektləri</string>
     <string name="core_experiment_server_address_links_title">Linkləri server ünvanına görə aç</string>
     <string name="core_experiment_in_app_browser_title">Tətbiqdaxili brauzer</string>
+    <string name="core_experiment_media_carousel_title">Media karuseli</string>
     <string name="core_experiment_since_you_left_title">Siz gedəndən bəri</string>
     <string name="core_experiment_session_switcher_title">Sessiyalar arasında keçid</string>
     <string name="core_experiment_server_title_switch_title">Başlıqla keçid</string>

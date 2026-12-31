@@ -311,6 +311,9 @@ struct TranscriptUserMessageView: View {
         ScrollView(.horizontal) { strip }
           .scrollIndicators(.hidden)
           .defaultScrollAnchor(.trailing, for: .alignment)
+          .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.x }) { _, _ in
+            MediaCarouselVisibility.notifyScroll()
+          }
       }
     }
     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -343,6 +346,14 @@ struct TranscriptMessageRow: View {
   /// Its place in a run of user messages (`UserMessageRun`).
   var run = UserMessageRun.alone
   let send: (SessionFeature.Action) -> Void
+  @Environment(\.displayScale) private var displayScale
+
+  private var mayCollapseWhenEmpty: Bool {
+    if case .toolGroupMedia = entry { return true }
+    guard case let .single(.assistantMarkdown(_, blocks, _)) = entry else { return false }
+    let shown = blocks.filter { if case .pullRequest = $0.kind { false } else { true } }
+    return MarkdownBlocksView.mayBeEmpty(shown)
+  }
 
   private var userMessage: TranscriptUserMessage? {
     if let entry { return TranscriptUserMessage(entry: entry) }
@@ -393,7 +404,11 @@ struct TranscriptMessageRow: View {
 
   var body: some View {
     TopAnchoredRow {
-      Group {
+      CollapsibleRowInsets(
+        top: insets.top,
+        bottom: insets.bottom,
+        collapsedHeight: mayCollapseWhenEmpty ? 1 / max(displayScale, 1) : nil
+      ) {
         if let userMessage {
           let canRevertOwnMessage = entry != nil && failure == nil && deliveryNote == nil && userMessage.pending == nil && !userMessage.isFromAgent && userMessage.canRestoreToComposer && showsEditActions
           let id = userMessage.id
@@ -436,10 +451,34 @@ struct TranscriptMessageRow: View {
           TranscriptQueuedInputView(input: queued)
         }
       }
-      .padding(.top, insets.top)
-      .padding(.bottom, insets.bottom)
       .transcriptRowActions(server: server, directory: directory, send: send, onOpenFile: onOpenFile)
+      .reportsRowHeight()
     }
+  }
+}
+
+/// Applies a row's vertical insets, collapsing a media-only reply whose blocks
+/// are all hidden (0 pt) down to a single pixel so it leaves no blank gap while
+/// keeping its cell and availability watchers alive in `UICollectionView`.
+private nonisolated struct CollapsibleRowInsets: Layout {
+  var top: CGFloat
+  var bottom: CGFloat
+  var collapsedHeight: CGFloat?
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let child = subviews.first else { return .zero }
+    let own = child.sizeThatFits(.init(width: proposal.width, height: nil))
+    if let collapsedHeight, own.height < 0.5 {
+      return CGSize(width: proposal.width ?? own.width, height: collapsedHeight)
+    }
+    return CGSize(width: own.width, height: max(0, own.height + top + bottom))
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    guard let child = subviews.first else { return }
+    let own = child.sizeThatFits(.init(width: proposal.width, height: nil))
+    let y = (collapsedHeight != nil && own.height < 0.5) ? bounds.minY : bounds.minY + top
+    child.place(at: CGPoint(x: bounds.minX, y: y), proposal: .init(width: proposal.width, height: nil))
   }
 }
 
@@ -763,23 +802,33 @@ private struct UserBubbleFoldView<Content: View, Control: View>: View {
     }
   }
 
+  @ViewBuilder
   private var clipped: some View {
-    // Laid out whole and cut, so the last lines fade out mid-sentence
-    // rather than ending on an ellipsis.
-    content
-      .fixedSize(horizontal: false, vertical: true)
-      .frame(height: fold.isExpanded ? nil : metrics.folded, alignment: .top)
-      .clipped()
-      .mask {
-        VStack(spacing: 0) {
-          Color.black
-          LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .top, endPoint: .bottom)
-            .frame(height: fold.isExpanded ? 0 : UserBubbleFold.fade)
+    if fold.isExpanded {
+      // Skip the fade mask once open so tall bubbles avoid a full-height
+      // offscreen mask pass.
+      content
+        .fixedSize(horizontal: false, vertical: true)
+        .transition(.identity)
+    } else {
+      // Laid out whole and cut, so the last lines fade out mid-sentence
+      // rather than ending on an ellipsis.
+      content
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(height: metrics.folded, alignment: .top)
+        .clipped()
+        .mask {
+          VStack(spacing: 0) {
+            Color.black
+            LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .top, endPoint: .bottom)
+              .frame(height: UserBubbleFold.fade)
+          }
         }
-      }
-      // Touches end at the cut too: the whole text, laid out beneath it,
-      // would otherwise take them over Show More.
-      .contentShape(.rect)
+        // Touches end at the cut too: the whole text, laid out beneath it,
+        // would otherwise take them over Show More.
+        .contentShape(.rect)
+        .transition(.identity)
+    }
   }
 }
 

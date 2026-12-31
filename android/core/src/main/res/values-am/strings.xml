@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">የወኪል ምርጫ</string>
     <string name="core_experiment_hide_models_title">የማይጠቀሙባቸውን ሞዴሎች ደብቅ</string>
+    <string name="core_experiment_share_sheet_dictation_title">በማጋሪያ ፓነል ላይ በድምፅ መጻፍ</string>
     <string name="core_experiment_auto_accept_permissions_title">ፍቃዶችን በራስ-ሰር ተቀበል</string>
     <string name="core_experiment_background_call_intent_title">የዳራ ጥሪ አቋራጭ</string>
     <string name="core_experiment_voice_session_delegator_title">የOpenCode ክፍለ ጊዜ አስተላላፊ</string>
@@ -28,6 +29,7 @@
     <string name="core_experiment_sound_effects_title">የድምጽ ተጽዕኖዎች</string>
     <string name="core_experiment_server_address_links_title">በአገልጋይ አድራሻ አገናኞችን ክፈት</string>
     <string name="core_experiment_in_app_browser_title">የመተግበሪያ ውስጥ አሳሽ</string>
+    <string name="core_experiment_media_carousel_title">የሚዲያ ካሩሰል</string>
     <string name="core_experiment_since_you_left_title">ከወጡ በኋላ</string>
     <string name="core_experiment_session_switcher_title">የክፍለ ጊዜ መቀየሪያ</string>
     <string name="core_experiment_server_title_switch_title">መቀየሪያው ርዕሱ ነው</string>

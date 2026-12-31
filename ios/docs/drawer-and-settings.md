@@ -314,9 +314,15 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   phone's drawer open over the card): search's centre sits on the session header
   buttons' centre line, and New Session and Settings on the resting composer's, level
   with its +. Their vertical room is derived from those metrics, not tuned.
-- A row runs while its session or any session in its family runs (each subagent
-  runs its own); shells never count. Running state comes only from
-  `/api/session/active` and the event stream, never a location-scoped read. Parent
+- A row runs while its session or any session in its family runs an execution
+  (each subagent runs its own), a background Code Mode script, or a
+  non-persistent background shell job, matching desktop; persistent shells,
+  image/video jobs, and user-started shell events do not count. Running state
+  comes only from `/api/session/active`, best-effort
+  `GET /api/experimental/job?status=running`, and the event stream
+  (`experimental.job.updated`), never a location-scoped read. Execution-only
+  state (`activeSessionIDs`, `isRunning`, composer Stop, voice reply watch, and
+  Live Activity) ignores background jobs. Parent
   links are cached and merged, never replaced: `homeSnapshot` publishes immediately
   with already-cached links, and `HomeFeature` resolves any unknown active parents
   afterwards (`activeSessionParents`, deduplicated in flight with concurrency capped at
@@ -758,6 +764,37 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   folding and returning resume its clock rather than restart it. Every number is a
   `catchUp.finish.*` Tunable.
 
+### Quick Session Opening (experimental, `quickSessionOpening`)
+
+Building a session's screen takes several frames of the main thread, and the drawer's spring
+steps there too, so a tap shows nothing until it's done. With the experiment on, a tap on
+another root session under a phone's open drawer is answered in steps (`SessionOpening`):
+
+- **The tap's own frame.** The drawer closes on the render server
+  (`SessionDrawerContainer+Flight.swift`: the same `DrawerSpring` path as keyframes on the card,
+  its scrim and the list), where that work can't hold it up. The header names the session
+  (`ArrivingTitle`) and the old rows and pills are cleared.
+- **The next frame.** The rows the phone has go into the list (`HomeFeature.State.openingRows`),
+  those that fill the screen first and the ones above them a frame later
+  (`TranscriptListViewController+Opening.swift`), which hold the text in place.
+- **Then `sessionTapped`**, as without it. What the rows reported ahead of it
+  (`TranscriptListViewController.HeldActions`) goes to the session once its screen hands the rows
+  over, never to the old one. A second tap drops the first one's steps (on the same session it
+  does nothing), New Session, Catch Up, a shortcut, a server switch or another navigation takes
+  them back (`SessionOpening.cancel`), and leaving the app or its window finishes them at once.
+
+Only the drawer moves early, and the rest comes together, while the old session has words, a
+request, an error or a call of its own on screen. Rows wait for the session when either
+composer holds more than its empty field, since its height would change under them. Catch Up, a
+pushed subagent, an open browser page, the iPad sidebar, VoiceOver and Reduce Motion skip the early
+drawer and header answer (a long root session opened via `sessionTapped` still inserts its rows in
+two steps while the experiment is on).
+The drawer closes as before with a keyboard held behind it or with slowed animations; a
+finger on the card takes it over where it is drawn. The hosted session is handed over again only when
+`SessionContentInputs` change: a new value the root `SessionView` takes from Home belongs there.
+
+Tests: `SessionOpeningTests`, `SessionOpeningRowsTests`.
+
 ### Drawer gesture
 
 - Inside a session the navigation bar is hidden; the drawer button (`DrawerGlyph`)
@@ -1062,7 +1099,9 @@ window and every path below is off there (`SceneWindows.isSupported`,
     computer paired) or a restored unsent draft's folder still wins. The footer names the
     folder once known.
   - **Composer:** **Return Key Sends** (`@Shared(.returnKeySends)`, off by default, footer
-    `“⌘↩︎ always sends.”`). Return inserts a new line unless enabled. **Send Voice as Audio**
+    `“⌘↩︎ always sends.”`). Return inserts a new line unless enabled. **Agent Selection**
+    (`@Shared(.agentSelection)`, off by default) shows the
+    [agent chip](composer.md#agent-selection-oc-511). **Send Voice as Audio**
     (`@Shared(.sendVoiceAsAudio)`, off by default per device) sends the recording to
     compatible models on a direct [dictation](composer.md#dictation) send. **Default Agent**
     follows while Agent Selection is on.

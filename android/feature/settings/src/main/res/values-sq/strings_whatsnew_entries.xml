@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Përzgjedhësi i ri zëvendëson panelin e vjetër të modelit dhe çelësi i Përzgjedhësit të vetëm është hequr nga Cilësimet › Eksperimentale.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Prek modelin në kutinë e mesazhit, pastaj rrëshqit një rresht për ta shtuar te të preferuarat</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“Po lidhet përmes…” më i lexueshëm</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Kur një thirrje lidhet përmes një serveri, rreshti “Po lidhet përmes…” shfaqet mbi një sfond si xham, që të mos përzihet më me mesazhet pas tij.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Sesionet e reja përdorin modelin tënd të paracaktuar</string>
     <string name="settings_whatsnew_entry_default_model_summary">Sesionet e reja nisin me modelin e paracaktuar në OpenCode dhe nivelin e fundit të arsyetimit që zgjodhe për të, jo me modelin e sesionit të fundit.</string>
@@ -910,6 +906,10 @@
     <string name="settings_whatsnew_entry_background_scripts_title">Skriptet në punën në sfond</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skriptet që agjenti kalon në sfond shfaqen pranë nënagjentëve dhe shell-eve. Një nënagjent mbetet në listë ndërsa imazhet, videot ose skriptet e tij janë ende në punë. Ndalo cilindo nga lista.</string>
 
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Nisje më e qetë e thirrjes</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Një thirrje që po lidhet nuk shfaq më një etiketë “Po lidhet përmes…” mbi kutinë e mesazhit; vetë animacioni i thirrjes tregon se po nis.</string>
+
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Ekrane të reja çiftimi</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">Konfigurimi i një telefoni të ri tani nis me «Çifto me kompjuterin tënd»: hapa për aplikacionin desktop ose CLI, pastaj skano kodin, ngjit lidhjen ose shto serverin me dorë, mbi një fushë që i përgjigjet gishtit tënd.</string>
@@ -921,4 +921,7 @@
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Hyr në shfletues, ruaj një tast API ose përdor një hyrje që është tashmë në serverin tënd OpenCode.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Fillo nga /connect për të zgjedhur një nga modelet e reja menjëherë pas lidhjes. Ndërro, riemërto ose hiq llogaritë në çdo kohë.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">Shkruaj /connect te shkrimi i mesazheve dhe zgjidh një ofrues</string>
+
+    <!-- 2026-12-16-01-open-at-launch -->
+    <string name="settings_whatsnew_entry_open_at_launch_summary">Hap sesionin ku ishe. Zgjidh «Sesion i ri» ose një sesion të caktuar te Cilësimet › Sesionet.</string>
 </resources>

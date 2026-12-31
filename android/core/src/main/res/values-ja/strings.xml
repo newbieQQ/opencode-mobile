@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">エージェントの選択</string>
     <string name="core_experiment_hide_models_title">未使用のモデルを非表示</string>
+    <string name="core_experiment_share_sheet_dictation_title">共有シートでの音声入力</string>
     <string name="core_experiment_auto_accept_permissions_title">権限を自動承認</string>
     <string name="core_experiment_background_call_intent_title">バックグラウンド通話ショートカット</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode セッション委任</string>
@@ -28,6 +29,7 @@
     <string name="core_experiment_sound_effects_title">効果音</string>
     <string name="core_experiment_server_address_links_title">サーバーURLでリンクを開く</string>
     <string name="core_experiment_in_app_browser_title">アプリ内ブラウザー</string>
+    <string name="core_experiment_media_carousel_title">メディアカルーセル</string>
     <string name="core_experiment_since_you_left_title">離席中の更新</string>
     <string name="core_experiment_session_switcher_title">セッションの切り替え</string>
     <string name="core_experiment_server_title_switch_title">タイトルで切り替え</string>

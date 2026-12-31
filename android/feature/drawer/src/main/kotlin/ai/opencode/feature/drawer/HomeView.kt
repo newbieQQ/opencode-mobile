@@ -154,6 +154,7 @@ fun HomeView(
     HomeLifecycle(store, view)
     // Hosted on Home, so deletes from the session's own menu confirm too.
     HomeDeleteConfirmation(store)
+    HomeRenamePrompt(store)
     HomeKeyboardShortcuts(store, view)
     // Report a Problem and its toast.
     TraceUploadsHost(store.rememberScope({ it.traces }, HomeFeature.Action::Traces))
@@ -457,6 +458,7 @@ internal fun HomeFeature.State.sessionListContext(session: OpenCodeSession?): Se
         isPinned = listed?.let { isPinned(it.id) },
         isUnread = listed?.let { isUnread(it) } ?: false,
         isMuted = listed?.let { isMuted(it.id) } ?: false,
+        isOpenAtLaunch = listed?.let { isOpenAtLaunch(it.id) } ?: false,
         elsewhere = if (isCatchUp) null else drawerBadge(excluding = session?.id),
         connection = if (isCatchUp) null else serverConnectionNotice(),
     )
@@ -732,7 +734,10 @@ private fun HomeSettings(store: StoreOf<HomeFeature.State, HomeFeature.Action>) 
     val settings = remember(store) {
         var last: SettingsFeature.State? = null
         store.scope<HomeFeature.State, HomeFeature.Action, SettingsFeature.State, SettingsFeature.Action>(
-            state = { home -> home.settings?.also { last = it } ?: last ?: SettingsFeature.State(server = home.server) },
+            state = { home ->
+                val settings = home.settings?.also { last = it } ?: last ?: SettingsFeature.State(server = home.server)
+                settings.copy(openAtLaunchTitle = home.openAtLaunchTitle)
+            },
             action = { HomeFeature.Action.SettingsScreen(PresentationAction.Presented(it)) },
         )
     }

@@ -21,6 +21,12 @@ nonisolated extension OpenCodeClient {
     }
   }
 
+  /// A value that reads as none when its shape is unknown.
+  struct Lenient<Value: Decodable & Sendable>: Decodable, Sendable {
+    var value: Value?
+    init(from decoder: Decoder) throws { value = try? Value(from: decoder) }
+  }
+
   struct DataPayload<Value: Decodable & Sendable>: Decodable, Sendable {
     var data: Value
   }
@@ -60,6 +66,7 @@ nonisolated extension OpenCodeClient {
     var sessionID: String
     var status: String
     var childSessionID: String?
+    var persistent: Bool?
     var time: Time?
 
     struct Time: Decodable, Sendable {
@@ -73,6 +80,7 @@ nonisolated extension OpenCodeClient {
         sessionID: sessionID,
         childSessionID: childSessionID,
         isRunning: status == "running",
+        isPersistent: persistent == true,
         startedAt: time?.started.map { Date(timeIntervalSince1970: $0 / 1_000) }
       )
     }

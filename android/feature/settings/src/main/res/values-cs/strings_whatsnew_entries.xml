@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Nový výběr nahrazuje původní panel Model a přepínač Jednotný výběr už v Nastavení › Experimentální nenajdete.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Klepněte na model v poli zprávy a přejetím po řádku ho přidejte do oblíbených</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Čitelnější „Připojování přes…“</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Při připojování hovoru přes server má řádek „Připojování přes…“ průsvitné pozadí, takže už nesplývá se zprávami za ním.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nové relace používají výchozí model</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nové relace začínají s výchozím modelem nastaveným v OpenCode a s úrovní myšlení, kterou jste pro něj naposledy vybrali, místo modelu z poslední relace.</string>
@@ -910,6 +906,10 @@
     <string name="settings_whatsnew_entry_background_scripts_title">Skripty mezi úlohami na pozadí</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skripty, které agent přesune na pozadí, se zobrazují vedle subagentů a shellů. Subagent zůstává v seznamu, dokud probíhá práce s jeho obrázky či videi nebo běží jeho skripty. Skripty i subagenty můžete zastavit přímo ze seznamu.</string>
 
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Klidnější zahájení hovoru</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Při připojování hovoru se už nad polem pro zprávu nezobrazuje štítek „Připojování přes…“; průběh ukazuje vlastní animace hovoru.</string>
+
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nové obrazovky párování</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">Nastavení nového telefonu teď začíná obrazovkou „Spárovat s počítačem“: kroky pro desktopovou aplikaci nebo CLI, pak stačí naskenovat kód, vložit odkaz nebo přidat server ručně – nad polem, které reaguje na váš prst.</string>
@@ -921,4 +921,7 @@
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Přihlaste se v prohlížeči, uložte API klíč nebo použijte přihlášení, které už je na vašem serveru OpenCode.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Začněte příkazem /connect a hned po připojení si vyberte jeden z nových modelů. Účty můžete kdykoli přepnout, přejmenovat nebo odebrat.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">Napište /connect do editoru zpráv a vyberte poskytovatele</string>
+
+    <!-- 2026-12-16-01-open-at-launch -->
+    <string name="settings_whatsnew_entry_open_at_launch_summary">Otevře naposledy zobrazenou relaci. V Nastavení › Relace můžete vybrat možnost Nová relace nebo konkrétní relaci.</string>
 </resources>

@@ -489,6 +489,7 @@ extension SessionFeatureTests {
       $0.models = [other, opus]
       $0.currentModel = opus.ref(variant: remembered)
       $0.automaticModel = opus.ref(variant: remembered)
+      $0.agentSelection.catalog = .init(models: [other, opus], defaultModel: bareDefault)
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [other, opus]) }
     }
   }
@@ -520,6 +521,7 @@ extension SessionFeatureTests {
       $0.models = [newest, opus]
       $0.currentModel = opus.ref(variant: "high")
       $0.automaticModel = opus.ref(variant: "high")
+      $0.agentSelection.catalog = .init(models: [newest, opus], defaultModel: newest)
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest, opus]) }
     }
   }
@@ -600,6 +602,7 @@ extension SessionFeatureTests {
       $0.models = [newest, opus]
       $0.currentModel = opus.ref(variant: "high")
       $0.automaticModel = opus.ref(variant: "high")
+      $0.agentSelection.catalog = .init(models: [newest, opus], defaultModel: newest)
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest, opus]) }
     }
   }
@@ -629,6 +632,7 @@ extension SessionFeatureTests {
       $0.models = [configured, opus, other]
       $0.currentModel = configured.ref
       $0.automaticModel = configured.ref
+      $0.agentSelection.catalog = .init(models: [configured, opus, other], defaultModel: configured, configuredModel: configured.ref)
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [configured, opus, other]) }
     }
   }
@@ -654,6 +658,7 @@ extension SessionFeatureTests {
       $0.models = [newest, opus]
       $0.currentModel = newest.ref
       $0.automaticModel = newest.ref
+      $0.agentSelection.catalog = .init(models: [newest, opus], defaultModel: newest)
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest, opus]) }
     }
   }
@@ -682,6 +687,7 @@ extension SessionFeatureTests {
       $0.models = [newest, opus]
       $0.currentModel = opus.ref
       $0.automaticModel = opus.ref
+      $0.agentSelection.catalog = .init(models: [newest, opus], defaultModel: newest, configuredModel: nil)
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest, opus]) }
     }
   }
@@ -715,6 +721,7 @@ extension SessionFeatureTests {
       $0.models = [newest]
       $0.currentModel = newest.ref
       $0.automaticModel = newest.ref
+      $0.agentSelection.catalog = .init(models: [newest], defaultModel: newest)
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest]) }
     }
     await store.send(.catalogChanged(.models))
@@ -722,6 +729,7 @@ extension SessionFeatureTests {
       $0.models = [newest, opus]
       $0.currentModel = opus.ref
       $0.automaticModel = opus.ref
+      $0.agentSelection.catalog = .init(models: [newest, opus], defaultModel: newest)
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest, opus]) }
     }
     await store.send(.modelPickedWithLevel(newest, nil)) {
@@ -754,6 +762,7 @@ extension SessionFeatureTests {
       $0.models = [opus, other]
       $0.currentModel = opus.ref
       $0.automaticModel = opus.ref
+      $0.agentSelection.catalog = .init(models: [opus, other], defaultModel: opus)
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [opus, other]) }
     }
     await store.send(.modelPicked(other)) {
@@ -876,5 +885,82 @@ extension SessionFeatureTests {
       filter: ""
     )
     #expect(!clearedSections.contains { $0.kind == .favorites })
+  }
+
+  /// A command that creates its session runs on the draft's model, like a
+  /// first prompt.
+  @Test
+  func aDraftsModelIsAppliedBeforeItsFirstCommand() async {
+    let project = OpenCodeProject(id: "proj_1", name: "demo", directory: "/tmp/demo")
+    let created = testSession(id: "ses_new", title: "Untitled session", directory: "/tmp/demo")
+    let fast = OpenCodeModelRef(id: "fast-frank", providerID: "opencode")
+    let calls = LockIsolated<[String]>([])
+    var state = SessionFeature.State(server: testServer, draftProject: project, projects: [project])
+    state.currentModel = fast
+    let store = commandStore(state, calls: calls)
+    store.dependencies.openCodeClient.createSession = { _, _, _ in created }
+
+    await store.send(.sendTapped)
+    await store.receive(\.autocomplete.commandFinished)
+    #expect(calls.value == ["model ses_new fast-frank", "command ses_new review"])
+    #expect(store.state.pendingModel == nil)
+    #expect(store.state.session?.model == fast)
+    await store.skipInFlightEffects()
+  }
+
+  /// A queued command never switches the run it waits behind: the pick waits
+  /// for the next send.
+  @Test
+  func aQueuedCommandLeavesThePickWaiting() async {
+    let fast = OpenCodeModel(modelID: "fast-frank", providerID: "opencode", name: "Fast Frank")
+    let calls = LockIsolated<[String]>([])
+    var state = makeState(session: testSession())
+    state.isExternallyActive = true
+    let store = commandStore(state, calls: calls)
+
+    await store.send(.modelPicked(fast))
+    await store.send(.queueTapped)
+    await store.receive(\.autocomplete.commandFinished)
+    #expect(calls.value == ["command ses_1 review"])
+    #expect(store.state.pendingModel == fast.ref)
+    await store.skipInFlightEffects()
+  }
+
+  @Test
+  func aRefusedModelFailsTheCommandWithoutRunningIt() async {
+    let fast = OpenCodeModel(modelID: "fast-frank", providerID: "opencode", name: "Fast Frank")
+    let calls = LockIsolated<[String]>([])
+    let store = commandStore(makeState(session: testSession()), calls: calls)
+    store.dependencies.openCodeClient.switchModel = { _, _, _ throws(OpenCodeClientError) in
+      throw OpenCodeClientError(message: "Unknown model", statusCode: 400)
+    }
+
+    await store.send(.modelPicked(fast))
+    await store.send(.sendTapped)
+    await store.receive(\.autocomplete.commandFinished)
+    #expect(calls.value.isEmpty)
+    #expect(store.state.dictationError == "Couldn’t switch model: Unknown model")
+    #expect(store.state.draft == "/review check main")
+    #expect(store.state.pendingModel == fast.ref)
+  }
+
+  /// Has the review command chosen, and records each model switch and command.
+  private func commandStore(_ state: SessionFeature.State, calls: LockIsolated<[String]>) -> TestStoreOf<SessionFeature> {
+    var state = state
+    state.draft = "/review check main"
+    let review = OpenCodeAutocompleteCommand(name: "review", description: "Review changes")
+    state.autocomplete.chips = [ComposerAutocompleteChip(id: UUID(), item: .command(review))]
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.openCodeClient.switchModel = { _, sessionID, ref in calls.withValue { $0.append("model \(sessionID) \(ref.id)") } }
+      $0.openCodeClient.sendCommand = { _, sessionID, name, _, _, _ in calls.withValue { $0.append("command \(sessionID) \(name)") } }
+      $0.openCodeClient.getSession = { _, _ in try? await Task.sleep(for: .seconds(3600)); return testSession() }
+      $0.openCodeClient.transcript = { _, _, _ in try? await Task.sleep(for: .seconds(3600)); return [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: []) }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+      $0.openCodeClient.waitForIdle = OpenCodeClient.neverIdle
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    return store
   }
 }

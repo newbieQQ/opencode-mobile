@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">ตัวเลือกใหม่นี้มาแทนแผงโมเดลเดิม และนำสวิตช์ตัวเลือกรวมออกจากการตั้งค่า › การทดลองแล้ว</string>
     <string name="settings_whatsnew_entry_one_picker_example">แตะโมเดลในช่องข้อความ แล้วปัดแถวเพื่อเพิ่มในรายการโปรด</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“กำลังเชื่อมต่อผ่าน…” อ่านง่ายขึ้น</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">ขณะเชื่อมต่อการโทรผ่านเซิร์ฟเวอร์ ข้อความ “กำลังเชื่อมต่อผ่าน…” จะมีพื้นหลังแบบกระจก จึงไม่ปะปนกับข้อความด้านหลังอีกต่อไป</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">เซสชันใหม่ใช้โมเดลเริ่มต้นของคุณ</string>
     <string name="settings_whatsnew_entry_default_model_summary">เซสชันใหม่จะใช้โมเดลที่ตั้งเป็นค่าเริ่มต้นใน OpenCode พร้อมระดับการคิดที่คุณเลือกล่าสุดสำหรับโมเดลนั้น แทนโมเดลจากเซสชันล่าสุด</string>
@@ -910,6 +906,10 @@
     <string name="settings_whatsnew_entry_background_scripts_title">สคริปต์ในงานเบื้องหลัง</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">สคริปต์ที่เอเจนต์ย้ายไปทำงานเบื้องหลังจะแสดงข้างตัวแทนย่อยและเชลล์ ตัวแทนย่อยจะยังอยู่ในรายการขณะที่งานรูปภาพ วิดีโอ หรือสคริปต์ของตัวเองยังทำงานอยู่ หยุดสคริปต์หรือตัวแทนย่อยได้จากรายการ</string>
 
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">เริ่มโทรอย่างเรียบง่ายขึ้น</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">เมื่อการโทรกำลังเชื่อมต่อ จะไม่แสดงป้าย “กำลังเชื่อมต่อผ่าน…” เหนือกล่องข้อความอีกต่อไป แอนิเมชันของการโทรแสดงให้เห็นอยู่แล้วว่ากำลังเชื่อมต่อ</string>
+
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">หน้าจอจับคู่แบบใหม่</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">ตอนนี้การตั้งค่ามือถือเครื่องใหม่จะเริ่มที่ “จับคู่กับคอมพิวเตอร์ของคุณ” มีขั้นตอนสำหรับแอปเดสก์ท็อปหรือ CLI จากนั้นสแกนรหัส วางลิงก์ หรือเพิ่มเซิร์ฟเวอร์เอง บนพื้นหลังที่ตอบสนองตามนิ้วของคุณ</string>
@@ -921,4 +921,7 @@
     <string name="settings_whatsnew_entry_connect_providers_detail_2">ลงชื่อเข้าใช้ในเบราว์เซอร์ บันทึกคีย์ API หรือใช้ข้อมูลการลงชื่อเข้าใช้ที่มีอยู่แล้วบนเซิร์ฟเวอร์ OpenCode ของคุณ</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">เริ่มจาก /connect เพื่อเลือกโมเดลใหม่ได้ทันทีหลังเชื่อมต่อ สลับบัญชี เปลี่ยนชื่อ หรือเอาออกได้ทุกเมื่อ</string>
     <string name="settings_whatsnew_entry_connect_providers_example">พิมพ์ /connect ในช่องเขียนข้อความแล้วเลือกผู้ให้บริการ</string>
+
+    <!-- 2026-12-16-01-open-at-launch -->
+    <string name="settings_whatsnew_entry_open_at_launch_summary">เปิดเซสชันที่คุณเปิดค้างไว้ เลือก “เซสชันใหม่” หรือเซสชันที่ต้องการได้ในการตั้งค่า › เซสชัน</string>
 </resources>

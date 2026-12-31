@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">智能体选择</string>
     <string name="core_experiment_hide_models_title">隐藏未使用的模型</string>
+    <string name="core_experiment_share_sheet_dictation_title">分享面板听写</string>
     <string name="core_experiment_auto_accept_permissions_title">自动接受权限</string>
     <string name="core_experiment_background_call_intent_title">后台通话快捷方式</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode 会话委派器</string>
@@ -28,6 +29,7 @@
     <string name="core_experiment_sound_effects_title">音效</string>
     <string name="core_experiment_server_address_links_title">按服务器地址打开链接</string>
     <string name="core_experiment_in_app_browser_title">应用内浏览器</string>
+    <string name="core_experiment_media_carousel_title">媒体轮播</string>
     <string name="core_experiment_since_you_left_title">离开后的动态</string>
     <string name="core_experiment_session_switcher_title">会话切换器</string>
     <string name="core_experiment_server_title_switch_title">点击标题切换</string>

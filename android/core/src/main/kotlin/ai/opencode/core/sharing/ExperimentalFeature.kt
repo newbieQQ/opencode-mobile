@@ -46,6 +46,7 @@ enum class ExperimentalFeature(
         // Approves what an agent asks to do without showing it.
         joinsAll = false,
     ),
+    shareSheetDictation("share-sheet-dictation", R.string.core_experiment_share_sheet_dictation_title, ExperimentalGroup.composer, "mic"),
 
     // Calls
     backgroundCallIntent(
@@ -71,6 +72,7 @@ enum class ExperimentalFeature(
 
     // Transcript
     inAppBrowser("in-app-browser", R.string.core_experiment_in_app_browser_title, ExperimentalGroup.transcript, "safari"),
+    mediaCarousel("media-carousel", R.string.core_experiment_media_carousel_title, ExperimentalGroup.transcript, "rectangle.stack"),
 
     // Removed; kept only until the modules that still read them port the removal.
 

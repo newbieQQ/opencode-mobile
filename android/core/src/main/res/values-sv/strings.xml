@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Agentval</string>
     <string name="core_experiment_hide_models_title">Göm oanvända modeller</string>
+    <string name="core_experiment_share_sheet_dictation_title">Diktering i delningspanelen</string>
     <string name="core_experiment_auto_accept_permissions_title">Autoacceptera behörigheter</string>
     <string name="core_experiment_background_call_intent_title">Genväg för bakgrundssamtal</string>
     <string name="core_experiment_voice_session_delegator_title">Sessionsdelegerare för OpenCode</string>
@@ -28,6 +29,7 @@
     <string name="core_experiment_sound_effects_title">Ljudeffekter</string>
     <string name="core_experiment_server_address_links_title">Öppna länkar via serveradress</string>
     <string name="core_experiment_in_app_browser_title">Webbläsare i appen</string>
+    <string name="core_experiment_media_carousel_title">Mediekarusell</string>
     <string name="core_experiment_since_you_left_title">Sedan sist</string>
     <string name="core_experiment_session_switcher_title">Sessionsväxlare</string>
     <string name="core_experiment_server_title_switch_title">Växla via rubriken</string>

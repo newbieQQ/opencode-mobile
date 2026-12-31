@@ -66,12 +66,43 @@ nonisolated extension OpenCodeClient {
     return payload.data.map(\.job).filter(\.isRunning)
   }
 
+  /// Running jobs across every session on the server.
+  @concurrent
+  static func requestAllRunningJobs(
+    _ server: OpenCodeServer
+  ) async throws(OpenCodeClientError) -> [OpenCodeJob] {
+    let payload: DataPayload<[JobInfo]> = try await request(
+      path: "/api/experimental/job",
+      query: [URLQueryItem(name: "status", value: "running")],
+      server: server
+    )
+    return payload.data.map(\.job).filter(\.isRunning)
+  }
+
   @concurrent
   static func requestCancelJob(
     _ server: OpenCodeServer,
     jobID: String
   ) async throws(OpenCodeClientError) {
     _ = try await perform(path: "/api/experimental/job/\(jobID)/cancel", method: "POST", idempotency: .idempotent, server: server)
+  }
+
+  @concurrent
+  static func requestGoal(
+    _ server: OpenCodeServer,
+    directory: String,
+    sessionID: String
+  ) async throws(OpenCodeClientError) -> OpenCodeGoal? {
+    struct Payload: Decodable, Sendable { var output: Lenient<OpenCodeGoal>? }
+    let payload: Payload = try await request(
+      path: "/api/rpc/opencode.goal/get",
+      query: locationQuery(directory),
+      method: "POST",
+      body: try encodedBody(["input": ["sessionID": sessionID]], describing: "goal request"),
+      idempotency: .idempotent,
+      server: server
+    )
+    return payload.output?.value
   }
 
   @concurrent

@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Pemilihan ejen</string>
     <string name="core_experiment_hide_models_title">Sembunyi model tidak digunakan</string>
+    <string name="core_experiment_share_sheet_dictation_title">Imlak panel kongsi</string>
     <string name="core_experiment_auto_accept_permissions_title">Terima kebenaran secara automatik</string>
     <string name="core_experiment_background_call_intent_title">Pintasan panggilan latar belakang</string>
     <string name="core_experiment_voice_session_delegator_title">Pewakil sesi OpenCode</string>
@@ -28,6 +29,7 @@
     <string name="core_experiment_sound_effects_title">Kesan bunyi</string>
     <string name="core_experiment_server_address_links_title">Buka pautan mengikut alamat pelayan</string>
     <string name="core_experiment_in_app_browser_title">Pelayar dalam aplikasi</string>
+    <string name="core_experiment_media_carousel_title">Karusel media</string>
     <string name="core_experiment_since_you_left_title">Sejak anda pergi</string>
     <string name="core_experiment_session_switcher_title">Penukar sesi</string>
     <string name="core_experiment_server_title_switch_title">Tajuk sebagai suis</string>

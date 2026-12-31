@@ -19,12 +19,6 @@ final class ComposerTapZoneLabTests: SessionLabUITestCase {
     app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
   }
 
-  private func environment(agents: Bool = false) -> [String: String] {
-    var environment = launchEnvironment
-    if agents { environment["OPENCODE_LAB_EXPERIMENTS"] = "agent-selection" }
-    return environment
-  }
-
   /// A drag on the transcript puts the keys away; a draft keeps it expanded.
   private func putKeyboardAway(_ field: XCUIElement) async throws {
     if keyboard.exists {
@@ -105,8 +99,7 @@ final class ComposerTapZoneLabTests: SessionLabUITestCase {
   private func typedDraft(agents: Bool = false) async throws -> XCUIElement {
     try await start(
       mode: "complete",
-      launchArguments: interfaceStyleArguments("dark"),
-      environment: environment(agents: agents)
+      launchArguments: interfaceStyleArguments("dark") + ["-agent-selection", agents ? "<true/>" : "<false/>"]
     )
     let field = answerField(named: "Message")
     XCTAssertTrue(field.waitForExistence(timeout: 10))
@@ -125,7 +118,7 @@ final class ComposerTapZoneLabTests: SessionLabUITestCase {
 
   /// A new session's empty composer rests expanded: the same zones.
   func testTapsBetweenTextAndModelFocusANewSession() async throws {
-    try await start(mode: "markdown", launchArguments: interfaceStyleArguments("dark"), environment: environment())
+    try await start(mode: "markdown", launchArguments: interfaceStyleArguments("dark") + ["-agent-selection", "<false/>"])
     try await openDrawer()
     tap(button("New Session"))
     XCTAssertTrue(app.buttons["All Projects"].waitForExistence(timeout: 8), "A new session's draft opened")

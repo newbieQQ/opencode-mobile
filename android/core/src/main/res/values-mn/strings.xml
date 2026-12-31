@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Агент сонгох</string>
     <string name="core_experiment_hide_models_title">Ашигладаггүй загваруудыг нуух</string>
+    <string name="core_experiment_share_sheet_dictation_title">Хуваалцах самбарт дуугаар бичих</string>
     <string name="core_experiment_auto_accept_permissions_title">Зөвшөөрлийг автоматаар хүлээн авах</string>
     <string name="core_experiment_background_call_intent_title">Арын горимд дуудах товчлол</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode сесс хуваарилагч</string>
@@ -28,6 +29,7 @@
     <string name="core_experiment_sound_effects_title">Дууны эффект</string>
     <string name="core_experiment_server_address_links_title">Холбоосыг серверийн хаягаар нээх</string>
     <string name="core_experiment_in_app_browser_title">Апп доторх хөтөч</string>
+    <string name="core_experiment_media_carousel_title">Медиа карусель</string>
     <string name="core_experiment_since_you_left_title">Таныг гарснаас хойш</string>
     <string name="core_experiment_session_switcher_title">Сесс сэлгэгч</string>
     <string name="core_experiment_server_title_switch_title">Гарчгаар сэлгэх</string>

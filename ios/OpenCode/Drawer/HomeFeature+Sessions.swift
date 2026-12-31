@@ -24,7 +24,7 @@ extension HomeFeature {
         state.sessionDetail?.modelApplied(model, sessionID: sessionID)
       }
       return .none
-    case .modelPicked, .variantPicked, .pendingRequestsResponse, .requestDock:
+    case .modelPicked, .variantPicked, .agentPicked, .agentApplied, .pendingRequestsResponse, .requestDock:
       state.syncTopSubagentVoiceTarget(id: id)
       return .none
     case let .viewAcknowledged(sessionID, idle):
@@ -95,13 +95,16 @@ extension HomeFeature {
       return sessionMoved(&state, sessionID: sessionID, directory: directory)
 
     case let .familyPicked(sessionID):
-      if var detail = state.sessionDetail, detail.session?.id == sessionID,
-         let snapshot = state.sessionSnapshots[sessionID],
-         snapshot.session.directory == detail.session?.directory {
-        snapshot.restoreSessionData(into: &detail)
-        // What the reader saw there last time, as reopening it would.
-        detail.noteOpening(seen: snapshot.seenItemIDs, unread: snapshot.hasUnseenItems)
-        detail.reconcileInvariants()
+      if var detail = state.sessionDetail, detail.session?.id == sessionID {
+        if let snapshot = state.sessionSnapshots[sessionID],
+           snapshot.session.directory == detail.session?.directory {
+          snapshot.restoreSessionData(into: &detail)
+          // What the reader saw there last time, as reopening it would.
+          detail.noteOpening(seen: snapshot.seenItemIDs, unread: snapshot.hasUnseenItems)
+          detail.reconcileInvariants()
+        } else {
+          state.restorePersistedPick(into: &detail)
+        }
         state.sessionDetail = detail
       }
       if state.sessionDetail?.readsOnView == true,
@@ -173,6 +176,18 @@ extension HomeFeature {
       state.noteModel(model, sessionID: sessionID)
       return .none
 
+    case let .agentApplied(sessionID, agent),
+         let .voice(.presented(.delegate(.agentApplied(sessionID, agent)))):
+      if let index = state.sessions.firstIndex(where: { $0.id == sessionID }) { state.sessions[index].agent = agent }
+      // A call's request can land after the screen moved on, or in a pushed subagent.
+      if var snapshot = state.sessionSnapshots[sessionID] {
+        snapshot.session.agent = agent
+        if let index = snapshot.family.firstIndex(where: { $0.id == sessionID }) { snapshot.family[index].agent = agent }
+        state.sessionSnapshots[sessionID] = snapshot
+      }
+      for id in state.subagentStack.ids { state.subagentStack[id: id]?.agentApplied(agent, sessionID: sessionID) }
+      return .none
+
     case let .voice(.presented(.delegate(.modelSwitched(sessionID?, model)))):
       state.noteModel(model, sessionID: sessionID, replacesPick: true)
       return .none
@@ -240,6 +255,22 @@ extension HomeFeature {
         return resolveSessionLinks(ids, into: &state)
       case let .openSessionLink(id):
         return openSessionLink(id, into: &state)
+      case let .answerSideQuestion(sessionID, id, prompt):
+        let server = state.server
+        let openCodeClient = openCodeClient
+        return .run { send in
+          do throws(OpenCodeClientError) {
+            let answer = try await openCodeClient.generate(server, sessionID, prompt)
+            await send(.sideQuestionFinished(sessionID: sessionID, id: id, .success(answer)))
+          } catch {
+            guard !Task.isCancelled else { return }
+            AppLog.network.notice("Couldn’t answer a side question: \(error.logSummary)")
+            await send(.sideQuestionFinished(sessionID: sessionID, id: id, .failure(error)))
+          }
+        }
+        .cancellable(id: SessionFeature.CancelID.sideQuestion(id), cancelInFlight: true)
+      case let .cancelSideQuestion(id):
+        return .cancel(id: SessionFeature.CancelID.sideQuestion(id))
       case .callRequested:
         return startCallOnTop(&state)
       case let .togglePin(sessionID):

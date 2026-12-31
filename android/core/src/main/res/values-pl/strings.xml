@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Wybór agenta</string>
     <string name="core_experiment_hide_models_title">Ukryj nieużywane modele</string>
+    <string name="core_experiment_share_sheet_dictation_title">Dyktowanie w panelu udostępniania</string>
     <string name="core_experiment_auto_accept_permissions_title">Automatycznie akceptuj uprawnienia</string>
     <string name="core_experiment_background_call_intent_title">Skrót do rozmowy w tle</string>
     <string name="core_experiment_voice_session_delegator_title">Delegowanie sesji OpenCode</string>
@@ -28,6 +29,7 @@
     <string name="core_experiment_sound_effects_title">Efekty dźwiękowe</string>
     <string name="core_experiment_server_address_links_title">Otwieraj linki według adresu serwera</string>
     <string name="core_experiment_in_app_browser_title">Przeglądarka w aplikacji</string>
+    <string name="core_experiment_media_carousel_title">Karuzela multimediów</string>
     <string name="core_experiment_since_you_left_title">Pod twoją nieobecność</string>
     <string name="core_experiment_session_switcher_title">Przełącznik sesji</string>
     <string name="core_experiment_server_title_switch_title">Tytuł jako przełącznik</string>
