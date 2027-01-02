@@ -89,7 +89,7 @@ data class SessionSearch(
 )
 
 /** What the drawer shows under its last row. */
-enum class DrawerListFooter { loading, older, failed }
+enum class DrawerListFooter { loading, failed }
 
 sealed interface SessionPagesAction {
     /** The list's last row came into view. */
