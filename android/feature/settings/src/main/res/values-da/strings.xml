@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Søg modeller</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Variant</string>
+    <string name="settings_transcription_advanced">Avanceret</string>
+    <string name="settings_transcription_language">Sprog</string>
+    <string name="settings_transcription_language_placeholder">Automatisk</string>
+    <string name="settings_transcription_language_footer">Valgfri sprogangivelse, f.eks. en eller zh. Lad feltet stå tomt for automatisk genkendelse.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Navne, begreber eller kontekst</string>
+    <string name="settings_transcription_prompt_footer">Hjælper med stavning og formulering. Nyere sessionskontekst og din nuværende kladde tilføjes automatisk.</string>
+    <string name="settings_transcription_no_models">Ingen kompatible modeller</string>
+    <string name="settings_transcription_no_models_description">Forbind en transskriptionsmodel eller en model, der understøtter lyd, på denne server.</string>
+    <string name="settings_transcription_no_matching_models">Ingen matchende modeller</string>
+    <string name="settings_transcription_model_missing">Vælg en model</string>
+    <string name="settings_transcription_default_with_model">Standard (%1$s)</string>
+    <string name="settings_transcription_no_server">Forbind til en server for at konfigurere fjerndiktering.</string>
+    <string name="settings_transcription_footer">Sender optaget lyd til den forbundne OpenCode-server i stedet for enhedens talegenkendelse.</string>
     <string name="settings_models_show_provider">Vis %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Skrivefelt</string>
     <string name="settings_sessions_return_key_sends">Send med Enter</string>
     <string name="settings_sessions_dictation">Diktering</string>
+    <string name="settings_sessions_remote_dictation">Fjerndiktering</string>
     <string name="settings_sessions_send_voice_as_audio">Send stemme som lyd</string>
     <string name="settings_sessions_audio_footer">Kompatible modeller hører din optagelse. Stop optagelsen, før du sender, hvis du vil redigere teksten i stedet.</string>
     <string name="settings_sessions_transcript_header">Transskription</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Nye sessioner starter i %1$s, hvor serveren blev startet.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Nye sessioner starter i den mappe, serveren blev startet i.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Nye sessioner starter i det projekt, du brugte senest.</string>
-    <string name="settings_sessions_list_header">Sessionsliste</string>
-    <string name="settings_sessions_group_by">Gruppér efter</string>
-    <string name="settings_sessions_open_sessions">Åbne sessioner</string>
     <string name="settings_sessions_open_at_launch">Åbn ved opstart</string>
     <string name="settings_sessions_open_at_launch_new_session">Ny session</string>
     <string name="settings_sessions_open_at_launch_last_session">Seneste session</string>
     <string name="settings_sessions_open_at_launch_footer">Hvad appen viser, når du åbner den eller vender tilbage efter noget tid. Vælg en session med Åbn ved opstart i dens menu.</string>
-    <string name="settings_sessions_open_sessions_footer">Åbne sessioner holder de sessioner, du åbner, øverst på listen, indtil du lukker dem.</string>
-    <string name="settings_sessions_servers_header">Vis sessioner fra</string>
-    <string name="settings_sessions_servers_footer">Sessionslisten viser også sessioner fra dine andre servere. Når du åbner en, skifter du til dens server.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Vis %1$d server</item>
-        <item quantity="other">Vis alle %1$d servere</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Forbindelser</string>

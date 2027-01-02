@@ -127,24 +127,6 @@ internal fun reducePreferences(state: State, action: HomeSettingsFeature.Action)
     }
 }
 
-internal fun HomeFeature.Action.changesAppearanceMode(settingsShown: Boolean): Boolean {
-    val preference = when (this) {
-        is HomeFeature.Action.Settings -> action
-        is HomeFeature.Action.SettingsScreen -> {
-            if (!settingsShown) return false
-            val presented = (action as? PresentationAction.Presented)?.action
-            (presented as? SettingsFeature.Action.Settings)?.action
-        }
-        else -> return false
-    }
-    return preference is HomeSettingsFeature.Action.AppearanceModeChanged &&
-        preference.mode != shared(ThemeSharedKeys.appearanceMode).value
-}
-
-/** Drops a single-project scope that belongs to the other drawer mode. */
-internal fun State.clearingDrawerProject(): State =
-    if (drawerProject == null && drawerProjectServer == null) this else copy(drawerProject = null, drawerProjectServer = null)
-
 /** What the presented Settings asks of Home. Its own actions are reduced by [SettingsFeature] first. */
 internal fun HomeFeature.reduceSettingsScreen(state: State, action: PresentationAction<SettingsFeature.Action>): HomeReduced {
     val presented = (action as? PresentationAction.Presented)?.action ?: return Reduced(state)
@@ -155,7 +137,6 @@ internal fun HomeFeature.reduceSettingsScreen(state: State, action: Presentation
             when {
                 presented.action.switchesOffSessionLiveActivity -> stopSessionActivity(state)
                 presented.action is HomeSettingsFeature.Action.ShowThinkingChanged -> Reduced(state, rereadTranscripts(state))
-                presented.action is HomeSettingsFeature.Action.SessionListGroupingChanged -> Reduced(state.copy(drawerProject = null, drawerProjectServer = null))
                 // A live call's next request goes by these.
                 presented.action is HomeSettingsFeature.Action.AgentSelectionChanged || presented.action is HomeSettingsFeature.Action.DefaultAgentChanged ->
                     Reduced(state.updatingDetail { it.syncVoiceTarget(state.topDetail) })

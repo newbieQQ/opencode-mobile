@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Gözleg modelleri</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Görnüş</string>
+    <string name="settings_transcription_advanced">Ösen</string>
+    <string name="settings_transcription_language">Dil</string>
+    <string name="settings_transcription_language_placeholder">Awto</string>
+    <string name="settings_transcription_language_footer">Islege görä dil görkezmesi, mysal üçin en ýa-da zh. Awtomatik anyklamak üçin boş goýuň.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Atlar, terminler ýa-da kontekst</string>
+    <string name="settings_transcription_prompt_footer">Dogry ýazuwa we aňlatmalara kömek edýär. Soňky sessiýanyň konteksti we häzirki garalamaňyz awtomatik goşulýar.</string>
+    <string name="settings_transcription_no_models">Utgaşykly model ýok</string>
+    <string name="settings_transcription_no_models_description">Bu serwerde transkripsiýa modelini ýa-da ses goldawly modeli birikdiriň.</string>
+    <string name="settings_transcription_no_matching_models">Gabat gelýän model ýok</string>
+    <string name="settings_transcription_model_missing">Model saýlaň</string>
+    <string name="settings_transcription_default_with_model">Bellenen (%1$s)</string>
+    <string name="settings_transcription_no_server">Uzakdan ses bilen ýazmagy sazlamak üçin serwere birigiň.</string>
+    <string name="settings_transcription_footer">Ýazga alnan sesi enjamdaky ses tanaýjynyň ýerine birikdirilen OpenCode serwerine iberýär.</string>
     <string name="settings_models_show_provider">%1$s görkez</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Habar ýazmak</string>
     <string name="settings_sessions_return_key_sends">Enter düwmesi iberýär</string>
     <string name="settings_sessions_dictation">Ses bilen ýazmak</string>
+    <string name="settings_sessions_remote_dictation">Uzakdan ses bilen ýazmak</string>
     <string name="settings_sessions_send_voice_as_audio">Sesi audio görnüşinde iber</string>
     <string name="settings_sessions_audio_footer">Gabat gelýän modeller ses ýazgyňyzy eşidýär. Teksti üýtgetmek üçin ibermezden öň ýazgyny durzuň.</string>
     <string name="settings_sessions_transcript_header">Ýazgy</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Täze sessiýalar serweriň işledilen ýeri bolan %1$s papkasynda başlaýar.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Täze sessiýalar serweriň işledilen papkasynda başlaýar.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Täze sessiýalar iň soňky ulanan taslamaňyzda başlaýar.</string>
-    <string name="settings_sessions_list_header">Sessiýa sanawy</string>
-    <string name="settings_sessions_group_by">Toparlamak</string>
-    <string name="settings_sessions_open_sessions">Açyk sessiýalar</string>
     <string name="settings_sessions_open_at_launch">Açylyşda aç</string>
     <string name="settings_sessions_open_at_launch_new_session">Täze sessiýa</string>
     <string name="settings_sessions_open_at_launch_last_session">Soňky sessiýa</string>
     <string name="settings_sessions_open_at_launch_footer">Programmany açanyňyzda ýa-da biraz wagtdan soň dolananyňyzda näme görkezilýändigi. Sessiýany menýusyndaky «Açylyşda aç» arkaly saýlaň.</string>
-    <string name="settings_sessions_open_sessions_footer">«Açyk sessiýalar» açan sessiýalaryňyzy olary ýapýançaňyz sanawyň ýokarsynda saklaýar.</string>
-    <string name="settings_sessions_servers_header">Sessiýalary görkeziljek serwerler</string>
-    <string name="settings_sessions_servers_footer">Sessiýa sanawy beýleki serwerleriňizdäki sessiýalary hem görkezýär. Birini açsaňyz, onuň serwerine geçilýär.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Ähli %1$d serweri görkez</item>
-        <item quantity="other">Ähli %1$d serweri görkez</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Baglanyşyklar</string>

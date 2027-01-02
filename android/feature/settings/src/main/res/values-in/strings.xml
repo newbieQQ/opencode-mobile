@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Cari model</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Varian</string>
+    <string name="settings_transcription_advanced">Canggih</string>
+    <string name="settings_transcription_language">Bahasa</string>
+    <string name="settings_transcription_language_placeholder">Otomatis</string>
+    <string name="settings_transcription_language_footer">Petunjuk bahasa opsional, seperti en atau zh. Kosongkan untuk deteksi otomatis.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Nama, istilah, atau konteks</string>
+    <string name="settings_transcription_prompt_footer">Membantu ejaan dan susunan kata. Konteks sesi terbaru dan draf Anda saat ini ditambahkan secara otomatis.</string>
+    <string name="settings_transcription_no_models">Tidak ada model yang kompatibel</string>
+    <string name="settings_transcription_no_models_description">Hubungkan model transkripsi atau model yang mendukung audio di server ini.</string>
+    <string name="settings_transcription_no_matching_models">Tidak ada model yang cocok</string>
+    <string name="settings_transcription_model_missing">Pilih model</string>
+    <string name="settings_transcription_default_with_model">Bawaan (%1$s)</string>
+    <string name="settings_transcription_no_server">Hubungkan ke server untuk mengonfigurasi dikte jarak jauh.</string>
+    <string name="settings_transcription_footer">Mengirim rekaman audio ke server OpenCode yang terhubung, bukan ke pengenal ucapan di perangkat.</string>
     <string name="settings_models_show_provider">Tampilkan %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Kolom pesan</string>
     <string name="settings_sessions_return_key_sends">Tombol Enter untuk mengirim</string>
     <string name="settings_sessions_dictation">Dikte</string>
+    <string name="settings_sessions_remote_dictation">Dikte jarak jauh</string>
     <string name="settings_sessions_send_voice_as_audio">Kirim Suara sebagai Audio</string>
     <string name="settings_sessions_audio_footer">Model yang kompatibel mendengar rekaman Anda. Untuk mengedit teks, hentikan rekaman sebelum mengirim.</string>
     <string name="settings_sessions_transcript_header">Transkrip</string>
@@ -83,19 +100,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Sesi baru dimulai di %1$s, tempat server dijalankan.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Sesi baru dimulai di folder tempat server dijalankan.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Sesi baru dimulai di proyek yang terakhir Anda gunakan.</string>
-    <string name="settings_sessions_list_header">Daftar sesi</string>
-    <string name="settings_sessions_group_by">Kelompokkan menurut</string>
-    <string name="settings_sessions_open_sessions">Sesi terbuka</string>
     <string name="settings_sessions_open_at_launch">Buka saat dimulai</string>
     <string name="settings_sessions_open_at_launch_new_session">Sesi baru</string>
     <string name="settings_sessions_open_at_launch_last_session">Sesi terakhir</string>
     <string name="settings_sessions_open_at_launch_footer">Yang ditampilkan aplikasi saat Anda membukanya, atau kembali setelah beberapa lama. Pilih sesi melalui Buka saat dimulai di menunya.</string>
-    <string name="settings_sessions_open_sessions_footer">Sesi terbuka menjaga sesi yang Anda buka tetap di bagian atas daftar sampai Anda menutupnya.</string>
-    <string name="settings_sessions_servers_header">Tampilkan sesi dari</string>
-    <string name="settings_sessions_servers_footer">Daftar sesi juga menampilkan sesi dari server Anda yang lain. Membuka salah satunya akan beralih ke servernya.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">Tampilkan semua %1$d server</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Koneksi</string>

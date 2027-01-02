@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Որոնել մոդելներ</string>
+    <string name="settings_transcription_model">Մոդել</string>
+    <string name="settings_transcription_variant">Տարբերակ</string>
+    <string name="settings_transcription_advanced">Ընդլայնված</string>
+    <string name="settings_transcription_language">Լեզու</string>
+    <string name="settings_transcription_language_placeholder">Ավտոմատ</string>
+    <string name="settings_transcription_language_footer">Լեզվի ոչ պարտադիր հուշում, օրինակ՝ en կամ zh։ Թողեք դատարկ՝ ավտոմատ որոշելու համար։</string>
+    <string name="settings_transcription_prompt">Հուշում</string>
+    <string name="settings_transcription_prompt_placeholder">Անուններ, տերմիններ կամ համատեքստ</string>
+    <string name="settings_transcription_prompt_footer">Օգնում է ուղղագրության և ձևակերպման հարցում։ Նիստի վերջին համատեքստը և ձեր ընթացիկ սևագիրն ավելացվում են ավտոմատ։</string>
+    <string name="settings_transcription_no_models">Համատեղելի մոդելներ չկան</string>
+    <string name="settings_transcription_no_models_description">Այս սերվերում միացրեք տառադարձման կամ ձայնի աջակցությամբ մոդել։</string>
+    <string name="settings_transcription_no_matching_models">Համապատասխան մոդելներ չկան</string>
+    <string name="settings_transcription_model_missing">Ընտրեք մոդել</string>
+    <string name="settings_transcription_default_with_model">Լռելյայն (%1$s)</string>
+    <string name="settings_transcription_no_server">Միացեք սերվերին՝ հեռակա թելադրումը կարգավորելու համար։</string>
+    <string name="settings_transcription_footer">Ձայնագրությունն ուղարկում է միացված OpenCode սերվերին՝ սարքի խոսքի ճանաչման համակարգի փոխարեն։</string>
     <string name="settings_models_show_provider">Ցույց տալ %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Հաղորդագրության խմբագրիչ</string>
     <string name="settings_sessions_return_key_sends">Ուղարկել Return ստեղնով</string>
     <string name="settings_sessions_dictation">Թելադրում</string>
+    <string name="settings_sessions_remote_dictation">Հեռակա թելադրում</string>
     <string name="settings_sessions_send_voice_as_audio">Ուղարկել ձայնը որպես աուդիո</string>
     <string name="settings_sessions_audio_footer">Համատեղելի մոդելները լսում են ձեր ձայնագրությունը։ Տեքստը խմբագրելու համար ուղարկելուց առաջ դադարեցրեք ձայնագրումը։</string>
     <string name="settings_sessions_transcript_header">Սղագրություն</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Նոր նիստերը սկսվում են %1$s-ում, որտեղ գործարկվել է սերվերը։</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Նոր նիստերը սկսվում են այն թղթապանակում, որտեղ գործարկվել է սերվերը։</string>
     <string name="settings_sessions_start_in_recent_project_footer">Նոր նիստերը սկսվում են ձեր վերջին օգտագործած նախագծում։</string>
-    <string name="settings_sessions_list_header">Նիստերի ցուցակ</string>
-    <string name="settings_sessions_group_by">Խմբավորել ըստ</string>
-    <string name="settings_sessions_open_sessions">Բաց նիստեր</string>
     <string name="settings_sessions_open_at_launch">Բացել մեկնարկին</string>
     <string name="settings_sessions_open_at_launch_new_session">Նոր նիստ</string>
     <string name="settings_sessions_open_at_launch_last_session">Վերջին նիստը</string>
     <string name="settings_sessions_open_at_launch_footer">Այն, ինչ հավելվածը ցույց է տալիս, երբ բացում եք այն կամ որոշ ժամանակ անց վերադառնում։ Նիստ ընտրելու համար դրա մենյուում սեղմեք «Բացել մեկնարկին»։</string>
-    <string name="settings_sessions_open_sessions_footer">«Բաց նիստեր»-ը ձեր բացած նիստերը պահում է ցուցակի վերևում, մինչև դրանք փակեք։</string>
-    <string name="settings_sessions_servers_header">Որտեղից ցույց տալ նիստերը</string>
-    <string name="settings_sessions_servers_footer">Նիստերի ցուցակում երևում են նաև ձեր մյուս սերվերների նիստերը։ Որևէ մեկը բացելիս կանցնեք դրա սերվերին։</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Ցույց տալ բոլոր %1$d սերվերը</item>
-        <item quantity="other">Ցույց տալ բոլոր %1$d սերվերները</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Միացումներ</string>

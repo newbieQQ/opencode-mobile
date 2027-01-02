@@ -7,6 +7,7 @@ import ai.opencode.core.log.AppLog
 import ai.opencode.core.scene.ActiveScene
 import ai.opencode.core.sharing.SharedStore
 import ai.opencode.devtools.DevTools
+import ai.opencode.feature.composer.DictationClient
 import ai.opencode.feature.media.AgentImageSizeCache
 import ai.opencode.feature.media.MediaReferenceClient
 import ai.opencode.feature.session.AgentActivityLedger
@@ -142,6 +143,8 @@ class OpenCodeApplication : Application(), Configuration.Provider {
         // thread. Resolved after AppDependencies so the recorder gets the installed uploader.
         val voiceCallLog = dependency(VoiceCallLogClient)
         launchScope.launch(Dispatchers.IO) { voiceCallLog.recoverInterrupted() }
+        val dictation = dependency(DictationClient)
+        launchScope.launch(Dispatchers.IO) { dictation.clearRetries() }
         // Remembered image shapes are read off the main thread.
         AgentImageSizeCache.live.warm()
         MediaReferenceClient.warmLiveSizes()

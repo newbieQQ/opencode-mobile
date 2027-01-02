@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Modellarni qidirish</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Variant</string>
+    <string name="settings_transcription_advanced">Kengaytirilgan</string>
+    <string name="settings_transcription_language">Til</string>
+    <string name="settings_transcription_language_placeholder">Avtomatik</string>
+    <string name="settings_transcription_language_footer">Ixtiyoriy til ko‘rsatmasi, masalan, en yoki zh. Avtomatik aniqlash uchun bo‘sh qoldiring.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Nomlar, atamalar yoki kontekst</string>
+    <string name="settings_transcription_prompt_footer">Imlo va ifodalashga yordam beradi. Oxirgi sessiya konteksti va joriy qoralamangiz avtomatik qo‘shiladi.</string>
+    <string name="settings_transcription_no_models">Mos keluvchi modellar yo‘q</string>
+    <string name="settings_transcription_no_models_description">Bu serverda transkripsiya modeli yoki audioni qo‘llab-quvvatlaydigan modelni ulang.</string>
+    <string name="settings_transcription_no_matching_models">Mos modellar yo‘q</string>
+    <string name="settings_transcription_model_missing">Modelni tanlang</string>
+    <string name="settings_transcription_default_with_model">Standart (%1$s)</string>
+    <string name="settings_transcription_no_server">Masofaviy ovozli kiritishni sozlash uchun serverga ulaning.</string>
+    <string name="settings_transcription_footer">Yozib olingan audioni qurilmadagi nutqni tanish tizimi o‘rniga ulangan OpenCode serveriga yuboradi.</string>
     <string name="settings_models_show_provider">%1$s modellarini ko‘rsatish</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Xabar yozish</string>
     <string name="settings_sessions_return_key_sends">Enter bilan yuborish</string>
     <string name="settings_sessions_dictation">Ovozli kiritish</string>
+    <string name="settings_sessions_remote_dictation">Masofaviy ovozli kiritish</string>
     <string name="settings_sessions_send_voice_as_audio">Ovozni audio sifatida yuborish</string>
     <string name="settings_sessions_audio_footer">Mos modellar yozuvingizni eshitadi. Matnni tahrirlash uchun yuborishdan oldin yozishni toʻxtating.</string>
     <string name="settings_sessions_transcript_header">Suhbat matni</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Yangi sessiyalar server ishga tushirilgan %1$s jildida boshlanadi.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Yangi sessiyalar server ishga tushirilgan jildda boshlanadi.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Yangi sessiyalar oxirgi foydalangan loyihangizda boshlanadi.</string>
-    <string name="settings_sessions_list_header">Sessiyalar ro‘yxati</string>
-    <string name="settings_sessions_group_by">Guruhlash</string>
-    <string name="settings_sessions_open_sessions">Ochiq sessiyalar</string>
     <string name="settings_sessions_open_at_launch">Ishga tushganda ochish</string>
     <string name="settings_sessions_open_at_launch_new_session">Yangi sessiya</string>
     <string name="settings_sessions_open_at_launch_last_session">Oxirgi sessiya</string>
     <string name="settings_sessions_open_at_launch_footer">Ilovani ochganingizda yoki bir muddatdan so‘ng qaytganingizda nima ko‘rsatilishi. Sessiyani menyusidagi «Ishga tushganda ochish» orqali tanlang.</string>
-    <string name="settings_sessions_open_sessions_footer">“Ochiq sessiyalar” siz ochgan sessiyalarni yopmaguningizcha ro‘yxat yuqorisida saqlab turadi.</string>
-    <string name="settings_sessions_servers_header">Sessiyalar ko‘rsatiladigan serverlar</string>
-    <string name="settings_sessions_servers_footer">Sessiyalar ro‘yxatida boshqa serverlaringizdagi sessiyalar ham ko‘rsatiladi. Ulardan birini ochsangiz, uning serveriga o‘tiladi.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Barcha %1$d ta serverni ko‘rsatish</item>
-        <item quantity="other">Barcha %1$d ta serverni ko‘rsatish</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Ulanishlar</string>

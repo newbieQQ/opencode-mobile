@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Otsige mudeleid</string>
+    <string name="settings_transcription_model">Mudel</string>
+    <string name="settings_transcription_variant">Variant</string>
+    <string name="settings_transcription_advanced">Täpsemalt</string>
+    <string name="settings_transcription_language">Keel</string>
+    <string name="settings_transcription_language_placeholder">Automaatne</string>
+    <string name="settings_transcription_language_footer">Valikuline keelevihje, näiteks en või zh. Automaatseks tuvastamiseks jäta tühjaks.</string>
+    <string name="settings_transcription_prompt">Viip</string>
+    <string name="settings_transcription_prompt_placeholder">Nimed, terminid või kontekst</string>
+    <string name="settings_transcription_prompt_footer">Suunab õigekirja ja sõnastust. Hiljutise seansi kontekst ja sinu praegune mustand lisatakse automaatselt.</string>
+    <string name="settings_transcription_no_models">Ühilduvaid mudeleid pole</string>
+    <string name="settings_transcription_no_models_description">Ühenda selles serveris transkribeerimismudel või helitoega mudel.</string>
+    <string name="settings_transcription_no_matching_models">Sobivaid mudeleid pole</string>
+    <string name="settings_transcription_model_missing">Vali mudel</string>
+    <string name="settings_transcription_default_with_model">Vaikimisi (%1$s)</string>
+    <string name="settings_transcription_no_server">Ühenda serveriga, et seadistada kaugdikteerimine.</string>
+    <string name="settings_transcription_footer">Saadab salvestatud heli seadmesisese kõnetuvastuse asemel ühendatud OpenCode\'i serverisse.</string>
     <string name="settings_models_show_provider">Näita %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Sõnumiredaktor</string>
     <string name="settings_sessions_return_key_sends">Enter saadab sõnumi</string>
     <string name="settings_sessions_dictation">Dikteerimine</string>
+    <string name="settings_sessions_remote_dictation">Kaugdikteerimine</string>
     <string name="settings_sessions_send_voice_as_audio">Saada hääl helina</string>
     <string name="settings_sessions_audio_footer">Ühilduvad mudelid kuulevad sinu salvestist. Teksti muutmiseks peata salvestamine enne saatmist.</string>
     <string name="settings_sessions_transcript_header">Vestluse tekst</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Uued seansid algavad kaustas %1$s, kus server käivitati.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Uued seansid algavad kaustas, kus server käivitati.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Uued seansid algavad viimati kasutatud projektis.</string>
-    <string name="settings_sessions_list_header">Seansiloend</string>
-    <string name="settings_sessions_group_by">Rühmita</string>
-    <string name="settings_sessions_open_sessions">Avatud seansid</string>
     <string name="settings_sessions_open_at_launch">Ava käivitamisel</string>
     <string name="settings_sessions_open_at_launch_new_session">Uus seanss</string>
     <string name="settings_sessions_open_at_launch_last_session">Viimane seanss</string>
     <string name="settings_sessions_open_at_launch_footer">Mida rakendus näitab, kui selle avad või mõne aja pärast tagasi tuled. Vali seanss selle menüüst valikuga „Ava käivitamisel“.</string>
-    <string name="settings_sessions_open_sessions_footer">„Avatud seansid“ hoiab seansid, mille avad, loendi ülaosas, kuni need sulged.</string>
-    <string name="settings_sessions_servers_header">Näita seansse serveritest</string>
-    <string name="settings_sessions_servers_footer">Seansiloend näitab ka sinu teiste serverite seansse. Seansi avamisel minnakse üle selle serverile.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Näita %1$d serverit</item>
-        <item quantity="other">Näita kõiki %1$d serverit</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Ühendused</string>

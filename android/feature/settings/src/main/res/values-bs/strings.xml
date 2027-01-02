@@ -50,6 +50,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Pretraži modele</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Varijanta</string>
+    <string name="settings_transcription_advanced">Napredno</string>
+    <string name="settings_transcription_language">Jezik</string>
+    <string name="settings_transcription_language_placeholder">Automatski</string>
+    <string name="settings_transcription_language_footer">Opcionalna naznaka jezika, npr. en ili zh. Ostavi prazno za automatsko prepoznavanje.</string>
+    <string name="settings_transcription_prompt">Upit</string>
+    <string name="settings_transcription_prompt_placeholder">Imena, pojmovi ili kontekst</string>
+    <string name="settings_transcription_prompt_footer">Usmjerava pravopis i izražavanje. Kontekst nedavne sesije i tvoj trenutni nacrt dodaju se automatski.</string>
+    <string name="settings_transcription_no_models">Nema kompatibilnih modela</string>
+    <string name="settings_transcription_no_models_description">Poveži model za transkripciju ili model koji podržava zvuk na ovom serveru.</string>
+    <string name="settings_transcription_no_matching_models">Nema odgovarajućih modela</string>
+    <string name="settings_transcription_model_missing">Odaberi model</string>
+    <string name="settings_transcription_default_with_model">Podrazumijevano (%1$s)</string>
+    <string name="settings_transcription_no_server">Poveži se sa serverom da podesiš udaljeno diktiranje.</string>
+    <string name="settings_transcription_footer">Šalje snimljeni zvuk na povezani OpenCode server umjesto da koristi prepoznavanje govora na uređaju.</string>
     <string name="settings_models_show_provider">Prikaži %1$s</string>
 
     <!-- Notifications -->
@@ -67,6 +83,7 @@
     <string name="settings_sessions_composer_header">Polje za poruku</string>
     <string name="settings_sessions_return_key_sends">Enter šalje poruku</string>
     <string name="settings_sessions_dictation">Diktiranje</string>
+    <string name="settings_sessions_remote_dictation">Udaljeno diktiranje</string>
     <string name="settings_sessions_send_voice_as_audio">Pošalji glas kao audiozapis</string>
     <string name="settings_sessions_audio_footer">Kompatibilni modeli čuju vaš snimak. Za uređivanje teksta zaustavite snimanje prije slanja.</string>
     <string name="settings_sessions_transcript_header">Transkript</string>
@@ -85,21 +102,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Nove sesije se pokreću u %1$s, gdje je server pokrenut.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Nove sesije se pokreću u fascikli u kojoj je server pokrenut.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Nove sesije se pokreću u projektu koji si posljednji koristio.</string>
-    <string name="settings_sessions_list_header">Lista sesija</string>
-    <string name="settings_sessions_group_by">Grupiši po</string>
-    <string name="settings_sessions_open_sessions">Otvorene sesije</string>
     <string name="settings_sessions_open_at_launch">Otvori pri pokretanju</string>
     <string name="settings_sessions_open_at_launch_new_session">Nova sesija</string>
     <string name="settings_sessions_open_at_launch_last_session">Posljednja sesija</string>
     <string name="settings_sessions_open_at_launch_footer">Šta aplikacija prikazuje kad je otvoriš ili se vratiš nakon nekog vremena. Odaberi sesiju opcijom Otvori pri pokretanju u njenom meniju.</string>
-    <string name="settings_sessions_open_sessions_footer">Opcija Otvorene sesije drži sesije koje otvoriš na vrhu liste dok ih ne zatvoriš.</string>
-    <string name="settings_sessions_servers_header">Prikaži sesije sa</string>
-    <string name="settings_sessions_servers_footer">Lista sesija prikazuje i sesije s tvojih ostalih servera. Otvaranjem neke od njih prebacuješ se na njen server.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Prikaži sve servere (%1$d)</item>
-        <item quantity="few">Prikaži sva %1$d servera</item>
-        <item quantity="other">Prikaži svih %1$d servera</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Veze</string>

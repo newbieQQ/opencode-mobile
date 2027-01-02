@@ -51,6 +51,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Пошук моделей</string>
+    <string name="settings_transcription_model">Модель</string>
+    <string name="settings_transcription_variant">Варіант</string>
+    <string name="settings_transcription_advanced">Розширені</string>
+    <string name="settings_transcription_language">Мова</string>
+    <string name="settings_transcription_language_placeholder">Автоматично</string>
+    <string name="settings_transcription_language_footer">Необов’язкова підказка мови, наприклад en або zh. Залиште порожнім для автоматичного визначення.</string>
+    <string name="settings_transcription_prompt">Запит</string>
+    <string name="settings_transcription_prompt_placeholder">Імена, терміни або контекст</string>
+    <string name="settings_transcription_prompt_footer">Допомагає з правописом і формулюванням. Нещодавній контекст сесії та ваша поточна чернетка додаються автоматично.</string>
+    <string name="settings_transcription_no_models">Немає сумісних моделей</string>
+    <string name="settings_transcription_no_models_description">Підключіть на цьому сервері модель для транскрибування або модель із підтримкою аудіо.</string>
+    <string name="settings_transcription_no_matching_models">Немає відповідних моделей</string>
+    <string name="settings_transcription_model_missing">Виберіть модель</string>
+    <string name="settings_transcription_default_with_model">За замовчуванням (%1$s)</string>
+    <string name="settings_transcription_no_server">Підключіться до сервера, щоб налаштувати віддалене диктування.</string>
+    <string name="settings_transcription_footer">Надсилає записане аудіо на підключений сервер OpenCode замість розпізнавання мовлення на пристрої.</string>
     <string name="settings_models_show_provider">Показати %1$s</string>
 
     <!-- Notifications -->
@@ -68,6 +84,7 @@
     <string name="settings_sessions_composer_header">Редактор повідомлень</string>
     <string name="settings_sessions_return_key_sends">Надсилати клавішею Enter</string>
     <string name="settings_sessions_dictation">Диктування</string>
+    <string name="settings_sessions_remote_dictation">Віддалене диктування</string>
     <string name="settings_sessions_send_voice_as_audio">Надсилати голос як аудіо</string>
     <string name="settings_sessions_audio_footer">Сумісні моделі чують ваш запис. Щоб відредагувати текст, зупиніть запис перед надсиланням.</string>
     <string name="settings_sessions_transcript_header">Розшифровка</string>
@@ -86,22 +103,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Нові сесії починаються в %1$s, де було запущено сервер.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Нові сесії починаються в папці, де було запущено сервер.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Нові сесії починаються в проєкті, який ви використовували останнім.</string>
-    <string name="settings_sessions_list_header">Список сесій</string>
-    <string name="settings_sessions_group_by">Групувати за</string>
-    <string name="settings_sessions_open_sessions">Відкриті сесії</string>
     <string name="settings_sessions_open_at_launch">Відкривати під час запуску</string>
     <string name="settings_sessions_open_at_launch_new_session">Нова сесія</string>
     <string name="settings_sessions_open_at_launch_last_session">Остання сесія</string>
     <string name="settings_sessions_open_at_launch_footer">Що показує застосунок, коли ви його відкриваєте або повертаєтеся після перерви. Виберіть сесію через «Відкривати під час запуску» в її меню.</string>
-    <string name="settings_sessions_open_sessions_footer">Параметр «Відкриті сесії» залишає сесії, які ви відкриваєте, вгорі списку, доки ви їх не закриєте.</string>
-    <string name="settings_sessions_servers_header">Показувати сесії із серверів</string>
-    <string name="settings_sessions_servers_footer">Список сесій також показує сесії з інших ваших серверів. Якщо відкрити одну з них, ви перемкнетеся на її сервер.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Показувати всі %1$d сервер</item>
-        <item quantity="few">Показувати всі %1$d сервери</item>
-        <item quantity="many">Показувати всі %1$d серверів</item>
-        <item quantity="other">Показувати всі %1$d серверів</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Підключення</string>

@@ -50,6 +50,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Buscar modelos</string>
+    <string name="settings_transcription_model">Modelo</string>
+    <string name="settings_transcription_variant">Variante</string>
+    <string name="settings_transcription_advanced">Avançado</string>
+    <string name="settings_transcription_language">Idioma</string>
+    <string name="settings_transcription_language_placeholder">Automático</string>
+    <string name="settings_transcription_language_footer">Dica opcional de idioma, como en ou zh. Deixe em branco para detectar automaticamente.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Nomes, termos ou contexto</string>
+    <string name="settings_transcription_prompt_footer">Orienta a ortografia e a redação. O contexto recente da sessão e seu rascunho atual são adicionados automaticamente.</string>
+    <string name="settings_transcription_no_models">Nenhum modelo compatível</string>
+    <string name="settings_transcription_no_models_description">Conecte um modelo de transcrição ou um modelo com suporte a áudio neste servidor.</string>
+    <string name="settings_transcription_no_matching_models">Nenhum modelo correspondente</string>
+    <string name="settings_transcription_model_missing">Escolher um modelo</string>
+    <string name="settings_transcription_default_with_model">Padrão (%1$s)</string>
+    <string name="settings_transcription_no_server">Conecte-se a um servidor para configurar o ditado remoto.</string>
+    <string name="settings_transcription_footer">Envia o áudio gravado para o servidor OpenCode conectado em vez do reconhecimento de voz do dispositivo.</string>
     <string name="settings_models_show_provider">Mostrar %1$s</string>
 
     <!-- Notifications -->
@@ -67,6 +83,7 @@
     <string name="settings_sessions_composer_header">Editor de mensagens</string>
     <string name="settings_sessions_return_key_sends">Enviar com a tecla Enter</string>
     <string name="settings_sessions_dictation">Ditado</string>
+    <string name="settings_sessions_remote_dictation">Ditado remoto</string>
     <string name="settings_sessions_send_voice_as_audio">Enviar voz como áudio</string>
     <string name="settings_sessions_audio_footer">Os modelos compatíveis ouvem sua gravação. Para editar o texto, pare a gravação antes de enviar.</string>
     <string name="settings_sessions_transcript_header">Transcrição</string>
@@ -85,21 +102,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Novas sessões começam em %1$s, onde o servidor foi iniciado.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Novas sessões começam na pasta onde o servidor foi iniciado.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Novas sessões começam no projeto que você usou por último.</string>
-    <string name="settings_sessions_list_header">Lista de sessões</string>
-    <string name="settings_sessions_group_by">Agrupar por</string>
-    <string name="settings_sessions_open_sessions">Sessões abertas</string>
     <string name="settings_sessions_open_at_launch">Abrir ao iniciar</string>
     <string name="settings_sessions_open_at_launch_new_session">Nova sessão</string>
     <string name="settings_sessions_open_at_launch_last_session">Última sessão</string>
     <string name="settings_sessions_open_at_launch_footer">O que o app mostra ao abrir ou voltar depois de um tempo fora. Escolha uma sessão usando Abrir ao iniciar no menu dela.</string>
-    <string name="settings_sessions_open_sessions_footer">Sessões abertas mantém as sessões que você abre no topo da lista até você fechá-las.</string>
-    <string name="settings_sessions_servers_header">Mostrar sessões de</string>
-    <string name="settings_sessions_servers_footer">A lista de sessões também mostra sessões dos seus outros servidores. Abrir uma sessão muda para o servidor dela.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Mostrar %1$d servidor</item>
-        <item quantity="many">Mostrar todos os %1$d servidores</item>
-        <item quantity="other">Mostrar todos os %1$d servidores</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Conexões</string>

@@ -302,39 +302,6 @@ class AppWideWorkTests {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
-    @Test
-    fun changingModeInAnotherWindowClearsTheProjectForNewSessions() = shared.run {
-        shared(ThemeSharedKeys.appearanceMode).set(AppearanceMode.Native)
-        shared(SharedKeys.sessionListGrouping).set(SessionListGrouping.Project)
-        val roster = WindowRoster(multipleWindows = true)
-        val work = AppWideWork(roster)
-        val server = OpenCodeServer(url = "https://saved.example", username = "", password = "")
-        val firstProject = OpenCodeProject(id = "first", name = "First", directory = "/first")
-        val other = OpenCodeProject(id = "other", name = "Other", directory = "/other")
-        val snapshot = OpenCodeHomeSnapshot(projects = listOf(firstProject, other), sessions = emptyList(), activeSessionIDs = emptySet())
-        val state = shared.appState().copy(home = HomeFeature.State(server, snapshot))
-        val dependencies = shared.values.update {
-            this[ExperimentalFeatures] = ExperimentalFeatures.enabling(setOf(ExperimentalFeature.sessionList))
-        }
-        fun makeStore(window: RootStore) = Store(state, WindowAppFeature(AppFeature(), window), dependencies).also { stores += it }
-        val first = RootStore(roster, work)
-        val second = RootStore(roster, work) { _, window -> makeStore(window) }
-        val drawer = first.resolve(null) { makeStore(first) }
-        val settings = second.resolve(null) { error("Expected a secondary window") }
-        fun change(action: HomeSettingsFeature.Action) = settings.send(AppFeature.Action.Home(HomeFeature.Action.Settings(action)))
-
-        drawer.send(AppFeature.Action.Home(HomeFeature.Action.DrawerProjectChanged(other)))
-        change(HomeSettingsFeature.Action.AppThemeChanged(AppTheme.TokyoNight))
-        change(HomeSettingsFeature.Action.AppearanceModeChanged(AppearanceMode.Native))
-        assertEquals(other, drawer.state.home?.drawerProject)
-        change(HomeSettingsFeature.Action.AppearanceModeChanged(AppearanceMode.Islands))
-        change(HomeSettingsFeature.Action.AppearanceModeChanged(AppearanceMode.Native))
-        drawer.send(AppFeature.Action.Home(HomeFeature.Action.NewSessionTapped))
-        assertEquals(firstProject.directory, drawer.state.home?.sessionDetail?.draftProject?.directory)
-        assertNull(drawer.state.home?.drawerProject)
-        assertNull(drawer.state.home?.drawerProjectServer)
-    }
-
     /** Posts an intent once the app-wide work has moved, and waits until a store handles it. */
     private fun intent() {
         idle()

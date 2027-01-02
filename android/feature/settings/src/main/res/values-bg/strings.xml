@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Търсене на модели</string>
+    <string name="settings_transcription_model">Модел</string>
+    <string name="settings_transcription_variant">Вариант</string>
+    <string name="settings_transcription_advanced">Разширено</string>
+    <string name="settings_transcription_language">Език</string>
+    <string name="settings_transcription_language_placeholder">Автоматично</string>
+    <string name="settings_transcription_language_footer">Незадължителна подсказка за език, като en или zh. Оставете празно за автоматично разпознаване.</string>
+    <string name="settings_transcription_prompt">Подкана</string>
+    <string name="settings_transcription_prompt_placeholder">Имена, термини или контекст</string>
+    <string name="settings_transcription_prompt_footer">Насочва правописа и изказа. Последният контекст от сесията и текущата ви чернова се добавят автоматично.</string>
+    <string name="settings_transcription_no_models">Няма съвместими модели</string>
+    <string name="settings_transcription_no_models_description">Свържете модел за транскрипция или модел с поддръжка на аудио на този сървър.</string>
+    <string name="settings_transcription_no_matching_models">Няма съответстващи модели</string>
+    <string name="settings_transcription_model_missing">Изберете модел</string>
+    <string name="settings_transcription_default_with_model">По подразбиране (%1$s)</string>
+    <string name="settings_transcription_no_server">Свържете се със сървър, за да настроите отдалечено диктуване.</string>
+    <string name="settings_transcription_footer">Изпраща записаното аудио към свързания OpenCode сървър вместо към разпознаването на реч на устройството.</string>
     <string name="settings_models_show_provider">Показване на %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Редактор на съобщения</string>
     <string name="settings_sessions_return_key_sends">Изпращане с Enter</string>
     <string name="settings_sessions_dictation">Диктуване</string>
+    <string name="settings_sessions_remote_dictation">Отдалечено диктуване</string>
     <string name="settings_sessions_send_voice_as_audio">Изпращане на гласа като аудио</string>
     <string name="settings_sessions_audio_footer">Съвместимите модели чуват записа ви. За да редактирате текста, спрете записа преди изпращане.</string>
     <string name="settings_sessions_transcript_header">Препис</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Новите сесии започват в %1$s, където е стартиран сървърът.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Новите сесии започват в папката, в която е стартиран сървърът.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Новите сесии започват в проекта, който сте използвали последно.</string>
-    <string name="settings_sessions_list_header">Списък със сесии</string>
-    <string name="settings_sessions_group_by">Групиране по</string>
-    <string name="settings_sessions_open_sessions">Отворени сесии</string>
     <string name="settings_sessions_open_at_launch">Отваряне при стартиране</string>
     <string name="settings_sessions_open_at_launch_new_session">Нова сесия</string>
     <string name="settings_sessions_open_at_launch_last_session">Последната сесия</string>
     <string name="settings_sessions_open_at_launch_footer">Какво показва приложението, когато го отворите или се върнете след известно време. Изберете сесия с „Отваряне при стартиране“ в менюто ѝ.</string>
-    <string name="settings_sessions_open_sessions_footer">„Отворени сесии“ задържа сесиите, които отворите, най-отгоре в списъка, докато не ги затворите.</string>
-    <string name="settings_sessions_servers_header">Показване на сесии от</string>
-    <string name="settings_sessions_servers_footer">Списъкът със сесии показва и сесии от другите ви сървъри. Отварянето на някоя от тях превключва към сървъра ѝ.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Покажи %1$d сървър</item>
-        <item quantity="other">Покажи всички %1$d сървъра</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Връзки</string>

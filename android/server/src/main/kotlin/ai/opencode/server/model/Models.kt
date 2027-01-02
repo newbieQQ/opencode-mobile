@@ -3,8 +3,11 @@ package ai.opencode.server.model
 import ai.opencode.core.sharing.InstantSerializer
 import ai.opencode.core.strings.localized
 import ai.opencode.server.R
+import ai.opencode.server.internal.ElementSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import java.time.Instant
 import java.util.Locale
 
@@ -119,7 +122,7 @@ data class OpenCodeModel(
     val canonicalProviderID: String? = null,
     val providerName: String? = null,
 ) {
-    val providerTitle: String get() = providerName ?: ModelProviderGroup.title(providerID)
+    val providerTitle: String get() = providerName ?: providerID
 
     /** The catalog key: unique per provider, unlike [modelID]. */
     val key: String get() = catalogID ?: modelID
@@ -135,12 +138,12 @@ data class OpenCodeModel(
 
     companion object {
         private val vendorPrefixes = listOf(
-            "OpenCode Zen", "OpenCode", "GitHub Copilot", "OpenRouter",
+            "OpenCode Zen", "OpenCode Go", "OpenCode", "GitHub Copilot", "OpenRouter",
             "Amazon Bedrock", "Amazon", "Google Vertex", "Google",
             "Anthropic", "OpenAI", "Meta AI", "Meta", "Microsoft", "Azure",
             "xAI", "Cohere", "Alibaba", "Moonshot AI", "Moonshot",
             "Zhipu AI", "Zhipu", "Fireworks AI", "Fireworks", "Novita", "NVIDIA",
-            "DeepSeek", "Mistral AI", "Mistral",
+            "DeepSeek", "Mistral AI", "Mistral", "Groq",
         )
 
         private val familyPrefixes = listOf("Claude", "Gemini", "Mistral", "DeepSeek", "Grok", "Llama", "Qwen")
@@ -156,8 +159,8 @@ data class OpenCodeModel(
             var result = raw.trimmedWhitespace()
             if (result.isEmpty()) return raw
             val dynamicVendors = listOfNotNull(
-                ModelProviderGroup.canonicalVendorTitle(providerID),
-                canonicalProviderID?.let(ModelProviderGroup::canonicalVendorTitle),
+                vendorWord(providerID),
+                canonicalProviderID?.let(::vendorWord),
             )
             for (prefix in dynamicVendors + vendorPrefixes) {
                 val stripped = stripPrefix(prefix, result, requireAlphabeticSubmodel = false)
@@ -175,6 +178,9 @@ data class OpenCodeModel(
             }
             return result
         }
+
+        private fun vendorWord(providerID: String): String =
+            providerID.removePrefix("console-").split("-").filter { it.isNotEmpty() }.joinToString(" ")
 
         private fun stripPrefix(prefix: String, text: String, requireAlphabeticSubmodel: Boolean): String? {
             if (text.length <= prefix.length || !text.regionMatches(0, prefix, 0, prefix.length, ignoreCase = true)) return null
@@ -318,12 +324,47 @@ data class OpenCodeSession(
     /** When the session was archived (`time.archived`); null while it isn't. */
     val archivedMilliseconds: Long? = null,
     val busyMilliseconds: Long? = null,
+    val codemodeRunID: String? = null,
+    @Serializable(with = OpenCodeSessionOutcomeSerializer::class) val outcome: OpenCodeSessionOutcome? = null,
 ) {
     /** What every surface calls this session: the server's title, else its first prompt ([SessionTitle.display]). */
     val title: String get() = SessionTitle.display(serverTitle, firstPrompt)
 
     /** Archived sessions stay out of Recents, search, Catch Up and the system's lists, as on desktop. */
     val isArchived: Boolean get() = archivedMilliseconds != null
+}
+
+/** How a session's last completed run ended. */
+enum class OpenCodeSessionOutcome(val rawValue: String) {
+    Succeeded("succeeded"), Failed("failed"), Interrupted("interrupted");
+
+    companion object {
+        fun of(raw: String): OpenCodeSessionOutcome? = entries.firstOrNull { it.rawValue == raw }
+    }
+}
+
+internal object OpenCodeSessionOutcomeSerializer : ElementSerializer<OpenCodeSessionOutcome?>(
+    decode = { (it as? JsonPrimitive)?.takeIf { value -> value.isString }?.content?.let(OpenCodeSessionOutcome::of) },
+    encode = { it?.let { outcome -> JsonPrimitive(outcome.rawValue) } ?: JsonNull },
+)
+
+/** Root sessions waiting on the reader. A root waiting on both an approval and a question counts as an approval. */
+class OpenCodeAttention(approvals: Set<String> = emptySet(), questions: Set<String> = emptySet()) {
+    val approvals: Set<String> = approvals
+    val questions: Set<String> = if (approvals.isEmpty() || questions.isEmpty()) questions else questions - approvals
+    val all: Set<String> = if (this.questions.isEmpty()) approvals else approvals + this.questions
+
+    override fun equals(other: Any?): Boolean =
+        other is OpenCodeAttention && approvals == other.approvals && questions == other.questions
+
+    override fun hashCode(): Int = 31 * approvals.hashCode() + questions.hashCode()
+
+    override fun toString(): String = "OpenCodeAttention(approvals=$approvals, questions=$questions)"
+
+    companion object {
+        fun of(all: Set<String>, questions: Set<String>): OpenCodeAttention =
+            OpenCodeAttention(approvals = all - questions, questions = questions intersect all)
+    }
 }
 
 /** The context window the session's latest reply filled, as the TUI measures it. */
@@ -357,6 +398,7 @@ data class OpenCodeJob(
     val isRunning: Boolean,
     val childSessionID: String? = null,
     val startedAt: Instant? = null,
+    val isPersistent: Boolean = false,
 ) {
     enum class Kind(val rawValue: String) {
         Shell("shell"), Subagent("subagent"), Image("image"), Video("video"), CodeMode("codemode"), Unknown("");
@@ -368,6 +410,13 @@ data class OpenCodeJob(
 
     /** The session whose tree the work keeps busy. */
     val ownerSessionID: String get() = if (kind == Kind.Subagent) childSessionID ?: sessionID else sessionID
+
+    val isWorkingBackground: Boolean
+        get() = isRunning && when (kind) {
+            Kind.CodeMode -> true
+            Kind.Shell -> !isPersistent
+            Kind.Subagent, Kind.Image, Kind.Video, Kind.Unknown -> false
+        }
 }
 
 /** A session's goal (`Goal.State`): what `/goal` set, and where the server's loop stands on it. */
@@ -463,18 +512,27 @@ object SessionActivity {
     }
 
     fun ancestors(active: Set<String>, parents: Map<String, String>): Set<String> {
+        if (active.isEmpty()) return emptySet()
         val busy = active.toMutableSet()
         for (id in active) {
             var current = id
-            val visited = hashSetOf(id)
             while (true) {
                 val parent = parents[current] ?: break
-                if (!visited.add(parent)) break
-                busy += parent
+                if (!busy.add(parent)) break
                 current = parent
             }
         }
         return busy
+    }
+
+    fun hasAncestor(sessionID: String, ancestor: String, parents: Map<String, String>): Boolean {
+        if (sessionID == ancestor) return false
+        var current = sessionID
+        repeat(parents.size) {
+            current = parents[current] ?: return false
+            if (current == ancestor) return true
+        }
+        return false
     }
 
     /** The parent links on the chains above [active]: all a cache needs. */

@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">搜索模型</string>
+    <string name="settings_transcription_model">模型</string>
+    <string name="settings_transcription_variant">变体</string>
+    <string name="settings_transcription_advanced">高级</string>
+    <string name="settings_transcription_language">语言</string>
+    <string name="settings_transcription_language_placeholder">自动</string>
+    <string name="settings_transcription_language_footer">可选的语言提示，例如 en 或 zh。留空则自动检测。</string>
+    <string name="settings_transcription_prompt">提示词</string>
+    <string name="settings_transcription_prompt_placeholder">名称、术语或上下文</string>
+    <string name="settings_transcription_prompt_footer">用于引导拼写和措辞。最近的会话上下文和当前草稿会自动添加。</string>
+    <string name="settings_transcription_no_models">暂无兼容模型</string>
+    <string name="settings_transcription_no_models_description">在此服务器上连接语音转写模型或支持音频的模型。</string>
+    <string name="settings_transcription_no_matching_models">没有匹配的模型</string>
+    <string name="settings_transcription_model_missing">选择模型</string>
+    <string name="settings_transcription_default_with_model">默认（%1$s）</string>
+    <string name="settings_transcription_no_server">连接服务器以配置远程听写。</string>
+    <string name="settings_transcription_footer">将录制的音频发送到已连接的 OpenCode 服务器，而不是使用设备端语音识别。</string>
     <string name="settings_models_show_provider">显示 %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">输入框</string>
     <string name="settings_sessions_return_key_sends">回车键发送</string>
     <string name="settings_sessions_dictation">听写</string>
+    <string name="settings_sessions_remote_dictation">远程听写</string>
     <string name="settings_sessions_send_voice_as_audio">以音频形式发送语音</string>
     <string name="settings_sessions_audio_footer">支持音频的模型会听到你的录音。如需编辑文字，请在发送前停止录音。</string>
     <string name="settings_sessions_transcript_header">对话记录</string>
@@ -83,19 +100,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">新会话将在 %1$s 中打开，即服务器启动的位置。</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">新会话将在服务器启动时所在的文件夹中打开。</string>
     <string name="settings_sessions_start_in_recent_project_footer">新会话将在你最近使用的项目中打开。</string>
-    <string name="settings_sessions_list_header">会话列表</string>
-    <string name="settings_sessions_group_by">分组方式</string>
-    <string name="settings_sessions_open_sessions">已打开的会话</string>
     <string name="settings_sessions_open_at_launch">启动时打开</string>
     <string name="settings_sessions_open_at_launch_new_session">新建会话</string>
     <string name="settings_sessions_open_at_launch_last_session">上次会话</string>
     <string name="settings_sessions_open_at_launch_footer">打开应用或离开一段时间后返回时显示的内容。在会话菜单中选择“启动时打开”即可指定会话。</string>
-    <string name="settings_sessions_open_sessions_footer">“已打开的会话”会将你打开的会话保留在列表顶部，直到你关闭它们。</string>
-    <string name="settings_sessions_servers_header">显示以下服务器的会话</string>
-    <string name="settings_sessions_servers_footer">会话列表也会显示其他服务器上的会话。打开时会切换到对应的服务器。</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">显示全部 %1$d 台服务器</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">连接</string>

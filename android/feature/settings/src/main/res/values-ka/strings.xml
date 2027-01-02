@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">მოდელების ძიება</string>
+    <string name="settings_transcription_model">მოდელი</string>
+    <string name="settings_transcription_variant">ვარიანტი</string>
+    <string name="settings_transcription_advanced">გაფართოებული</string>
+    <string name="settings_transcription_language">ენა</string>
+    <string name="settings_transcription_language_placeholder">ავტომატური</string>
+    <string name="settings_transcription_language_footer">ენის არასავალდებულო მინიშნება, მაგალითად en ან zh. ავტომატური ამოცნობისთვის დატოვეთ ცარიელი.</string>
+    <string name="settings_transcription_prompt">მოთხოვნა</string>
+    <string name="settings_transcription_prompt_placeholder">სახელები, ტერმინები ან კონტექსტი</string>
+    <string name="settings_transcription_prompt_footer">ეხმარება მართლწერასა და ფორმულირებაში. ბოლო სესიის კონტექსტი და თქვენი მიმდინარე მონახაზი ავტომატურად ემატება.</string>
+    <string name="settings_transcription_no_models">თავსებადი მოდელები არ არის</string>
+    <string name="settings_transcription_no_models_description">დააკავშირეთ ტრანსკრიფციის ან აუდიოს მხარდაჭერის მქონე მოდელი ამ სერვერზე.</string>
+    <string name="settings_transcription_no_matching_models">შესაბამისი მოდელები არ არის</string>
+    <string name="settings_transcription_model_missing">აირჩიეთ მოდელი</string>
+    <string name="settings_transcription_default_with_model">ნაგულისხმევი (%1$s)</string>
+    <string name="settings_transcription_no_server">დაუკავშირდით სერვერს დისტანციური კარნახის კონფიგურაციისთვის.</string>
+    <string name="settings_transcription_footer">მოწყობილობის მეტყველების ამომცნობის ნაცვლად, ჩაწერილ აუდიოს დაკავშირებულ OpenCode სერვერზე აგზავნის.</string>
     <string name="settings_models_show_provider">%1$s — ჩვენება</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">შეტყობინების რედაქტორი</string>
     <string name="settings_sessions_return_key_sends">Return კლავიშით გაგზავნა</string>
     <string name="settings_sessions_dictation">კარნახი</string>
+    <string name="settings_sessions_remote_dictation">დისტანციური კარნახი</string>
     <string name="settings_sessions_send_voice_as_audio">ხმის აუდიოდ გაგზავნა</string>
     <string name="settings_sessions_audio_footer">თავსებად მოდელებს ესმით თქვენი ჩანაწერი. ტექსტის შესასწორებლად გაგზავნამდე შეაჩერეთ ჩაწერა.</string>
     <string name="settings_sessions_transcript_header">ტრანსკრიპტი</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">ახალი სესიები იწყება საქაღალდეში %1$s, სადაც სერვერი გაეშვა.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">ახალი სესიები იწყება იმ საქაღალდეში, სადაც სერვერი გაეშვა.</string>
     <string name="settings_sessions_start_in_recent_project_footer">ახალი სესიები იწყება იმ პროექტში, რომელიც ბოლოს გამოიყენეთ.</string>
-    <string name="settings_sessions_list_header">სესიების სია</string>
-    <string name="settings_sessions_group_by">დაჯგუფება</string>
-    <string name="settings_sessions_open_sessions">გახსნილი სესიები</string>
     <string name="settings_sessions_open_at_launch">გაშვებისას გახსნა</string>
     <string name="settings_sessions_open_at_launch_new_session">ახალი სესია</string>
     <string name="settings_sessions_open_at_launch_last_session">ბოლო სესია</string>
     <string name="settings_sessions_open_at_launch_footer">რას აჩვენებს აპი გახსნისას ან გარკვეული დროის შემდეგ დაბრუნებისას. სესიის ასარჩევად მის მენიუში გამოიყენეთ „გაშვებისას გახსნა“.</string>
-    <string name="settings_sessions_open_sessions_footer">„გახსნილი სესიები“ თქვენ მიერ გახსნილ სესიებს სიის თავში ტოვებს, სანამ არ დახურავთ.</string>
-    <string name="settings_sessions_servers_header">სესიების ჩვენება სერვერებიდან</string>
-    <string name="settings_sessions_servers_footer">სესიების სიაში თქვენი სხვა სერვერების სესიებიც გამოჩნდება. რომელიმეს გახსნისას მის სერვერზე გადაერთვებით.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">ყველა %1$d სერვერის ჩვენება</item>
-        <item quantity="other">ყველა %1$d სერვერის ჩვენება</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">კავშირები</string>

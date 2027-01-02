@@ -51,6 +51,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Iskanje modelov</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Različica</string>
+    <string name="settings_transcription_advanced">Napredno</string>
+    <string name="settings_transcription_language">Jezik</string>
+    <string name="settings_transcription_language_placeholder">Samodejno</string>
+    <string name="settings_transcription_language_footer">Neobvezen namig za jezik, npr. en ali zh. Pustite prazno za samodejno zaznavanje.</string>
+    <string name="settings_transcription_prompt">Poziv</string>
+    <string name="settings_transcription_prompt_placeholder">Imena, izrazi ali kontekst</string>
+    <string name="settings_transcription_prompt_footer">Pomaga pri črkovanju in izražanju. Nedavni kontekst seje in vaš trenutni osnutek se dodata samodejno.</string>
+    <string name="settings_transcription_no_models">Ni združljivih modelov</string>
+    <string name="settings_transcription_no_models_description">Na tem strežniku povežite model za prepisovanje ali model s podporo za zvok.</string>
+    <string name="settings_transcription_no_matching_models">Ni ustreznih modelov</string>
+    <string name="settings_transcription_model_missing">Izberite model</string>
+    <string name="settings_transcription_default_with_model">Privzeto (%1$s)</string>
+    <string name="settings_transcription_no_server">Poveži se s strežnikom za nastavitev oddaljenega narekovanja.</string>
+    <string name="settings_transcription_footer">Posneti zvok pošlje povezanemu strežniku OpenCode namesto uporabe prepoznave govora v napravi.</string>
     <string name="settings_models_show_provider">Pokaži %1$s</string>
 
     <!-- Notifications -->
@@ -68,6 +84,7 @@
     <string name="settings_sessions_composer_header">Urejevalnik sporočil</string>
     <string name="settings_sessions_return_key_sends">Pošlji s tipko Enter</string>
     <string name="settings_sessions_dictation">Narekovanje</string>
+    <string name="settings_sessions_remote_dictation">Oddaljeno narekovanje</string>
     <string name="settings_sessions_send_voice_as_audio">Pošlji glas kot zvočni posnetek</string>
     <string name="settings_sessions_audio_footer">Združljivi modeli slišijo vaš posnetek. Za urejanje besedila pred pošiljanjem ustavite snemanje.</string>
     <string name="settings_sessions_transcript_header">Prepis</string>
@@ -86,22 +103,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Nove seje se začnejo v %1$s, kjer je bil zagnan strežnik.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Nove seje se začnejo v mapi, v kateri je bil zagnan strežnik.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Nove seje se začnejo v projektu, ki ste ga nazadnje uporabili.</string>
-    <string name="settings_sessions_list_header">Seznam sej</string>
-    <string name="settings_sessions_group_by">Združi po</string>
-    <string name="settings_sessions_open_sessions">Odprte seje</string>
     <string name="settings_sessions_open_at_launch">Odpri ob zagonu</string>
     <string name="settings_sessions_open_at_launch_new_session">Nova seja</string>
     <string name="settings_sessions_open_at_launch_last_session">Zadnja seja</string>
     <string name="settings_sessions_open_at_launch_footer">Kaj aplikacija prikaže, ko jo odprete ali se po daljšem času vrnete vanjo. Izberite sejo z možnostjo »Odpri ob zagonu« v njenem meniju.</string>
-    <string name="settings_sessions_open_sessions_footer">Možnost Odprte seje obdrži seje, ki jih odprete, na vrhu seznama, dokler jih ne zaprete.</string>
-    <string name="settings_sessions_servers_header">Prikaži seje s strežnikov</string>
-    <string name="settings_sessions_servers_footer">Seznam sej prikazuje tudi seje z vaših drugih strežnikov. Če katero odprete, preklopite na njen strežnik.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Prikaži %1$d strežnik</item>
-        <item quantity="two">Prikaži vse strežnike (%1$d)</item>
-        <item quantity="few">Prikaži vse %1$d strežnike</item>
-        <item quantity="other">Prikaži vseh %1$d strežnikov</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Povezave</string>

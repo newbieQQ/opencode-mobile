@@ -19,15 +19,20 @@ import ai.opencode.core.ui.SFSymbol
 import ai.opencode.feature.drawer.HomeFeature
 import ai.opencode.feature.drawer.InboxSidebarFeature
 import ai.opencode.feature.drawer.R
-import ai.opencode.feature.drawer.hiddenDrawerRoots
-import ai.opencode.feature.drawer.inboxSidebarArchivedRows
+import ai.opencode.feature.drawer.SidebarAction
+import ai.opencode.feature.drawer.SidebarHideTarget
+import ai.opencode.feature.drawer.SidebarProjection
+import ai.opencode.feature.drawer.SidebarPrompt
+import ai.opencode.feature.drawer.SidebarSort
+import ai.opencode.feature.drawer.archivedSearchResults
+import ai.opencode.feature.drawer.drawerSessions
 import ai.opencode.feature.drawer.isHidden
 import ai.opencode.feature.drawer.isMuted
 import ai.opencode.feature.drawer.isPinned
 import ai.opencode.feature.drawer.isUnread
-import ai.opencode.feature.drawer.visibleSessions
 import ai.opencode.feature.system.SessionWindowTarget
 import ai.opencode.feature.system.WindowsClient
+import ai.opencode.server.model.OpenCodeSession
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -73,7 +78,7 @@ class DrawerSelection {
         private set
 
     /** Delete asks first when several sessions are chosen ([DeleteSelectionConfirmation]). */
-    var pendingDeleteIDs: List<String> by mutableStateOf(emptyList())
+    var confirmingDelete: Boolean by mutableStateOf(false)
 
     val isActive: Boolean get() = ids.isNotEmpty()
 
@@ -83,12 +88,7 @@ class DrawerSelection {
 
     fun clear() {
         ids = emptySet()
-        pendingDeleteIDs = emptyList()
-    }
-
-    /** Ends row selection while keeping a delete confirmation's captured targets. */
-    fun clearSelectionPreservingPendingDelete() {
-        ids = emptySet()
+        confirmingDelete = false
     }
 
     /** Where the held row's check sat (root pixels, vertical centre) as selection began: the other rows' checks follow out from it ([SelectionLead]). */
@@ -191,22 +191,20 @@ internal fun DrawerSelectionBar(
 
 /**
  * The chosen sessions' actions: Mark as Read (Mark as Unread when none is unread), Archive and
- * Delete as icons; Mute or Unmute, Pin or Unpin (the regular list; the Inbox Sidebar has no pins),
- * Unhide when every chosen session is hidden (as iOS, nothing offers Hide) and, for one session
- * where the device has several windows, Open in New Window behind ⋮.
+ * Delete as icons; Mute or Unmute, Pin or Unpin, sections, manual order, Hide or Unhide and, for
+ * one session where the device has several windows, Open in New Window behind ⋮.
  * Each action ends the selection.
  */
 internal fun selectionActions(
     store: StoreOf<HomeFeature.State, HomeFeature.Action>,
     selection: DrawerSelection,
-    pins: Boolean,
 ): Pair<List<DrawerRowMenuItem>, List<DrawerRowMenuItem>> {
     val state = store.state
-    val archived = state.inboxSidebarStatus.archivedIDs
-    val roots = if (pins) state.visibleSessions + state.hiddenDrawerRoots else state.visibleSessions
-    val sessions = roots.filter { it.id in selection.ids && it.id !in archived }
-    if (sessions.isEmpty()) return emptyList<DrawerRowMenuItem>() to emptyList()
-    val ids = sessions.map { it.id }
+    val ids = selection.ids.toList()
+    val archived = state.archivedSearchResults().filter { it.id in selection.ids }
+    if (archived.isNotEmpty()) return archivedSelectionActions(store, selection, archived) to emptyList()
+    val listed = state.drawerSessions(includingHidden = true)
+    val sessions = (listed.pinned + listed.recents).filter { it.id in selection.ids }
     var anyUnread = false
     var allMuted = true
     var allPinned = true
@@ -232,19 +230,13 @@ internal fun selectionActions(
             }
             selection.clear()
         },
-        DrawerRowMenuItem(localized(R.string.drawer_archive), SFSymbol.Archivebox) {
-            for (session in sessions) {
-                store.send(HomeFeature.Action.InboxSidebar(InboxSidebarFeature.Action.ArchiveTapped(session.id, session.title)))
-            }
-            selection.clear()
-        },
         DrawerRowMenuItem(localized(CoreR.string.common_delete), SFSymbol.Trash) {
             if (ids.size == 1) {
                 // One session asks in the existing words ([ai.opencode.feature.drawer.HomeDeleteConfirmation]).
                 store.send(HomeFeature.Action.DeleteSessionTapped(ids[0]))
                 selection.clear()
             } else {
-                selection.pendingDeleteIDs = ids
+                selection.confirmingDelete = true
             }
         },
     )
@@ -258,16 +250,14 @@ internal fun selectionActions(
             selection.clear()
         },
     )
-    if (pins) {
-        overflow.add(
-            DrawerRowMenuItem(if (allPinned) localized(R.string.drawer_unpin) else localized(R.string.drawer_pin), if (allPinned) SFSymbol.PinSlash else SFSymbol.Pin) {
-                for (session in sessions) {
-                    if (state.isPinned(session.id) == allPinned) store.send(HomeFeature.Action.TogglePin(session.id))
-                }
-                selection.clear()
-            },
-        )
-    }
+    overflow.add(
+        DrawerRowMenuItem(if (allPinned) localized(R.string.drawer_unpin) else localized(R.string.drawer_pin), if (allPinned) SFSymbol.PinSlash else SFSymbol.Pin) {
+            for (session in sessions) {
+                if (state.isPinned(session.id) == allPinned) store.send(HomeFeature.Action.TogglePin(session.id))
+            }
+            selection.clear()
+        },
+    )
     if (ids.size == 1) {
         overflow.add(
             DrawerRowMenuItem(localized(CoreR.string.common_rename), SFSymbol.Pencil) {
@@ -276,6 +266,24 @@ internal fun selectionActions(
             },
         )
     }
+    val chosen = sessions.map { it.id }
+    fun sidebarItem(title: Int, symbol: SFSymbol, action: SidebarAction) = overflow.add(
+        DrawerRowMenuItem(localized(title), symbol) {
+            store.send(HomeFeature.Action.Sidebar(action))
+            selection.clear()
+        },
+    )
+    if (chosen.isNotEmpty() && sessions.none { state.isPinned(it.id) }) {
+        sidebarItem(R.string.drawer_sidebar_move_to_section, SFSymbol.Folder, SidebarAction.ShowPrompt(SidebarPrompt.PickSection(chosen)))
+        if (chosen.size == 1 && state.search.isEmpty() && state.sidebar.preferences.sort == SidebarSort.Manual) {
+            val siblings = SidebarProjection.manualSiblings(state, chosen[0])
+            val index = siblings.indexOf(chosen[0])
+            if (index > 0) sidebarItem(R.string.drawer_sidebar_move_up, SFSymbol.ArrowUp, SidebarAction.MoveManualSession(chosen[0], -1))
+            if (index >= 0 && index < siblings.lastIndex) {
+                sidebarItem(R.string.drawer_sidebar_move_down, SFSymbol.ArrowDown, SidebarAction.MoveManualSession(chosen[0], 1))
+            }
+        }
+    }
     if (allHidden) {
         overflow.add(
             DrawerRowMenuItem(localized(R.string.drawer_unhide), SFSymbol.Eye) {
@@ -283,6 +291,9 @@ internal fun selectionActions(
                 selection.clear()
             },
         )
+    } else if (state.sidebar.preferences.sort == SidebarSort.Recent) {
+        val hideable = chosen.filterNot(state::isHidden)
+        sidebarItem(R.string.drawer_whats_new_hide, SFSymbol.EyeSlash, SidebarAction.ShowPrompt(SidebarPrompt.Hide(SidebarHideTarget.Sessions(hideable))))
     }
     val windows = dependency(WindowsClient)
     if (ids.size == 1 && windows.isAvailable()) {
@@ -296,12 +307,12 @@ internal fun selectionActions(
     return main to overflow
 }
 
-/** The Archived page's chosen sessions: Unarchive and Delete. Each action ends the selection. */
-internal fun archivedSelectionActions(
+/** Chosen archived sessions: Unarchive and Delete. Each action ends the selection. */
+private fun archivedSelectionActions(
     store: StoreOf<HomeFeature.State, HomeFeature.Action>,
     selection: DrawerSelection,
+    rows: List<OpenCodeSession>,
 ): List<DrawerRowMenuItem> {
-    val rows = store.state.inboxSidebarArchivedRows().filter { it.id in selection.ids }
     return listOf(
         DrawerRowMenuItem(localized(R.string.drawer_unarchive), SFSymbol.TrayAndArrowDown) {
             for (row in rows) {
@@ -314,11 +325,12 @@ internal fun archivedSelectionActions(
             for (row in rows) {
                 store.send(HomeFeature.Action.InboxSidebar(InboxSidebarFeature.Action.ArchivedRowTapped(row.id)))
             }
+            for (id in selection.ids - rows.map { it.id }.toSet()) selection.toggle(id)
             if (rows.size == 1) {
                 store.send(HomeFeature.Action.DeleteSessionTapped(rows[0].id))
                 selection.clear()
             } else {
-                selection.pendingDeleteIDs = rows.map { it.id }
+                selection.confirmingDelete = true
             }
         },
     )
@@ -327,15 +339,14 @@ internal fun archivedSelectionActions(
 /** Deleting several sessions asks once, in the single delete's words (`HomeDeleteConfirmation`). */
 @Composable
 internal fun DeleteSelectionConfirmation(store: StoreOf<HomeFeature.State, HomeFeature.Action>, selection: DrawerSelection) {
-    val ids = selection.pendingDeleteIDs
-    if (ids.isEmpty()) return
+    if (!selection.confirmingDelete) return
     OpenCodeAlertDialog(
-        onDismissRequest = { selection.pendingDeleteIDs = emptyList() },
-        title = { Text(pluralStringResource(R.plurals.drawer_delete_sessions_title, ids.size, ids.size)) },
+        onDismissRequest = { selection.confirmingDelete = false },
+        title = { Text(pluralStringResource(R.plurals.drawer_delete_sessions_title, selection.ids.size, selection.ids.size)) },
         text = { Text(stringResource(R.string.drawer_delete_sessions_message)) },
         confirmButton = {
             TextButton(onClick = {
-                for (id in ids) {
+                for (id in selection.ids) {
                     store.send(HomeFeature.Action.DeleteSessionTapped(id))
                     store.send(HomeFeature.Action.DeleteSessionConfirmed)
                 }
@@ -345,7 +356,7 @@ internal fun DeleteSelectionConfirmation(store: StoreOf<HomeFeature.State, HomeF
             }
         },
         dismissButton = {
-            TextButton(onClick = { selection.pendingDeleteIDs = emptyList() }) { Text(stringResource(CoreR.string.common_cancel)) }
+            TextButton(onClick = { selection.confirmingDelete = false }) { Text(stringResource(CoreR.string.common_cancel)) }
         },
     )
 }

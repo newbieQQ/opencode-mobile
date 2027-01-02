@@ -40,8 +40,8 @@ extension GauntletTests {
       XCTAssertEqual(edge, 20, accuracy: 3, "One leading edge, 20 pt in, with no gutter before it")
       // A header's text sits at the bottom of its cell, below the room above
       // it, so its whole cell is searched rather than a strip at its middle.
-      for header in ["Pinned", "Recents"] {
-        let cell = app.staticTexts[header].frame
+      for header in ["drawer-section-pinned", "drawer-section-recents"] {
+        let cell = app.buttons[header].frame
         let ink = try inkColumns(in: CGRect(x: 0, y: cell.minY, width: 200, height: cell.height)).firstIndex(of: true).map(CGFloat.init)
         XCTAssertEqual(try XCTUnwrap(ink), edge, accuracy: 2, "\(header) starts on the title's edge")
       }
@@ -449,10 +449,10 @@ extension GauntletTests {
         XCTAssertTrue(app.buttons[name == "pinned" ? "Unpin" : "Pin"].waitForExistence(timeout: 3), "\(name): the menu is open")
         XCTAssertTrue(app.buttons["Rename"].exists)
         XCTAssertTrue(app.buttons["Mark as Read"].exists || app.buttons["Mark as Unread"].exists)
-        XCTAssertTrue(app.buttons["Archive"].exists)
+        XCTAssertTrue(app.buttons["Hide"].exists)
         XCTAssertTrue(app.buttons["Delete"].exists)
         XCTAssertFalse(app.buttons["Mute"].exists || app.buttons["Unmute"].exists)
-        XCTAssertFalse(app.buttons["Hide"].exists)
+        XCTAssertFalse(app.buttons["Archive"].exists)
         // UIKit labels the menu's lifted platter Preview: here it's the row's
         // height, not a session drawn above the menu.
         let platter = app.descendants(matching: .any)["Preview"]

@@ -343,7 +343,13 @@ struct MediaDecodeTests {
       },
       probe: { _, hash throws(OpenCodeClientError) in
         probes.withValue { $0.append(hash) }
-        if hash == Self.hashB { throw OpenCodeClientError(message: "The server returned HTTP 404.", statusCode: 404) }
+        if hash == Self.hashB {
+          return .init(
+            statusCode: 404,
+            data: Data(#"{"_tag":"FileNotFoundError","path":"/api/experimental/media/\(Self.hashB)","message":"Media blob not found"}"#.utf8)
+          )
+        }
+        return .init(statusCode: 304, data: Data())
       },
       notificationCenter: NotificationCenter()
     )
@@ -356,16 +362,16 @@ struct MediaDecodeTests {
     #expect(fetches.value == 0)
 
     let fixture = WireFixture { request in
-      request.path.hasSuffix(Self.hashB) ? .status(404) : .status(304)
+      request.path.hasSuffix(Self.hashB)
+        ? .json(status: 404, body: #"{"_tag":"FileNotFoundError","path":"/api/experimental/media/\(Self.hashB)","message":"Media blob not found"}"#)
+        : .status(304)
     }
     defer { fixture.close() }
-    try await MediaReferenceLoader.liveProbe(server: fixture.server, hash: Self.hashA)
-    do {
-      try await MediaReferenceLoader.liveProbe(server: fixture.server, hash: Self.hashB)
-      Issue.record("Expected HTTP 404 to throw")
-    } catch {
-      #expect(error.statusCode == 404)
-    }
+    let live304 = try await MediaReferenceLoader.liveProbe(server: fixture.server, hash: Self.hashA)
+    #expect(live304.statusCode == 304)
+    let live404 = try await MediaReferenceLoader.liveProbe(server: fixture.server, hash: Self.hashB)
+    #expect(live404.statusCode == 404)
+    #expect(AgentFileError.isAuthoritativeNotFound(status: live404.statusCode, body: live404.data))
     #expect(fixture.requests.map(\.route) == ["GET /api/experimental/media/\(Self.hashA)", "GET /api/experimental/media/\(Self.hashB)"])
     #expect(fixture.requests[0].headers["If-None-Match"] == "\"\(Self.hashA)\"")
   }
@@ -586,6 +592,45 @@ struct MediaDecodeTests {
     #expect(await eventually { reads.tags.count == 2 })
     #expect(reads.tags == [nil, "\"v1\""])
     #expect(slot.shown.image != nil, "its picture stays up meanwhile")
+  }
+
+  @Test
+  func aMarkdownFileKeepsItsDownloadedBytesSoTheViewerOnlyRevalidates() async throws {
+    let fm = FileManager.default
+    let fixture = WireFixture { req in
+      let tag = req.headers.first { $0.key.caseInsensitiveCompare("If-None-Match") == .orderedSame }?.value
+      return tag == "\"v1\"" ? .status(304) : .status(200)
+    }
+    defer { fixture.close() }
+    let data = Self.png(width: 40, height: 30)
+    let file = AgentFileReference(path: "shots/kept.png")
+    let directory = "/work/repo"
+    let target = try #require(file.target(in: directory))
+    let copy = AgentFileLoader.cacheURL(server: fixture.server, absolutePath: target.absolutePath, name: file.name)
+    let sidecar = copy.appendingPathExtension("validators")
+    defer { try? fm.removeItem(at: copy.deletingLastPathComponent()) }
+    let reads = Reads(), loader = markdownLoader(reads)
+    let source = MarkdownImageSource("shots/kept.png", server: fixture.server, directory: directory)
+    let slot = loader.slot(for: source)
+    reads.answer("kept.png", .success(.file(data, .init(entityTag: "\"v1\"", lastModified: "Wed, 01 Jan 2026 00:00:00 GMT"))))
+    loader.show(source, at: UUID(), .init(isVisible: true, occurrence: "reply"))
+    #expect(await eventually { slot.shown.phase == .loaded })
+    #expect(await eventually { fm.fileExists(atPath: copy.path) && fm.fileExists(atPath: sidecar.path) })
+    #expect(try Data(contentsOf: copy) == data)
+    #expect(try JSONDecoder().decode(AgentFileLoader.Validators.self, from: Data(contentsOf: sidecar))
+      == AgentFileLoader.Validators(entityTag: "\"v1\"", lastModified: "Wed, 01 Jan 2026 00:00:00 GMT"))
+
+    let original = try #require(await withDependencies {
+      $0.markdownImageLoader = loader
+    } operation: {
+      await OpenCodeClient.requestMarkdownImageOriginal(fixture.server, directory: directory, source: "shots/kept.png", fallback: nil)
+    })
+    let sentTag = fixture.requests.first.flatMap { request in
+      request.headers.first { $0.key.caseInsensitiveCompare("If-None-Match") == .orderedSame }?.value
+    }
+    #expect(original.data == data)
+    #expect(fixture.requests.count == 1)
+    #expect(sentTag == "\"v1\"")
   }
 
   @Test

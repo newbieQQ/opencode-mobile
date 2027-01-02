@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Modelle durchsuchen</string>
+    <string name="settings_transcription_model">Modell</string>
+    <string name="settings_transcription_variant">Variante</string>
+    <string name="settings_transcription_advanced">Erweitert</string>
+    <string name="settings_transcription_language">Sprache</string>
+    <string name="settings_transcription_language_placeholder">Automatisch</string>
+    <string name="settings_transcription_language_footer">Optionaler Sprachhinweis, z. B. en oder zh. Für automatische Erkennung leer lassen.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Namen, Begriffe oder Kontext</string>
+    <string name="settings_transcription_prompt_footer">Hilft bei Schreibweise und Formulierung. Der letzte Sitzungskontext und dein aktueller Entwurf werden automatisch hinzugefügt.</string>
+    <string name="settings_transcription_no_models">Keine kompatiblen Modelle</string>
+    <string name="settings_transcription_no_models_description">Verbinde ein Transkriptionsmodell oder ein audiofähiges Modell auf diesem Server.</string>
+    <string name="settings_transcription_no_matching_models">Keine passenden Modelle</string>
+    <string name="settings_transcription_model_missing">Modell auswählen</string>
+    <string name="settings_transcription_default_with_model">Standard (%1$s)</string>
+    <string name="settings_transcription_no_server">Mit einem Server verbinden, um Remote-Diktieren zu konfigurieren.</string>
+    <string name="settings_transcription_footer">Sendet aufgenommenes Audio an den verbundenen OpenCode-Server statt an die Spracherkennung auf dem Gerät.</string>
     <string name="settings_models_show_provider">%1$s anzeigen</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Nachrichteneingabe</string>
     <string name="settings_sessions_return_key_sends">Mit Eingabetaste senden</string>
     <string name="settings_sessions_dictation">Diktieren</string>
+    <string name="settings_sessions_remote_dictation">Remote-Diktieren</string>
     <string name="settings_sessions_send_voice_as_audio">Sprache als Audio senden</string>
     <string name="settings_sessions_audio_footer">Kompatible Modelle hören deine Aufnahme. Um stattdessen den Text zu bearbeiten, stoppe die Aufnahme vor dem Senden.</string>
     <string name="settings_sessions_transcript_header">Transkript</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Neue Sitzungen starten in %1$s, wo der Server gestartet wurde.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Neue Sitzungen starten in dem Ordner, in dem der Server gestartet wurde.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Neue Sitzungen starten in dem Projekt, das du zuletzt verwendet hast.</string>
-    <string name="settings_sessions_list_header">Sitzungsliste</string>
-    <string name="settings_sessions_group_by">Gruppieren nach</string>
-    <string name="settings_sessions_open_sessions">Offene Sitzungen</string>
     <string name="settings_sessions_open_at_launch">Beim Start öffnen</string>
     <string name="settings_sessions_open_at_launch_new_session">Neue Sitzung</string>
     <string name="settings_sessions_open_at_launch_last_session">Letzte Sitzung</string>
     <string name="settings_sessions_open_at_launch_footer">Was die App anzeigt, wenn du sie öffnest oder nach einiger Zeit zurückkehrst. Wähle eine Sitzung über „Beim Start öffnen“ in ihrem Menü aus.</string>
-    <string name="settings_sessions_open_sessions_footer">Mit „Offene Sitzungen“ bleiben Sitzungen, die du öffnest, oben in der Liste, bis du sie schließt.</string>
-    <string name="settings_sessions_servers_header">Sitzungen anzeigen von</string>
-    <string name="settings_sessions_servers_footer">Die Sitzungsliste zeigt auch Sitzungen deiner anderen Server an. Beim Öffnen wird zum jeweiligen Server gewechselt.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">%1$d Server anzeigen</item>
-        <item quantity="other">Alle %1$d Server anzeigen</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Verbindungen</string>

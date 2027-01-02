@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">جست‌وجوی مدل‌ها</string>
+    <string name="settings_transcription_model">مدل</string>
+    <string name="settings_transcription_variant">نوع</string>
+    <string name="settings_transcription_advanced">پیشرفته</string>
+    <string name="settings_transcription_language">زبان</string>
+    <string name="settings_transcription_language_placeholder">خودکار</string>
+    <string name="settings_transcription_language_footer">راهنمای اختیاری زبان، مانند en یا zh. برای تشخیص خودکار خالی بگذارید.</string>
+    <string name="settings_transcription_prompt">پرامپت</string>
+    <string name="settings_transcription_prompt_placeholder">نام‌ها، اصطلاحات یا زمینه</string>
+    <string name="settings_transcription_prompt_footer">به املا و عبارت‌بندی کمک می‌کند. زمینه جلسه اخیر و پیش‌نویس فعلی شما به‌طور خودکار اضافه می‌شود.</string>
+    <string name="settings_transcription_no_models">مدل سازگاری وجود ندارد</string>
+    <string name="settings_transcription_no_models_description">یک مدل رونویسی یا مدلی با قابلیت صوتی روی این سرور متصل کنید.</string>
+    <string name="settings_transcription_no_matching_models">مدل مطابقی وجود ندارد</string>
+    <string name="settings_transcription_model_missing">انتخاب مدل</string>
+    <string name="settings_transcription_default_with_model">پیش‌فرض (%1$s)</string>
+    <string name="settings_transcription_no_server">برای پیکربندی تایپ صوتی از راه دور به یک سرور متصل شوید.</string>
+    <string name="settings_transcription_footer">صدای ضبط‌شده را به‌جای تشخیص گفتار روی دستگاه، به سرور متصل OpenCode ارسال می‌کند.</string>
     <string name="settings_models_show_provider">نمایش %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">ویرایشگر پیام</string>
     <string name="settings_sessions_return_key_sends">ارسال با کلید Enter</string>
     <string name="settings_sessions_dictation">تایپ صوتی</string>
+    <string name="settings_sessions_remote_dictation">تایپ صوتی از راه دور</string>
     <string name="settings_sessions_send_voice_as_audio">ارسال گفتار به‌صورت صوتی</string>
     <string name="settings_sessions_audio_footer">مدل‌های سازگار صدای ضبط‌شده شما را می‌شنوند. پیش از ارسال متوقف کنید تا به‌جای آن متن را ویرایش کنید.</string>
     <string name="settings_sessions_transcript_header">متن گفتگو</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">جلسات جدید در %1$s شروع می‌شوند؛ جایی که سرور اجرا شده است.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">جلسات جدید در پوشه‌ای شروع می‌شوند که سرور در آن اجرا شده است.</string>
     <string name="settings_sessions_start_in_recent_project_footer">جلسات جدید در آخرین پروژه‌ای که استفاده کرده‌اید شروع می‌شوند.</string>
-    <string name="settings_sessions_list_header">فهرست جلسات</string>
-    <string name="settings_sessions_group_by">گروه‌بندی بر اساس</string>
-    <string name="settings_sessions_open_sessions">جلسات باز</string>
     <string name="settings_sessions_open_at_launch">باز کردن هنگام اجرا</string>
     <string name="settings_sessions_open_at_launch_new_session">جلسه جدید</string>
     <string name="settings_sessions_open_at_launch_last_session">آخرین جلسه</string>
     <string name="settings_sessions_open_at_launch_footer">آنچه برنامه هنگام باز کردن یا بازگشت پس از مدتی دوری نشان می‌دهد. یک جلسه را با «باز کردن هنگام اجرا» در منوی آن انتخاب کنید.</string>
-    <string name="settings_sessions_open_sessions_footer">«جلسات باز» جلساتی را که باز می‌کنید تا زمان بستن، در بالای فهرست نگه می‌دارد.</string>
-    <string name="settings_sessions_servers_header">نمایش جلسات از</string>
-    <string name="settings_sessions_servers_footer">فهرست جلسات، جلسات سرورهای دیگر شما را نیز نشان می‌دهد. با باز کردن هر جلسه، به سرور آن منتقل می‌شوید.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">نمایش همه %1$d سرور</item>
-        <item quantity="other">نمایش همه %1$d سرور</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">اتصال‌ها</string>

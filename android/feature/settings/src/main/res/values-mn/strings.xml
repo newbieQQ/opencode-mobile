@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Загвар хайх</string>
+    <string name="settings_transcription_model">Загвар</string>
+    <string name="settings_transcription_variant">Хувилбар</string>
+    <string name="settings_transcription_advanced">Нарийвчилсан</string>
+    <string name="settings_transcription_language">Хэл</string>
+    <string name="settings_transcription_language_placeholder">Автомат</string>
+    <string name="settings_transcription_language_footer">en эсвэл zh гэх мэтээр хэл зааж болно. Автоматаар таниулах бол хоосон орхино уу.</string>
+    <string name="settings_transcription_prompt">Промпт</string>
+    <string name="settings_transcription_prompt_placeholder">Нэрс, нэр томьёо эсвэл контекст</string>
+    <string name="settings_transcription_prompt_footer">Зөв бичлэг, хэллэгийг чиглүүлнэ. Сүүлийн сессийн контекст болон таны одоогийн ноорог автоматаар нэмэгдэнэ.</string>
+    <string name="settings_transcription_no_models">Нийцтэй загвар алга</string>
+    <string name="settings_transcription_no_models_description">Энэ сервер дээр бичвэрт буулгах эсвэл аудио дэмждэг загвар холбоно уу.</string>
+    <string name="settings_transcription_no_matching_models">Тохирох загвар алга</string>
+    <string name="settings_transcription_model_missing">Загвар сонгох</string>
+    <string name="settings_transcription_default_with_model">Өгөгдмөл (%1$s)</string>
+    <string name="settings_transcription_no_server">Алсаас дуугаар бичихийг тохируулахын тулд серверт холбогдоно уу.</string>
+    <string name="settings_transcription_footer">Бичсэн аудиог төхөөрөмжийн яриа танигчийн оронд холбогдсон OpenCode сервер рүү илгээнэ.</string>
     <string name="settings_models_show_provider">%1$s харуулах</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Мессеж бичих хэсэг</string>
     <string name="settings_sessions_return_key_sends">Return товчоор илгээх</string>
     <string name="settings_sessions_dictation">Дуугаар бичих</string>
+    <string name="settings_sessions_remote_dictation">Алсаас дуугаар бичих</string>
     <string name="settings_sessions_send_voice_as_audio">Яриаг аудио хэлбэрээр илгээх</string>
     <string name="settings_sessions_audio_footer">Дэмждэг загварууд таны бичлэгийг сонсоно. Текстийг засахын тулд илгээхээсээ өмнө бичлэгээ зогсооно уу.</string>
     <string name="settings_sessions_transcript_header">Ярианы бичвэр</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Шинэ сессүүд серверийг эхлүүлсэн %1$s дотор эхэлнэ.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Шинэ сессүүд серверийг эхлүүлсэн фолдерт эхэлнэ.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Шинэ сессүүд таны хамгийн сүүлд ашигласан төсөлд эхэлнэ.</string>
-    <string name="settings_sessions_list_header">Сессийн жагсаалт</string>
-    <string name="settings_sessions_group_by">Бүлэглэх</string>
-    <string name="settings_sessions_open_sessions">Нээлттэй сессүүд</string>
     <string name="settings_sessions_open_at_launch">Эхлэхэд нээх</string>
     <string name="settings_sessions_open_at_launch_new_session">Шинэ сесс</string>
     <string name="settings_sessions_open_at_launch_last_session">Сүүлийн сесс</string>
     <string name="settings_sessions_open_at_launch_footer">Аппыг нээхэд эсвэл хэсэг хугацааны дараа буцаж ороход харуулах зүйл. Сессийн цэсээс «Эхлэхэд нээх»-ийг сонгож тухайн сессийг тохируулж болно.</string>
-    <string name="settings_sessions_open_sessions_footer">Нээлттэй сессүүд нь таны нээсэн сессүүдийг хаах хүртэл жагсаалтын эхэнд байлгана.</string>
-    <string name="settings_sessions_servers_header">Сесс харуулах серверүүд</string>
-    <string name="settings_sessions_servers_footer">Сессийн жагсаалтад таны бусад серверийн сессүүд мөн харагдана. Аль нэгийг нь нээхэд тухайн сервер рүү шилжинэ.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Бүх %1$d серверийг харуулах</item>
-        <item quantity="other">Бүх %1$d серверийг харуулах</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Холболтууд</string>

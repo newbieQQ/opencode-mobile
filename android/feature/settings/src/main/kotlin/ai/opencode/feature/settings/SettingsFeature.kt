@@ -1,6 +1,7 @@
 package ai.opencode.feature.settings
 
 import ai.opencode.core.dependencies.dependency
+import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.store.Effect
 import ai.opencode.core.store.Reduced
 import ai.opencode.core.store.Reducer
@@ -41,6 +42,8 @@ sealed interface SettingsPage {
     data object Language : SettingsPage
     /** Settings › Sessions: the transcript and composer preferences. */
     data object Sessions : SettingsPage
+    /** Settings › Sessions › Remote Dictation › Model. */
+    data object TranscriptionModel : SettingsPage
     /** Settings › Connections: the server's providers and their connections. */
     data object Connections : SettingsPage
     /** Settings › Connections › Add Provider. */
@@ -111,6 +114,7 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         val serverDetails: ServerDetailsFeature.State? = null,
         val connections: ConnectionsFeature.State? = null,
         val modelVisibility: ModelVisibilityFeature.State? = null,
+        val transcription: TranscriptionSettingsFeature.State? = null,
         val voice: VoiceSettingsFeature.State = VoiceSettingsFeature.State(),
         val appUpdate: AppUpdateState = AppUpdateState.Idle,
     ) {
@@ -174,6 +178,7 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         data class ServerDetails(val action: ServerDetailsFeature.Action) : Action
         data class Connections(val action: ConnectionsFeature.Action) : Action
         data class ModelVisibility(val action: ModelVisibilityFeature.Action) : Action
+        data class Transcription(val action: TranscriptionSettingsFeature.Action) : Action
         data class Voice(val action: VoiceSettingsFeature.Action) : Action
 
         data class Delegate(val action: SettingsDelegate) : Action
@@ -230,26 +235,35 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         ifLet(
             parent = ifLet(
                 parent = ifLet(
-                    parent = core,
-                    state = { it.serverDetails },
-                    setState = { s, c -> s.copy(serverDetails = c) },
-                    action = { (it as? Action.ServerDetails)?.action },
-                    embed = { Action.ServerDetails(it) },
-                    child = ServerDetailsFeature(),
+                    parent = ifLet(
+                        parent = core,
+                        state = { it.serverDetails },
+                        setState = { s, c -> s.copy(serverDetails = c) },
+                        action = { (it as? Action.ServerDetails)?.action },
+                        embed = { Action.ServerDetails(it) },
+                        child = ServerDetailsFeature(),
+                        childID = { it.server.persistenceID },
+                    ),
+                    state = { it.connections },
+                    setState = { s, c -> s.copy(connections = c) },
+                    action = { (it as? Action.Connections)?.action },
+                    embed = { Action.Connections(it) },
+                    child = ConnectionsFeature(),
                     childID = { it.server.persistenceID },
                 ),
-                state = { it.connections },
-                setState = { s, c -> s.copy(connections = c) },
-                action = { (it as? Action.Connections)?.action },
-                embed = { Action.Connections(it) },
-                child = ConnectionsFeature(),
+                state = { it.modelVisibility },
+                setState = { s, c -> s.copy(modelVisibility = c) },
+                action = { (it as? Action.ModelVisibility)?.action },
+                embed = { Action.ModelVisibility(it) },
+                child = ModelVisibilityFeature(),
                 childID = { it.server.persistenceID },
             ),
-            state = { it.modelVisibility },
-            setState = { s, c -> s.copy(modelVisibility = c) },
-            action = { (it as? Action.ModelVisibility)?.action },
-            embed = { Action.ModelVisibility(it) },
-            child = ModelVisibilityFeature(),
+            state = { it.transcription },
+            setState = { s, c -> s.copy(transcription = c) },
+            action = { (it as? Action.Transcription)?.action },
+            embed = { Action.Transcription(it) },
+            child = TranscriptionSettingsFeature(),
+            slot = "transcription",
             childID = { it.server.persistenceID },
         ),
     )
@@ -260,7 +274,11 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         Action.Task -> {
             // Until Home hands the server over (HomeChanged), Settings shows the last connected one.
             val server = state.server ?: shared(ServerSharedKeys.savedServer).value
-            Reduced(state.copy(server = server, voice = state.voice.copy(server = server)))
+            var next = state.copy(server = server, voice = state.voice.copy(server = server))
+            if (server != null && isRemoteDictationActive() && next.transcription == null && remoteDictationStacked(state.path)) {
+                next = next.copy(transcription = TranscriptionSettingsFeature.State(server))
+            }
+            Reduced(next)
         }
         Action.ServersTapped -> Reduced(state)
         is Action.HomeChanged -> {
@@ -281,6 +299,12 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
             if (serverChanged && next.modelVisibility != null) {
                 next = next.copy(modelVisibility = action.server?.let { ModelVisibilityFeature.State(it) })
             }
+            val keepTranscription = remoteDictationStacked(next.path) && isRemoteDictationActive()
+            if (serverChanged && (next.transcription != null || keepTranscription)) {
+                next = next.copy(transcription = if (keepTranscription) action.server?.let { TranscriptionSettingsFeature.State(it) } else null)
+            } else if (!keepTranscription && next.transcription != null) {
+                next = next.copy(transcription = null)
+            }
             if (serverChanged && next.connections != null) {
                 next = next.copy(connections = action.server?.let { ConnectionsFeature.State(it) })
             }
@@ -290,6 +314,7 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
                     Effect.merge(
                         leaveServerDetails(state.serverDetails),
                         if (next.modelVisibility != null) Effect.send(Action.ModelVisibility(ModelVisibilityFeature.Action.Task)) else Effect.none(),
+                        if (next.transcription != null) Effect.send(Action.Transcription(TranscriptionSettingsFeature.Action.Task)) else Effect.none(),
                         if (next.connections != null) Effect.send(Action.Connections(ConnectionsFeature.Action.Task)) else Effect.none(),
                     )
                 } else {
@@ -311,9 +336,28 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         is Action.InstallFinished -> installFinished(state, action.result)
         Action.InstallPermissionReturned -> downloadUpdate(state, permissionReturned = true)
         Action.DismissUpdateDialogTapped -> dismissUpdateDialog(state)
-        is Action.Settings -> Reduced(state)
+        is Action.Settings -> {
+            val child = action.action
+            val active = when (child) {
+                is HomeSettingsFeature.Action.DictationChanged -> child.on && shared(SharedKeys.remoteDictation).value
+                is HomeSettingsFeature.Action.RemoteDictationChanged -> shared(SharedKeys.dictation).value && child.on
+                else -> null
+            }
+            if (active == null) {
+                Reduced(state)
+            } else {
+                val server = state.server
+                when {
+                    active && server != null && remoteDictationStacked(state.path) && state.transcription?.server?.persistenceID != server.persistenceID ->
+                        Reduced(state.copy(transcription = TranscriptionSettingsFeature.State(server)))
+                    !active && SettingsPage.TranscriptionModel !in state.path ->
+                        Reduced(state.copy(transcription = null))
+                    else -> Reduced(state)
+                }
+            }
+        }
         is Action.WhatsNew -> whatsNew(state, action.action)
-        is Action.ServerDetails, is Action.ModelVisibility, is Action.Voice -> Reduced(state)
+        is Action.ServerDetails, is Action.ModelVisibility, is Action.Transcription, is Action.Voice -> Reduced(state)
         is Action.Connections -> {
             val child = action.action
             val connected = child is ConnectionsFeature.Action.ConnectFinished && child.status == OpenCodeOAuthStatus.Complete
@@ -429,6 +473,12 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         return Reduced(state.copy(whatsNew = closed.state), Effect.merge(closed.effect.map { Action.WhatsNew(it) }, then))
     }
 
+    private fun isRemoteDictationActive(): Boolean =
+        shared(SharedKeys.dictation).value && shared(SharedKeys.remoteDictation).value
+
+    private fun remoteDictationStacked(path: List<SettingsPage>): Boolean =
+        path.any { it == SettingsPage.Sessions || it == SettingsPage.TranscriptionModel }
+
     private fun push(state: State, page: SettingsPage): Reduced<State, Action> {
         var next = state.copy(path = state.path + page)
         val server = state.server
@@ -445,6 +495,14 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
                 if (server != null && next.modelVisibility?.server?.persistenceID != server.persistenceID) {
                     next = next.copy(modelVisibility = ModelVisibilityFeature.State(server))
                 }
+            SettingsPage.Sessions ->
+                if (server != null && isRemoteDictationActive() && next.transcription?.server?.persistenceID != server.persistenceID) {
+                    next = next.copy(transcription = TranscriptionSettingsFeature.State(server))
+                }
+            SettingsPage.TranscriptionModel ->
+                if (server != null && next.transcription?.server?.persistenceID != server.persistenceID) {
+                    next = next.copy(transcription = TranscriptionSettingsFeature.State(server))
+                }
             else -> Unit
         }
         return Reduced(next)
@@ -456,6 +514,8 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         if (SettingsPage.ServerDetails !in path) next = next.copy(serverDetails = null)
         if (SettingsPage.Connections !in path) next = next.copy(connections = null)
         if (path.none { it == SettingsPage.Models || it is SettingsPage.ModelProvider }) next = next.copy(modelVisibility = null)
+        val keepRemoteDictation = (SettingsPage.Sessions in path && isRemoteDictationActive()) || SettingsPage.TranscriptionModel in path
+        if (!keepRemoteDictation) next = next.copy(transcription = null)
         var effect: Effect<Action> = Effect.none()
         if (SettingsPage.CallVoicePicker in state.path && SettingsPage.CallVoicePicker !in path) {
             effect = Effect.send(Action.Voice(VoiceSettingsFeature.Action.VoicePickerDisappeared))

@@ -50,6 +50,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Buscar modelos</string>
+    <string name="settings_transcription_model">Modelo</string>
+    <string name="settings_transcription_variant">Variante</string>
+    <string name="settings_transcription_advanced">Avanzado</string>
+    <string name="settings_transcription_language">Idioma</string>
+    <string name="settings_transcription_language_placeholder">Automático</string>
+    <string name="settings_transcription_language_footer">Indicación de idioma opcional, como en o zh. Déjalo en blanco para detectarlo automáticamente.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Nombres, términos o contexto</string>
+    <string name="settings_transcription_prompt_footer">Orienta la ortografía y la redacción. El contexto reciente de la sesión y tu borrador actual se añaden automáticamente.</string>
+    <string name="settings_transcription_no_models">No hay modelos compatibles</string>
+    <string name="settings_transcription_no_models_description">Conecta un modelo de transcripción o un modelo compatible con audio en este servidor.</string>
+    <string name="settings_transcription_no_matching_models">No hay modelos coincidentes</string>
+    <string name="settings_transcription_model_missing">Elige un modelo</string>
+    <string name="settings_transcription_default_with_model">Predeterminado (%1$s)</string>
+    <string name="settings_transcription_no_server">Conéctate a un servidor para configurar el dictado remoto.</string>
+    <string name="settings_transcription_footer">Envía el audio grabado al servidor de OpenCode conectado en lugar de usar el reconocimiento de voz del dispositivo.</string>
     <string name="settings_models_show_provider">Mostrar %1$s</string>
 
     <!-- Notifications -->
@@ -67,6 +83,7 @@
     <string name="settings_sessions_composer_header">Redactor</string>
     <string name="settings_sessions_return_key_sends">Enviar con Intro</string>
     <string name="settings_sessions_dictation">Dictado</string>
+    <string name="settings_sessions_remote_dictation">Dictado remoto</string>
     <string name="settings_sessions_send_voice_as_audio">Enviar voz como audio</string>
     <string name="settings_sessions_audio_footer">Los modelos compatibles escuchan tu grabación. Para editar el texto, detén la grabación antes de enviar.</string>
     <string name="settings_sessions_transcript_header">Transcripción</string>
@@ -85,21 +102,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Las nuevas sesiones se inician en %1$s, donde se inició el servidor.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Las nuevas sesiones se inician en la carpeta donde se inició el servidor.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Las nuevas sesiones se inician en el último proyecto que usaste.</string>
-    <string name="settings_sessions_list_header">Lista de sesiones</string>
-    <string name="settings_sessions_group_by">Agrupar por</string>
-    <string name="settings_sessions_open_sessions">Sesiones abiertas</string>
     <string name="settings_sessions_open_at_launch">Abrir al iniciar</string>
     <string name="settings_sessions_open_at_launch_new_session">Nueva sesión</string>
     <string name="settings_sessions_open_at_launch_last_session">Última sesión</string>
     <string name="settings_sessions_open_at_launch_footer">Lo que muestra la aplicación al abrirla o volver tras un tiempo. Elige una sesión con «Abrir al iniciar» en su menú.</string>
-    <string name="settings_sessions_open_sessions_footer">Sesiones abiertas mantiene las sesiones que abres al principio de la lista hasta que las cierras.</string>
-    <string name="settings_sessions_servers_header">Mostrar sesiones de</string>
-    <string name="settings_sessions_servers_footer">La lista de sesiones también muestra sesiones de tus otros servidores. Al abrir una, se cambia a su servidor.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Mostrar %1$d servidor</item>
-        <item quantity="many">Mostrar los %1$d servidores</item>
-        <item quantity="other">Mostrar los %1$d servidores</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Conexiones</string>

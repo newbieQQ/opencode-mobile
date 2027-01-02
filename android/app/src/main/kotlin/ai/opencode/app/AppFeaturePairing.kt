@@ -15,6 +15,7 @@ import ai.opencode.feature.drawer.HomeConnectionFeature
 import ai.opencode.feature.drawer.HomeFeature
 import ai.opencode.feature.drawer.HomeSnapshotDate
 import ai.opencode.feature.drawer.notices.AccessibilityAnnouncer
+import ai.opencode.feature.drawer.restoringCachedAttention
 import ai.opencode.server.LocalNetworkPermission
 import ai.opencode.server.OpenCodeClient
 import ai.opencode.server.OpenCodeClientError
@@ -161,7 +162,7 @@ internal fun AppFeature.returnToPreviousServer(state: AppFeature.State): Reduced
     val cache = state.cachedHomeSnapshots.value[entry.persistenceID]
     val restored = cancelled.state.load(entry).withHome(entry, cache?.snapshot)
     val home = restored.home?.let {
-        it.copy(
+        it.restoringCachedAttention(cache).copy(
             connection = it.connection.copy(
                 connectionStatus = HomeConnectionFeature.State.ConnectionStatus.disconnected,
                 connectionErrorMessage = state.errorMessage,
@@ -196,13 +197,8 @@ internal fun redeem(link: OpenCodePairingLink, state: AppFeature.State): Reduced
     return Reduced(
         next,
         Effect.run<AppFeature.Action> { send ->
-            if (localNetwork.blocks(normalized.server)) localNetwork.request()
-            val result = try {
-                Result.success(client.redeemPairing(normalized))
-            } catch (error: OpenCodeClientError) {
-                Result.failure(error)
-            }
-            send(AppFeature.Action.PairingRedeemed(attempt.id, result))
+            val outcome = localNetwork.attempting(attempt.server) { client.redeemPairing(normalized) }
+            send(AppFeature.Action.PairingRedeemed(attempt.id, outcome.result, outcome.isBlocked))
         }.cancellable(AppFeature.CancelID.Health, cancelInFlight = true),
     )
 }

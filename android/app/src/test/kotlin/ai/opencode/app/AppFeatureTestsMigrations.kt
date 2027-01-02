@@ -8,16 +8,20 @@ import ai.opencode.core.ui.AppTheme
 import ai.opencode.core.ui.AppearanceColorScheme
 import ai.opencode.core.ui.AppearanceMode
 import ai.opencode.core.ui.ThemeSharedKeys
+import ai.opencode.feature.session.sessionAgents
+import ai.opencode.feature.session.waitingAgent
 import ai.opencode.feature.transcript.SessionSeenWatermark
 import ai.opencode.feature.transcript.sessionSeenWatermarks
 import ai.opencode.server.CachedHomeSnapshot
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.ServerSharedKeys
+import ai.opencode.server.StoredAgentPick
 import ai.opencode.server.model.OpenCodeHomeSnapshot
 import ai.opencode.server.model.OpenCodeSession
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
@@ -66,6 +70,40 @@ class AppFeatureTestsMigrations {
         store.send(AppFeature.Action.Task)
         assertFalse(shared.store.contains(style))
         store.finish()
+    }
+
+    @Test
+    fun legacyAgentPicksAreDroppedAndWaitingOnesStay() {
+        val saved = OpenCodeServer(url = "https://agents.example", username = "kit", password = "secret")
+        val session = OpenCodeSession(
+            id = "ses_open", serverTitle = "Open", projectID = "p", directory = "/project",
+            updatedAt = java.time.Instant.now(), agent = "plan",
+        )
+        val app = shared.run {
+            shared(ServerSharedKeys.savedServer).set(saved)
+            shared(ServerSharedKeys.cachedHomeSnapshots).set(
+                mapOf(
+                    saved.persistenceID to CachedHomeSnapshot(
+                        serverID = saved.persistenceID,
+                        snapshot = OpenCodeHomeSnapshot(projects = emptyList(), sessions = listOf(session), activeSessionIDs = emptySet()),
+                    ),
+                ),
+            )
+            shared(SharedKeys.lastViewedSessionIDs).set(mapOf(saved.persistenceID to session.id))
+            shared(ServerSharedKeys.legacySessionAgents).set(mapOf(session.id to "build", "ses_closed" to "build"))
+            AppFeature.State.initial()
+        }
+
+        assertFalse(shared.store.contains(ServerSharedKeys.legacySessionAgents))
+        val detail = app.home?.sessionDetail
+        assertEquals(session.id, detail?.session?.id)
+        assertEquals(emptyMap<String, StoredAgentPick>(), detail?.sessionAgents)
+        assertNull(detail?.waitingAgent)
+
+        shared.run {
+            shared(ServerSharedKeys.sessionAgents).set(mapOf(session.id to StoredAgentPick(agent = "build", over = "plan")))
+            assertEquals("build", AppFeature.State.initial().home?.sessionDetail?.waitingAgent)
+        }
     }
 
     /**

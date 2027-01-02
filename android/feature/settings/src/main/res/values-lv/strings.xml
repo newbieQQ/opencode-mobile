@@ -50,6 +50,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Meklēt modeļus</string>
+    <string name="settings_transcription_model">Modelis</string>
+    <string name="settings_transcription_variant">Variants</string>
+    <string name="settings_transcription_advanced">Papildu</string>
+    <string name="settings_transcription_language">Valoda</string>
+    <string name="settings_transcription_language_placeholder">Automātiski</string>
+    <string name="settings_transcription_language_footer">Neobligāta valodas norāde, piemēram, en vai zh. Atstāj tukšu, lai noteiktu automātiski.</string>
+    <string name="settings_transcription_prompt">Uzvedne</string>
+    <string name="settings_transcription_prompt_placeholder">Nosaukumi, termini vai konteksts</string>
+    <string name="settings_transcription_prompt_footer">Palīdz ar pareizrakstību un formulējumu. Nesenais sesijas konteksts un tavs pašreizējais melnraksts tiek pievienoti automātiski.</string>
+    <string name="settings_transcription_no_models">Nav saderīgu modeļu</string>
+    <string name="settings_transcription_no_models_description">Pievieno šajā serverī transkribēšanas modeli vai modeli ar audio atbalstu.</string>
+    <string name="settings_transcription_no_matching_models">Nav atbilstošu modeļu</string>
+    <string name="settings_transcription_model_missing">Izvēlies modeli</string>
+    <string name="settings_transcription_default_with_model">Noklusējums (%1$s)</string>
+    <string name="settings_transcription_no_server">Pievienojies serverim, lai konfigurētu attālināto diktēšanu.</string>
+    <string name="settings_transcription_footer">Nosūta ierakstīto audio uz savienoto OpenCode serveri, nevis izmanto ierīces runas atpazīšanu.</string>
     <string name="settings_models_show_provider">Rādīt %1$s</string>
 
     <!-- Notifications -->
@@ -67,6 +83,7 @@
     <string name="settings_sessions_composer_header">Ziņas ievade</string>
     <string name="settings_sessions_return_key_sends">Sūtīt ar Enter</string>
     <string name="settings_sessions_dictation">Diktēšana</string>
+    <string name="settings_sessions_remote_dictation">Attālinātā diktēšana</string>
     <string name="settings_sessions_send_voice_as_audio">Sūtīt balsi kā audioierakstu</string>
     <string name="settings_sessions_audio_footer">Saderīgie modeļi dzird jūsu ierakstu. Lai rediģētu tekstu, pirms sūtīšanas apturiet ierakstīšanu.</string>
     <string name="settings_sessions_transcript_header">Sarunas pieraksts</string>
@@ -85,21 +102,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Jaunas sesijas sākas mapē %1$s, kurā tika palaists serveris.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Jaunas sesijas sākas mapē, kurā tika palaists serveris.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Jaunas sesijas sākas projektā, kuru pēdējoreiz izmantoji.</string>
-    <string name="settings_sessions_list_header">Sesiju saraksts</string>
-    <string name="settings_sessions_group_by">Grupēt pēc</string>
-    <string name="settings_sessions_open_sessions">Atvērtās sesijas</string>
     <string name="settings_sessions_open_at_launch">Atvērt palaižot</string>
     <string name="settings_sessions_open_at_launch_new_session">Jauna sesija</string>
     <string name="settings_sessions_open_at_launch_last_session">Pēdējā sesija</string>
     <string name="settings_sessions_open_at_launch_footer">Ko lietotne rāda, kad to atver vai atgriezies pēc pārtraukuma. Izvēlies sesiju, tās izvēlnē atlasot «Atvērt palaižot».</string>
-    <string name="settings_sessions_open_sessions_footer">“Atvērtās sesijas” patur sesijas, kuras atver, saraksta augšpusē, līdz tās aizver.</string>
-    <string name="settings_sessions_servers_header">Rādīt sesijas no</string>
-    <string name="settings_sessions_servers_footer">Sesiju sarakstā redzamas arī sesijas no citiem taviem serveriem. Atverot kādu no tām, pārslēgsies uz attiecīgo serveri.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="zero">Rādīt visus %1$d serverus</item>
-        <item quantity="one">Rādīt visus %1$d serveri</item>
-        <item quantity="other">Rādīt visus %1$d serverus</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Savienojumi</string>

@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">搜尋模型</string>
+    <string name="settings_transcription_model">模型</string>
+    <string name="settings_transcription_variant">變體</string>
+    <string name="settings_transcription_advanced">進階</string>
+    <string name="settings_transcription_language">語言</string>
+    <string name="settings_transcription_language_placeholder">自動</string>
+    <string name="settings_transcription_language_footer">選填語言提示，例如 en 或 zh。留空則自動偵測。</string>
+    <string name="settings_transcription_prompt">提示詞</string>
+    <string name="settings_transcription_prompt_placeholder">名稱、術語或上下文</string>
+    <string name="settings_transcription_prompt_footer">引導拼寫與用詞。系統會自動加入最近工作階段的上下文與目前的草稿。</string>
+    <string name="settings_transcription_no_models">沒有相容的模型</string>
+    <string name="settings_transcription_no_models_description">在此伺服器上連線語音轉錄模型或支援音訊的模型。</string>
+    <string name="settings_transcription_no_matching_models">沒有符合的模型</string>
+    <string name="settings_transcription_model_missing">選擇模型</string>
+    <string name="settings_transcription_default_with_model">預設（%1$s）</string>
+    <string name="settings_transcription_no_server">連線至伺服器以設定遠端聽寫。</string>
+    <string name="settings_transcription_footer">將錄製的音訊傳送至已連線的 OpenCode 伺服器，而不使用裝置上的語音辨識。</string>
     <string name="settings_models_show_provider">顯示 %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">輸入區</string>
     <string name="settings_sessions_return_key_sends">按換行鍵傳送</string>
     <string name="settings_sessions_dictation">聽寫</string>
+    <string name="settings_sessions_remote_dictation">遠端聽寫</string>
     <string name="settings_sessions_send_voice_as_audio">以音訊形式傳送語音</string>
     <string name="settings_sessions_audio_footer">支援音訊的模型會聽到你的錄音。若要編輯文字，請在傳送前停止錄音。</string>
     <string name="settings_sessions_transcript_header">對話紀錄</string>
@@ -83,19 +100,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">新工作階段會在 %1$s 開始，也就是伺服器的啟動位置。</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">新工作階段會在啟動伺服器的資料夾中開始。</string>
     <string name="settings_sessions_start_in_recent_project_footer">新工作階段會在你最近使用的專案中開始。</string>
-    <string name="settings_sessions_list_header">工作階段清單</string>
-    <string name="settings_sessions_group_by">分組依據</string>
-    <string name="settings_sessions_open_sessions">已開啟的工作階段</string>
     <string name="settings_sessions_open_at_launch">啟動時開啟</string>
     <string name="settings_sessions_open_at_launch_new_session">新工作階段</string>
     <string name="settings_sessions_open_at_launch_last_session">上次的工作階段</string>
     <string name="settings_sessions_open_at_launch_footer">開啟應用程式，或離開一段時間後返回時顯示的內容。可在工作階段選單中使用「啟動時開啟」來指定工作階段。</string>
-    <string name="settings_sessions_open_sessions_footer">「已開啟的工作階段」會將你開啟的工作階段保留在清單頂端，直到你將其關閉。</string>
-    <string name="settings_sessions_servers_header">顯示工作階段來源</string>
-    <string name="settings_sessions_servers_footer">工作階段清單也會顯示你其他伺服器的工作階段。開啟其中一個就會切換到該伺服器。</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">顯示全部 %1$d 台伺服器</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">連線</string>

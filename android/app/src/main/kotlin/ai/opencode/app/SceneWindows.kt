@@ -270,25 +270,11 @@ class RootStore(
             store = if (role == WindowRoster.Role.Primary) primary() else makeStore(restoredTarget, this)
             this.role = role
             pendingTarget = restoredTarget
-            if (roster.multipleWindows) followAppearanceMode()
             // The owner may show another store now.
             appWideWork.sync()
         }
         SceneWindows.attached(this)
         return store
-    }
-
-    // A mode change in a different window also ends this drawer's single-project view.
-    private fun followAppearanceMode() {
-        val modes = shared(ThemeSharedKeys.appearanceMode).flow
-        viewModelScope.launch {
-            modes.drop(1).collect {
-                val home = store.state.home ?: return@collect
-                if (home.drawerProject != null || home.drawerProjectServer != null) {
-                    store.send(AppFeature.Action.Home(HomeFeature.Action.DrawerProjectChanged(null)))
-                }
-            }
-        }
     }
 
     /**

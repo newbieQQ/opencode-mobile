@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Model ara</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Varyant</string>
+    <string name="settings_transcription_advanced">Gelişmiş</string>
+    <string name="settings_transcription_language">Dil</string>
+    <string name="settings_transcription_language_placeholder">Otomatik</string>
+    <string name="settings_transcription_language_footer">en veya zh gibi isteğe bağlı bir dil ipucu. Otomatik algılama için boş bırakın.</string>
+    <string name="settings_transcription_prompt">İstem</string>
+    <string name="settings_transcription_prompt_placeholder">İsimler, terimler veya bağlam</string>
+    <string name="settings_transcription_prompt_footer">Yazım ve ifadeye rehberlik eder. Son oturum bağlamı ve mevcut taslağınız otomatik olarak eklenir.</string>
+    <string name="settings_transcription_no_models">Uyumlu model yok</string>
+    <string name="settings_transcription_no_models_description">Bu sunucuda bir transkripsiyon modeli veya ses destekli bir model bağlayın.</string>
+    <string name="settings_transcription_no_matching_models">Eşleşen model yok</string>
+    <string name="settings_transcription_model_missing">Bir model seçin</string>
+    <string name="settings_transcription_default_with_model">Varsayılan (%1$s)</string>
+    <string name="settings_transcription_no_server">Uzaktan dikteyi yapılandırmak için bir sunucuya bağlanın.</string>
+    <string name="settings_transcription_footer">Kaydedilen sesi cihazdaki konuşma tanıyıcı yerine bağlı OpenCode sunucusuna gönderir.</string>
     <string name="settings_models_show_provider">%1$s göster</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Mesaj yazma alanı</string>
     <string name="settings_sessions_return_key_sends">Enter tuşuyla gönder</string>
     <string name="settings_sessions_dictation">Dikte</string>
+    <string name="settings_sessions_remote_dictation">Uzaktan dikte</string>
     <string name="settings_sessions_send_voice_as_audio">Sesi ses kaydı olarak gönder</string>
     <string name="settings_sessions_audio_footer">Uyumlu modeller kaydınızı duyar. Metni düzenlemek için göndermeden önce kaydı durdurun.</string>
     <string name="settings_sessions_transcript_header">Konuşma dökümü</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Yeni oturumlar, sunucunun başlatıldığı %1$s klasöründe başlar.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Yeni oturumlar, sunucunun başlatıldığı klasörde başlar.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Yeni oturumlar, en son kullandığınız projede başlar.</string>
-    <string name="settings_sessions_list_header">Oturum listesi</string>
-    <string name="settings_sessions_group_by">Gruplama</string>
-    <string name="settings_sessions_open_sessions">Açık oturumlar</string>
     <string name="settings_sessions_open_at_launch">Açılışta aç</string>
     <string name="settings_sessions_open_at_launch_new_session">Yeni oturum</string>
     <string name="settings_sessions_open_at_launch_last_session">Son oturum</string>
     <string name="settings_sessions_open_at_launch_footer">Uygulamayı açtığınızda veya bir süre sonra geri döndüğünüzde ne gösterileceğini belirler. Bir oturumu menüsündeki Açılışta aç ile seçin.</string>
-    <string name="settings_sessions_open_sessions_footer">Açık oturumlar, açtığınız oturumları kapatana kadar listenin en üstünde tutar.</string>
-    <string name="settings_sessions_servers_header">Oturumları şuradan göster</string>
-    <string name="settings_sessions_servers_footer">Oturum listesi diğer sunucularınızdaki oturumları da gösterir. Birini açtığınızda o sunucuya geçilir.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">%1$d sunucuyu göster</item>
-        <item quantity="other">%1$d sunucunun tümünü göster</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Bağlantılar</string>

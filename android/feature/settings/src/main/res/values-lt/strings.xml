@@ -51,6 +51,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Ieškoti modelių</string>
+    <string name="settings_transcription_model">Modelis</string>
+    <string name="settings_transcription_variant">Variantas</string>
+    <string name="settings_transcription_advanced">Išplėstiniai</string>
+    <string name="settings_transcription_language">Kalba</string>
+    <string name="settings_transcription_language_placeholder">Automatinė</string>
+    <string name="settings_transcription_language_footer">Neprivaloma kalbos užuomina, pvz., en arba zh. Palikite tuščią, kad būtų nustatoma automatiškai.</string>
+    <string name="settings_transcription_prompt">Užklausa</string>
+    <string name="settings_transcription_prompt_placeholder">Pavadinimai, terminai ar kontekstas</string>
+    <string name="settings_transcription_prompt_footer">Padeda parinkti rašybą ir formuluotes. Naujausias seanso kontekstas ir jūsų dabartinis juodraštis pridedami automatiškai.</string>
+    <string name="settings_transcription_no_models">Nėra suderinamų modelių</string>
+    <string name="settings_transcription_no_models_description">Šiame serveryje prijunkite transkribavimo arba garsą palaikantį modelį.</string>
+    <string name="settings_transcription_no_matching_models">Nėra atitinkančių modelių</string>
+    <string name="settings_transcription_model_missing">Pasirinkite modelį</string>
+    <string name="settings_transcription_default_with_model">Numatytasis (%1$s)</string>
+    <string name="settings_transcription_no_server">Prisijunkite prie serverio, kad sukonfigūruotumėte nuotolinį diktavimą.</string>
+    <string name="settings_transcription_footer">Siunčia įrašytą garsą į prijungtą OpenCode serverį, o ne naudoja įrenginio kalbos atpažinimą.</string>
     <string name="settings_models_show_provider">Rodyti %1$s</string>
 
     <!-- Notifications -->
@@ -68,6 +84,7 @@
     <string name="settings_sessions_composer_header">Rašymo laukas</string>
     <string name="settings_sessions_return_key_sends">Siųsti įvesties klavišu</string>
     <string name="settings_sessions_dictation">Diktavimas</string>
+    <string name="settings_sessions_remote_dictation">Nuotolinis diktavimas</string>
     <string name="settings_sessions_send_voice_as_audio">Siųsti balsą kaip garso įrašą</string>
     <string name="settings_sessions_audio_footer">Suderinami modeliai girdi jūsų įrašą. Jei norite redaguoti tekstą, prieš siųsdami sustabdykite įrašymą.</string>
     <string name="settings_sessions_transcript_header">Pokalbio išrašas</string>
@@ -86,22 +103,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Nauji seansai pradedami aplanke %1$s, kuriame buvo paleistas serveris.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Nauji seansai pradedami aplanke, kuriame buvo paleistas serveris.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Nauji seansai pradedami projekte, kurį naudojote paskutinį kartą.</string>
-    <string name="settings_sessions_list_header">Seansų sąrašas</string>
-    <string name="settings_sessions_group_by">Grupuoti pagal</string>
-    <string name="settings_sessions_open_sessions">Atidaryti seansai</string>
     <string name="settings_sessions_open_at_launch">Atidaryti paleidžiant</string>
     <string name="settings_sessions_open_at_launch_new_session">Naujas seansas</string>
     <string name="settings_sessions_open_at_launch_last_session">Paskutinis seansas</string>
     <string name="settings_sessions_open_at_launch_footer">Ką programa rodo ją atidarius arba grįžus po kurio laiko. Seansą galite nustatyti jo meniu pasirinkę „Atidaryti paleidžiant“.</string>
-    <string name="settings_sessions_open_sessions_footer">Parinktis „Atidaryti seansai“ laiko jūsų atidarytus seansus sąrašo viršuje, kol jų neuždarysite.</string>
-    <string name="settings_sessions_servers_header">Rodyti seansus iš</string>
-    <string name="settings_sessions_servers_footer">Seansų sąraše taip pat rodomi seansai iš kitų jūsų serverių. Atidarius seansą perjungiama į jo serverį.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Rodyti visus %1$d serverį</item>
-        <item quantity="few">Rodyti visus %1$d serverius</item>
-        <item quantity="many">Rodyti visus %1$d serverio</item>
-        <item quantity="other">Rodyti visus %1$d serverių</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Jungtys</string>

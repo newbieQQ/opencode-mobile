@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Kërko modele</string>
+    <string name="settings_transcription_model">Modeli</string>
+    <string name="settings_transcription_variant">Varianti</string>
+    <string name="settings_transcription_advanced">E avancuar</string>
+    <string name="settings_transcription_language">Gjuha</string>
+    <string name="settings_transcription_language_placeholder">Auto</string>
+    <string name="settings_transcription_language_footer">Sugjerim opsional i gjuhës, si en ose zh. Lëre bosh për ta zbuluar automatikisht.</string>
+    <string name="settings_transcription_prompt">Kërkesë</string>
+    <string name="settings_transcription_prompt_placeholder">Emra, terma ose kontekst</string>
+    <string name="settings_transcription_prompt_footer">Udhëzon drejtshkrimin dhe formulimin. Konteksti i fundit i sesionit dhe drafti yt aktual shtohen automatikisht.</string>
+    <string name="settings_transcription_no_models">Nuk ka modele të pajtueshme</string>
+    <string name="settings_transcription_no_models_description">Lidh një model transkriptimi ose një model që mbështet audion në këtë server.</string>
+    <string name="settings_transcription_no_matching_models">Nuk ka modele që përputhen</string>
+    <string name="settings_transcription_model_missing">Zgjidh një model</string>
+    <string name="settings_transcription_default_with_model">E paracaktuar (%1$s)</string>
+    <string name="settings_transcription_no_server">Lidhu me një server për të konfiguruar diktimin në distancë.</string>
+    <string name="settings_transcription_footer">Dërgon audion e regjistruar te serveri i lidhur OpenCode në vend të njohjes së të folurit në pajisje.</string>
     <string name="settings_models_show_provider">Trego %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Shkrimi i mesazheve</string>
     <string name="settings_sessions_return_key_sends">Tasti Enter dërgon</string>
     <string name="settings_sessions_dictation">Diktimi</string>
+    <string name="settings_sessions_remote_dictation">Diktimi në distancë</string>
     <string name="settings_sessions_send_voice_as_audio">Dërgo zërin si audio</string>
     <string name="settings_sessions_audio_footer">Modelet e përputhshme e dëgjojnë regjistrimin tuaj. Për të redaktuar tekstin, ndaloni regjistrimin para dërgimit.</string>
     <string name="settings_sessions_transcript_header">Transkripti</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Sesionet e reja nisin në %1$s, ku u nis serveri.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Sesionet e reja nisin në dosjen ku u nis serveri.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Sesionet e reja nisin në projektin që përdore së fundi.</string>
-    <string name="settings_sessions_list_header">Lista e sesioneve</string>
-    <string name="settings_sessions_group_by">Grupo sipas</string>
-    <string name="settings_sessions_open_sessions">Sesionet e hapura</string>
     <string name="settings_sessions_open_at_launch">Hap në nisje</string>
     <string name="settings_sessions_open_at_launch_new_session">Sesion i ri</string>
     <string name="settings_sessions_open_at_launch_last_session">Sesioni i fundit</string>
     <string name="settings_sessions_open_at_launch_footer">Çfarë tregon aplikacioni kur e hap ose kthehesh pas një kohe. Zgjidh një sesion me \"Hap në nisje\" në menynë e tij.</string>
-    <string name="settings_sessions_open_sessions_footer">“Sesionet e hapura” i mban në krye të listës sesionet që hap, derisa t\'i mbyllësh.</string>
-    <string name="settings_sessions_servers_header">Trego sesionet nga</string>
-    <string name="settings_sessions_servers_footer">Lista e sesioneve tregon edhe sesione nga serverët e tu të tjerë. Kur hap një sesion, kalon te serveri i tij.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Trego %1$d server</item>
-        <item quantity="other">Trego të gjithë %1$d serverët</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Lidhjet</string>

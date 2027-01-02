@@ -74,6 +74,7 @@ import ai.opencode.server.model.OpenCodeOutgoingAttachment
 import ai.opencode.server.model.OpenCodePendingInput
 import ai.opencode.server.model.OpenCodePendingRequests
 import ai.opencode.server.model.OpenCodePermissionReply
+import ai.opencode.server.model.OpenCodePermissionRequest
 import ai.opencode.server.model.OpenCodeProject
 import ai.opencode.server.model.OpenCodeRunError
 import ai.opencode.server.model.OpenCodeSession
@@ -150,6 +151,8 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         val readsOnView: Boolean = true,
         /** Whether a pending-request snapshot has arrived for this screen yet. */
         val hasLoadedPendingRequests: Boolean = false,
+        val autoAcceptAttempts: Map<String, AutoAcceptAttempt> = emptyMap(),
+        val permissionUndo: PermissionUndoNotice? = null,
         val viewedIdle: Map<String, Long> = emptyMap(),
         /** Null while drafting a new session; set once the first message creates it. */
         val session: OpenCodeSession? = null,
@@ -273,6 +276,7 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         val composerAttachments: ComposerAttachmentsFeature.State = ComposerAttachmentsFeature.State(),
         /** Bumped when something asks for the keyboard in this composer. */
         val composerFocusRequest: Int = 0,
+        val quoteCommentRequest: String? = null,
         /** A Send Later share the composer took while empty. */
         val sharedSend: SharedComposerDraft.Send? = null,
         /** The IDs the shared send goes under. */
@@ -394,6 +398,7 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
             val revertChanged: Boolean = false,
             /** The session moved folders while this read was in flight. */
             val directoryChanged: Boolean = false,
+            val agentChanged: Boolean = false,
         )
 
         // region Nested types
@@ -679,6 +684,7 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         data class ModelApplied(val sessionID: String, val model: OpenCodeModelRef) : Action
         /** Agent Selection (`SessionFeatureAgents.kt`). */
         data class AgentApplied(val sessionID: String, val agent: String) : Action
+        data class AgentApplyDropped(val source: AgentApply.Source) : Action
         data object AgentsRequested : Action
         /** The server's agents changed (`agent.updated`). */
         data object AgentsChanged : Action
@@ -782,6 +788,11 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         /** The server staged an undo, redid it, or made it final (any client's). */
         data class RevertChanged(val sessionID: String, val messageID: String?, val committed: Boolean) : Action
         data class PendingRequestsResponse(val sessionID: String, val result: Result<OpenCodePendingRequests>) : Action
+        data class AutoAcceptFailed(
+            val sessionID: String,
+            val permission: OpenCodePermissionRequest,
+            val arrival: RequestArrival = RequestArrival.Waiting,
+        ) : Action
         data class RequestsConnectionChanged(val isAvailable: Boolean) : Action
         data class PendingInputsResponse(val sessionID: String, val inputs: List<OpenCodePendingInput>) : Action
         data class PendingInputsRequested(val sessionID: String) : Action
@@ -804,6 +815,10 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         /** A live permission/question/form event; the request list is stale. */
         data object RequestsChanged : Action
         data class RequestDock(val action: RequestDockFeature.Action) : Action
+        data class PermissionUndoShown(val notice: PermissionUndoNotice) : Action
+        data object PermissionUndoTapped : Action
+        data class PermissionUndoFinished(val id: String, val succeeded: Boolean) : Action
+        data class PermissionUndoExpired(val id: String) : Action
         data object SessionInfoTapped : Action
         data object ReportProblemTapped : Action
         /** The header menu's Session Media: what the session shared, opening on Media. */
@@ -836,8 +851,8 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
             val dictationReady: Action get() = Dictation(DictationFeature.Action.Ready)
             fun dictationUpdated(transcript: String, recording: Int = 0): Action =
                 Dictation(DictationFeature.Action.Updated(transcript, recording))
-            fun dictationStopped(errorMessage: String?, recording: Int = 0): Action =
-                Dictation(DictationFeature.Action.Stopped(errorMessage, recording))
+            fun dictationStopped(errorMessage: String?, recording: Int = 0, retryFile: String? = null): Action =
+                Dictation(DictationFeature.Action.Stopped(errorMessage, recording, retryFile = retryFile))
 
             fun permissionReplyTapped(id: String, reply: OpenCodePermissionReply, message: String? = null): Action =
                 RequestDock(RequestDockFeature.Action.PermissionReplyTapped(id, reply, message))
@@ -994,6 +1009,9 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         data object PromptEcho : CancelID
         data object RequestsRetry : CancelID
         data object RequestsChanged : CancelID
+        data object AutoAccept : CancelID
+        data object PermissionUndo : CancelID
+        data object PermissionUndoTimer : CancelID
         data object Freshness : CancelID
         data object Watchdog : CancelID
         data object EarlierHistory : CancelID

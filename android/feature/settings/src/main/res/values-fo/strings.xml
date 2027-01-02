@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Leitimodell</string>
+    <string name="settings_transcription_model">Modell</string>
+    <string name="settings_transcription_variant">Variantur</string>
+    <string name="settings_transcription_advanced">Framkomin</string>
+    <string name="settings_transcription_language">Mál</string>
+    <string name="settings_transcription_language_placeholder">Sjálvvirkandi</string>
+    <string name="settings_transcription_language_footer">Valfrí málábending, t.d. en ella zh. Lat standa tómt fyri at finna málið sjálvvirkandi.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Nøvn, heiti ella samanhangur</string>
+    <string name="settings_transcription_prompt_footer">Hjálpir við staving og orðingum. Seinasti samanhangurin í setuni og títt verandi uppkast verða løgd afturat sjálvvirkandi.</string>
+    <string name="settings_transcription_no_models">Eingi sambærilig modell</string>
+    <string name="settings_transcription_no_models_description">Knýt eitt avskrivingarmodell ella eitt modell við ljóðstuðli á hesum ambætaranum.</string>
+    <string name="settings_transcription_no_matching_models">Eingi samsvarandi modell</string>
+    <string name="settings_transcription_model_missing">Vel eitt modell</string>
+    <string name="settings_transcription_default_with_model">Forsett (%1$s)</string>
+    <string name="settings_transcription_no_server">Set samband við ein ambætara fyri at stilla fjartaluinnslátt.</string>
+    <string name="settings_transcription_footer">Sendir upptikið ljóð til tengda OpenCode-ambætaran heldur enn til talukennaran á eindini.</string>
     <string name="settings_models_show_provider">Vís %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Skriviteigur</string>
     <string name="settings_sessions_return_key_sends">Enter sendir</string>
     <string name="settings_sessions_dictation">Taluinnsláttur</string>
+    <string name="settings_sessions_remote_dictation">Fjartaluinnsláttur</string>
     <string name="settings_sessions_send_voice_as_audio">Send rødd sum ljóð</string>
     <string name="settings_sessions_audio_footer">Samsvarandi myndlar hoyra upptøkuna hjá tær. Steðga upptøkuni, áðrenn tú sendir, um tú heldur vilt rætta tekstin.</string>
     <string name="settings_sessions_transcript_header">Samrøðutekstur</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Nýggjar setur byrja í %1$s, har ambætarin varð byrjaður.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Nýggjar setur byrja í mappuni, har ambætarin varð byrjaður.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Nýggjar setur byrja í verkætlanini, sum tú brúkti seinast.</string>
-    <string name="settings_sessions_list_header">Setulisti</string>
-    <string name="settings_sessions_group_by">Bólka eftir</string>
-    <string name="settings_sessions_open_sessions">Opnar setur</string>
     <string name="settings_sessions_open_at_launch">Opna við byrjan</string>
     <string name="settings_sessions_open_at_launch_new_session">Nýggj seta</string>
     <string name="settings_sessions_open_at_launch_last_session">Seinasta seta</string>
     <string name="settings_sessions_open_at_launch_footer">Hvat forritið vísir, tá ið tú opnar tað ella kemur aftur eftir eina løtu. Brúka “Opna við byrjan” í valmyndini hjá eini setu fyri at velja hana.</string>
-    <string name="settings_sessions_open_sessions_footer">Opnar setur heldur setunum, sum tú opnar, ovast á listanum, til tú letur tær aftur.</string>
-    <string name="settings_sessions_servers_header">Vís setur frá</string>
-    <string name="settings_sessions_servers_footer">Setulistin vísir eisini setur frá tínum øðrum ambætarum. Opnar tú eina, verður skift til ambætaran hjá henni.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Vís %1$d ambætara</item>
-        <item quantity="other">Vís allar %1$d ambætararnar</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Sambond</string>

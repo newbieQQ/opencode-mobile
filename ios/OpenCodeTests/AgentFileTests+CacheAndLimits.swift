@@ -4,6 +4,45 @@ import Testing
 @testable import OpenCode
 
 extension AgentFileCacheAndLimitTests {
+  @Test func storedPreviewCopyWritesBytesAndValidatorsWithinItsLimit() throws {
+    let fm = FileManager.default
+    let folder = fm.temporaryDirectory.appending(path: "agent-file-store-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? fm.removeItem(at: folder) }
+    let destination = folder.appending(path: "key").appending(path: "sample.png")
+    let sidecar = destination.appendingPathExtension("validators")
+    let data = Data([1, 2, 3, 4])
+    let validators = AgentFileLoader.Validators(entityTag: "\"v1\"", lastModified: "Wed, 01 Jan 2026 00:00:00 GMT")
+
+    let earlier = Date().addingTimeInterval(-120)
+    let later = Date().addingTimeInterval(120)
+    AgentFileLoader.store(data, at: destination, validators: validators, maxBytes: 4, readAt: earlier)
+    #expect(try Data(contentsOf: destination) == data)
+    #expect(try JSONDecoder().decode(AgentFileLoader.Validators.self, from: Data(contentsOf: sidecar)) == validators)
+
+    // A read that started before the copy was written doesn't replace it.
+    AgentFileLoader.store(
+      Data([5, 6]), at: destination, validators: AgentFileLoader.Validators(entityTag: "\"old\"", lastModified: nil),
+      maxBytes: 4, readAt: earlier
+    )
+    #expect(try Data(contentsOf: destination) == data)
+    #expect(try JSONDecoder().decode(AgentFileLoader.Validators.self, from: Data(contentsOf: sidecar)) == validators)
+
+    // Over its limit: the previous copy and validators stay as they were.
+    AgentFileLoader.store(
+      Data([5, 6, 7, 8, 9]), at: destination, validators: AgentFileLoader.Validators(entityTag: "\"v2\"", lastModified: nil),
+      maxBytes: 4, readAt: later
+    )
+    #expect(try Data(contentsOf: destination) == data)
+    #expect(try JSONDecoder().decode(AgentFileLoader.Validators.self, from: Data(contentsOf: sidecar)) == validators)
+
+    // No validators: the old sidecar is removed so it can't confirm another version.
+    AgentFileLoader.store(
+      Data([9]), at: destination, validators: AgentFileLoader.Validators(entityTag: nil, lastModified: nil), maxBytes: 4, readAt: later
+    )
+    #expect(try Data(contentsOf: destination) == Data([9]))
+    #expect(!fm.fileExists(atPath: sidecar.path))
+  }
+
   @Test func trimEvictsOldestFoldersIncludingSidecarsAndKeepsKeptFolder() throws {
     let fm = FileManager.default
     let dir = fm.temporaryDirectory.appending(path: "agent-file-trim-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -484,7 +523,10 @@ extension AgentFileCacheAndLimitTests {
     #expect(says(#"{"_tag":"FileNotFoundError","path":"a.png","message":"File not found: a.png"}"#))
     #expect(says(#"{"name":"FileNotFoundError","data":{"path":"a.png"}}"#))
     #expect(says(#"{"_tag":"BlobNotFoundError"}"#))
-    #expect(!says(#"{"_tag":"LocationNotFoundError"}"#))
+    #expect(says(#"{"_tag":"LocationNotFoundError"}"#))
+    #expect(says(#"{"_tag":"MachineNotFoundError"}"#))
+    #expect(says(#"{"_tag":"DeviceNotFoundError"}"#))
+    #expect(!says(#"{"_tag":"SessionNotFoundError"}"#))
     #expect(!says(#"{"message":"FileNotFoundError"}"#))
     #expect(!says("<h1>404</h1>") && !says("") && !says(nil))
     #expect(!says(#"{"_tag":"FileNotFoundError"}"#, status: 500))
@@ -693,6 +735,36 @@ extension AgentFileCacheAndLimitTests {
     files.found.setValue(nil)
     watch("unsure.png", in: store)
     #expect(await eventually { self.state("unsure.png", in: store) == .transient(attempt: 1) })
+  }
+
+  @Test func aKnown404SkipsTheDirectReadAndUsesCandidates() async {
+    let files = FakeFiles()
+    files.answers.setValue([
+      "\(Self.work)/demo.mp4": .found(FakeFiles.media("demo.mp4")),
+      "\(Self.work)/out/demo.mp4": .found(FakeFiles.media("demo.mp4")),
+    ])
+    let store = availability(files)
+    let state = await store.resolve(
+      AgentFileReference(path: "demo.mp4"), server: Self.box, directory: Self.work,
+      fallbackPaths: ["\(Self.work)/out/demo.mp4"], skippingDirectRead: true
+    )
+    #expect(state.media?.reference.path == "out/demo.mp4")
+    #expect(files.reads.value == ["\(Self.work)/out/demo.mp4"], "the direct path that just 404ed is not read again")
+  }
+
+  @Test func watchKeepsFallbackPathsWhenNoneAreGiven() async {
+    let files = FakeFiles()
+    files.answers.setValue(["\(Self.work)/out/demo.mp4": .found(FakeFiles.media("demo.mp4"))])
+    let store = availability(files)
+    let reference = AgentFileReference(path: "demo.mp4")
+    watch("demo.mp4", in: store, fallbacks: ["\(Self.work)/out/demo.mp4"])
+    #expect(await eventually { self.state("demo.mp4", in: store).media?.reference.path == "out/demo.mp4" })
+    store.record(.missing(generation: 0), for: reference, server: Self.box, directory: Self.work)
+    #expect(await eventually { self.state("demo.mp4", in: store).isMissing })
+    watch("demo.mp4", in: store)
+    store.bumpGeneration(serverID: Self.box.persistenceID, directory: Self.work)
+    #expect(await eventually { self.state("demo.mp4", in: store).media?.reference.path == "out/demo.mp4" })
+    #expect(files.finds.value.isEmpty, "the kept candidate answered before a search")
   }
 
   @Test func searchesStopAfterTwentyFourFindNothing() async {

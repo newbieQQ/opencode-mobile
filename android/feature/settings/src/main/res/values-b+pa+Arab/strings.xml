@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">ماڈل لبھو</string>
+    <string name="settings_transcription_model">ماڈل</string>
+    <string name="settings_transcription_variant">قسم</string>
+    <string name="settings_transcription_advanced">اڈوانس</string>
+    <string name="settings_transcription_language">بولی</string>
+    <string name="settings_transcription_language_placeholder">آٹو</string>
+    <string name="settings_transcription_language_footer">بولی دا اختیاری اشارہ، جیویں en یا zh۔ اپنے آپ پچھانن لئی خالی چھڈو۔</string>
+    <string name="settings_transcription_prompt">پرامپٹ</string>
+    <string name="settings_transcription_prompt_placeholder">ناں، اصطلاحاں، یا تناظر</string>
+    <string name="settings_transcription_prompt_footer">ہجے تے عبارت وچ مدد کردا اے۔ حالیہ سیشن دا تناظر تے تہاڈا موجودہ ڈرافٹ اپنے آپ شامل ہو جاندے نیں۔</string>
+    <string name="settings_transcription_no_models">کوئی ہم آہنگ ماڈل نئیں</string>
+    <string name="settings_transcription_no_models_description">ایس سرور تے کوئی ٹرانسکرپشن ماڈل یا آڈیو دی صلاحیت آلا ماڈل جوڑو۔</string>
+    <string name="settings_transcription_no_matching_models">کوئی میل کھاندا ماڈل نئیں</string>
+    <string name="settings_transcription_model_missing">ماڈل چنو</string>
+    <string name="settings_transcription_default_with_model">طے شدہ (%1$s)</string>
+    <string name="settings_transcription_no_server">ریموٹ ڈکٹیشن کنفیگر کرن لئی کسے سرور نال جڑو۔</string>
+    <string name="settings_transcription_footer">ریکارڈ شدہ آڈیو ڈیوائس دے سپیچ ریکگنائزر دی بجائے جڑے ہوئے OpenCode سرور تے گھلدا اے۔</string>
     <string name="settings_models_show_provider">%1$s وکھاؤ</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">کمپوزر</string>
     <string name="settings_sessions_return_key_sends">Return کنجی نال گھلو</string>
     <string name="settings_sessions_dictation">بول کے لکھوانا</string>
+    <string name="settings_sessions_remote_dictation">ریموٹ ڈکٹیشن</string>
     <string name="settings_sessions_send_voice_as_audio">آواز آڈیو دے طور تے گھلو</string>
     <string name="settings_sessions_audio_footer">سپورٹ کرن آلے ماڈل تہاڈی ریکارڈنگ سُندے نیں۔ متن وچ ترمیم کرن لئی گھلن توں پہلاں روکو۔</string>
     <string name="settings_sessions_transcript_header">ٹرانسکرپٹ</string>
@@ -84,20 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">نویں سیشن %1$s وچ شروع ہوندے نیں، جتھے سرور شروع ہویا سی۔</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">نویں سیشن اوس فولڈر وچ شروع ہوندے نیں جتھے سرور شروع ہویا سی۔</string>
     <string name="settings_sessions_start_in_recent_project_footer">نویں سیشن اوس پروجیکٹ وچ شروع ہوندے نیں جیہڑا تسیں سب توں آخر وچ ورتیا سی۔</string>
-    <string name="settings_sessions_list_header">سیشن دی فہرست</string>
-    <string name="settings_sessions_group_by">گروپ کرو</string>
-    <string name="settings_sessions_open_sessions">کھلے سیشن</string>
     <string name="settings_sessions_open_at_launch">لانچ تے کھولو</string>
     <string name="settings_sessions_open_at_launch_new_session">نواں سیشن</string>
     <string name="settings_sessions_open_at_launch_last_session">آخری سیشن</string>
     <string name="settings_sessions_open_at_launch_footer">جدوں تسیں ایپ کھولو یا کجھ دیر بعد واپس آؤ تاں ایپ کیہ وکھاؤندی اے۔ کسے سیشن نوں اوہدے مینو وچ \"لانچ تے کھولو\" نال چنو۔</string>
-    <string name="settings_sessions_open_sessions_footer">کھلے سیشن تہاڈے کھولے ہوئے سیشناں نوں فہرست دے اُتے رکھدا اے جدوں تک تسیں اوہناں نوں بند نئیں کردے۔</string>
-    <string name="settings_sessions_servers_header">ایہناں توں سیشن وکھاؤ</string>
-    <string name="settings_sessions_servers_footer">سیشن دی فہرست تہاڈے ہور سرورز دے سیشن وی وکھاندی اے۔ کسے نوں کھولن نال تسیں اوس دے سرور تے چلے جاؤ گے۔</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">سارا %1$d سرور وکھاؤ</item>
-        <item quantity="other">سارے %1$d سرورز وکھاؤ</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">کنکشنز</string>

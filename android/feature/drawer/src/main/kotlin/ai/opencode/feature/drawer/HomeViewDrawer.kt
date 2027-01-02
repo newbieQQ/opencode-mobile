@@ -11,31 +11,27 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import ai.opencode.core.motion.MotionRole
 import ai.opencode.core.motion.MotionPhase
-import ai.opencode.core.sharing.ExperimentalFeature
-import ai.opencode.core.sharing.SessionListGrouping
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.ui.OpenCodeSurfaces
+import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeSpacing
-import ai.opencode.feature.drawer.list.DrawerOtherServer
+import ai.opencode.feature.drawer.list.DrawerListOptionsSheet
 import ai.opencode.feature.drawer.list.DrawerSessionListOptions
-import ai.opencode.server.ServerSharedKeys
+import ai.opencode.feature.drawer.list.HomeSidebarOverlays
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.shape.RoundedCornerShape
 import ai.opencode.feature.drawer.style.drawerCanvas
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
-import ai.opencode.core.experiments.key
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.store.StoreOf
 import ai.opencode.core.store.observe
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconButton
 import ai.opencode.core.ui.OpenCodeIconButtonStyle
-import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeNotice
 import ai.opencode.core.ui.OpenCodeNoticePresence
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -46,17 +42,10 @@ import ai.opencode.core.ui.rememberHighContrast
 import ai.opencode.feature.drawer.list.DrawerListActions
 import ai.opencode.feature.drawer.list.DrawerListInputs
 import ai.opencode.feature.drawer.list.DrawerListView
-import ai.opencode.feature.drawer.list.ArchivedPage
-import ai.opencode.feature.drawer.list.archivedBeneath
-import ai.opencode.feature.drawer.list.archivedPage
-import ai.opencode.feature.drawer.list.rememberArchivedTransition
 import ai.opencode.feature.drawer.list.DeleteSelectionConfirmation
-import ai.opencode.feature.drawer.list.archivedSelectionActions
 import ai.opencode.feature.drawer.list.DrawerPinDrag
 import ai.opencode.feature.drawer.list.DrawerSelectionBar
-import ai.opencode.feature.drawer.list.InboxSidebarList
 import ai.opencode.feature.drawer.list.SelectionHeaderSwap
-import ai.opencode.feature.drawer.list.rememberInboxSidebarOn
 import ai.opencode.feature.drawer.list.selectionActions
 import ai.opencode.feature.drawer.motion.DrawerSearchPill
 import ai.opencode.feature.drawer.motion.DrawerSearchPillDefaults
@@ -68,7 +57,6 @@ import ai.opencode.feature.drawer.style.DrawerEdgeStyle
 import ai.opencode.feature.drawer.style.DrawerFooterBackdrop
 import ai.opencode.feature.drawer.style.DrawerHeaderBackdrop
 import ai.opencode.feature.drawer.style.DrawerMetrics
-import ai.opencode.feature.drawer.style.DrawerSectionBreak
 import ai.opencode.feature.drawer.style.DrawerTunables
 import ai.opencode.feature.drawer.switcher.ServerFlowTitle
 import ai.opencode.feature.session.ComposerTunables
@@ -85,6 +73,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -114,6 +103,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -122,7 +112,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -137,11 +126,7 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.min
 
@@ -171,37 +156,6 @@ private val DrawerHeaderTop: Dp = 8.dp
  * (bar 56 − footer 50) / 2).
  */
 private val DrawerFooterBottom: Dp = ((ComposerTunables.barHeight - DrawerTunables.footerHeight.value) / 2).dp
-
-/**
- * Session List Options for the drawer: the islands list is a project tree with its separate
- * Hidden section, while the native list keeps the upstream grouping and never adds Hidden.
- */
-internal fun resolveDrawerSessionListOptions(
-    isIslands: Boolean,
-    sessionListOn: Boolean,
-    grouping: SessionListGrouping,
-    showsOpen: Boolean,
-    otherServers: List<DrawerOtherServer>,
-): DrawerSessionListOptions? {
-    if (!isIslands) {
-        if (!sessionListOn) return null
-        return DrawerSessionListOptions(
-            showsOpen = showsOpen,
-            grouping = grouping,
-            otherServers = otherServers,
-            projectTree = false,
-            showHiddenSection = false,
-        )
-    }
-    val tree = !sessionListOn || grouping == SessionListGrouping.Project
-    return DrawerSessionListOptions(
-        showsOpen = !tree && showsOpen,
-        grouping = if (sessionListOn) grouping else SessionListGrouping.Project,
-        otherServers = if (sessionListOn) otherServers else emptyList(),
-        projectTree = tree,
-        showHiddenSection = true,
-    )
-}
 
 /**
  * The session drawer's panel: everything inside the drawer, for the container's `drawer` slot.
@@ -247,12 +201,11 @@ fun HomeDrawer(
     val selectedSessionID by store.observe { viewState.drawerSelectedSessionID(it) }
     val disconnected by store.observe { it.connectionStatus == HomeConnectionFeature.State.ConnectionStatus.disconnected }
     val rejected by store.observe { it.credentialsRejected }
-    val phoneDrawer by store.observe { it.showsDrawerLabel }
     val search by store.observe { it.search }
     val failure by store.observe { it.deletionError ?: it.inboxSidebarStatus.archiveError }
-    val inboxSidebarOn = rememberInboxSidebarOn()
     val current by store.observe { it.server }
     val switchingTo by store.observe { it.switchingTo }
+    val canCreate = !disconnected && !rejected && switchingTo == null
     val serverSwapTarget = ServerSwapTarget(current, switchingTo)
 
     // Always draws its own bottom edge.
@@ -277,93 +230,49 @@ fun HomeDrawer(
                 haptics.play(Haptic.selection)
                 selection.toggle(id)
             } else {
+                if (store.state.isHidden(id)) store.send(HomeFeature.Action.Sidebar(SidebarAction.Unhide(id)))
                 viewState.selectSession(id)
             }
         }
     }
-    val sessionListStored by remember { shared(ExperimentalFeature.sessionList.key).flow }.collectAsState()
-    val sessionListOn = ExperimentalFeature.sessionList.isActive(sessionListStored)
-    val listsOneProject by store.observe { it.drawerProject != null }
-    BackHandler(enabled = !isIslands && sessionListOn && listsOneProject && isDrawerVisible) { store.send(HomeFeature.Action.DrawerProjectChanged(null)) }
     BackHandler(enabled = isDrawerVisible && viewState.search.isSearching) { viewState.endSearch() }
-    // The Archived page: back (system back, or once the selection has ended) returns to the list,
-    // and a predictive back drag moves the page with the finger.
-    val archivedTransition = rememberArchivedTransition(viewState.showsArchived, reducedMotion)
-    PredictiveBackHandler(enabled = viewState.showsArchived) { events ->
-        try {
-            events.collect { archivedTransition.back.snapTo(it.progress) }
-            viewState.showsArchived = false
-        } catch (cancel: CancellationException) {
-            // Let go before the system's threshold: the page settles back.
-            withContext(NonCancellable) {
-                archivedTransition.back.animateTo(0f, MotionRole.Layout.animation(MotionPhase.Enter, reducedMotion))
-            }
-            throw cancel
-        }
-    }
     BackHandler(enabled = selection.isActive) { selection.clear() }
     // The bar keeps its last count while it leaves.
     var shownCount by remember { mutableIntStateOf(0) }
     if (selection.isActive) shownCount = selection.ids.size
     LaunchedEffect(isDrawerVisible) {
-        if (!isDrawerVisible) {
-            selection.clear()
-            viewState.showsArchived = false
-        }
+        if (!isDrawerVisible) selection.clear()
     }
-    // Archived's count is fetched each time the drawer shows, so another client's archiving shows too.
+    // Archived sessions are fetched each time the drawer shows, so search finds another client's too.
     val serverID by store.observe { it.server.persistenceID }
-    LaunchedEffect(serverID, isDrawerVisible) {
+    val isSearching = search.isNotEmpty()
+    LaunchedEffect(serverID, isDrawerVisible, isSearching) {
         if (isDrawerVisible) store.send(HomeFeature.Action.InboxSidebar(InboxSidebarFeature.Action.ArchivedListRequested))
     }
-    val openArchived: () -> Unit = remember(viewState) {
-        {
-            selection.clear()
-            store.send(HomeFeature.Action.InboxSidebar(InboxSidebarFeature.Action.ArchivedSearchChanged("")))
-            store.send(HomeFeature.Action.InboxSidebar(InboxSidebarFeature.Action.ArchivedListRequested))
-            viewState.showsArchived = true
-        }
-    }
 
-    val showsOpen by remember { shared(SharedKeys.sessionListShowsOpen).flow }.collectAsState()
     val grouping by remember { shared(SharedKeys.sessionListGrouping).flow }.collectAsState()
-    val savedServers by remember { shared(ServerSharedKeys.savedServers).flow }.collectAsState()
-    val hiddenServerIDs by remember { shared(SharedKeys.sessionListHiddenServerIDs).flow }.collectAsState()
-    val cachedSnapshots by remember { shared(ServerSharedKeys.cachedHomeSnapshots).flow }.collectAsState()
-    val otherServers = remember(savedServers, hiddenServerIDs, cachedSnapshots, serverID) {
-        val listed = mutableListOf<DrawerOtherServer>()
-        for (server in savedServers) {
-            val id = server.persistenceID
-            if (id == serverID || id in hiddenServerIDs) continue
-            val cached = cachedSnapshots[id] ?: continue
-            listed += DrawerOtherServer(server, cached.snapshot)
-        }
-        listed
-    }
-    val canCreate = !disconnected && !rejected && switchingTo == null
-    val sessionList = resolveDrawerSessionListOptions(
-        isIslands = isIslands,
-        sessionListOn = sessionListOn,
-        grouping = grouping,
-        showsOpen = showsOpen,
-        otherServers = otherServers,
-    )
-    val selectionConfig = isIslands to (sessionList?.projectTree == true)
-    val shownSelectionConfig = remember { arrayOfNulls<Pair<Boolean, Boolean>>(1) }
-    SideEffect {
-        val previous = shownSelectionConfig[0]
-        if (previous != null && previous != selectionConfig && selection.isActive) {
-            selection.clearSelectionPreservingPendingDelete()
-        }
-        shownSelectionConfig[0] = selectionConfig
+    val preferences by store.observe { it.sidebar.preferences }
+    val showsTime by remember { shared(SharedKeys.sessionListShowsTime).flow }.collectAsState()
+    val showsProject by remember { shared(SharedKeys.sessionListShowsProject).flow }.collectAsState()
+    val showsCount by remember { shared(SharedKeys.sessionListShowsCount).flow }.collectAsState()
+    val collapsedSections by remember { shared(SharedKeys.sessionListCollapsedSections).flow }.collectAsState()
+    var expandedProjects by remember { mutableStateOf(emptySet<String>()) }
+    var showsListOptions by remember { mutableStateOf(false) }
+    LaunchedEffect(isDrawerVisible) {
+        if (!isDrawerVisible) showsListOptions = false
     }
     val inputs = DrawerListInputs(
-        sessionList = sessionList,
-        canCreateSession = canCreate,
+        sessionList = DrawerSessionListOptions(
+            grouping = grouping,
+            showsTime = showsTime,
+            showsProject = showsProject,
+            showsCount = showsCount,
+            collapsedSections = collapsedSections,
+            expandedProjects = expandedProjects,
+        ),
         selectedSessionID = selectedSessionID,
         reducedMotion = reducedMotion,
         increasedContrast = highContrast,
-        alwaysShowsHeaders = DrawerTunables.sectionBreak == DrawerSectionBreak.Header,
         serverSwap = serverSwapTarget,
         checkedIDs = selection.ids,
     )
@@ -374,9 +283,10 @@ fun HomeDrawer(
             openCatchUp = viewState::openCatchUp,
             openWhatsNew = viewState::openWhatsNew,
             hideWhatsNew = { store.send(HomeFeature.Action.WhatsNew(WhatsNewFeature.Action.HideTapped)) },
-            openArchived = openArchived,
             newSessionInProject = viewState::startNewSessionInProject,
-            selectOnServer = viewState::selectSessionOnServer,
+            openOptions = { showsListOptions = true },
+            toggleSection = { store.send(HomeFeature.Action.SessionListSectionToggled(it)) },
+            expandProject = { groupID -> expandedProjects = expandedProjects + groupID },
         )
     }
 
@@ -394,22 +304,7 @@ fun HomeDrawer(
             top = headerHeight.dp + DrawerTunables.topGap,
             bottom = controlsHeight.dp + insetBottom + footerBottom + DrawerTunables.bottomGap,
         )
-        // TalkBack reads only the Archived page while it covers the list and its title band.
-        val beneathArchived = (if (viewState.showsArchived) Modifier.clearAndSetSemantics {} else Modifier)
-            .archivedBeneath(archivedTransition, reducedMotion, rtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
-        // Inbox Sidebar: the sessions as an inbox.
-        if (inboxSidebarOn) InboxSidebarList(
-            store = store,
-            selectedSessionID = selectedSessionID,
-            headerScroll = viewState.headerScroll,
-            contentPadding = listPadding,
-            checkedIDs = selection.ids,
-            select = select,
-            held = selection::toggle,
-            openCatchUp = viewState::openCatchUp,
-            openArchived = openArchived,
-            modifier = Modifier.fillMaxSize().then(beneathArchived),
-        ) else DrawerListView(
+        DrawerListView(
             store = store,
             pinDrag = pinDrag,
             timeReveal = viewState.timeReveal,
@@ -420,7 +315,8 @@ fun HomeDrawer(
             catchUpFocusRequests = viewState.catchUpFocusRequests,
             actions = actions,
             contentPadding = listPadding,
-            modifier = Modifier.fillMaxSize().then(beneathArchived),
+            optionsOpen = showsListOptions,
+            modifier = Modifier.fillMaxSize(),
         )
         // The list as the drawer's pan sees it: between the title band and the controls, which take
         // their own touches.
@@ -431,7 +327,7 @@ fun HomeDrawer(
                 .drawerPanList(viewState.panRegions),
         )
 
-        // Hardware search temporarily replaces the server title.
+        // The title band: the server's name (the switcher) and search, over the list.
         Box(
             Modifier
                 .fillMaxWidth()
@@ -442,7 +338,6 @@ fun HomeDrawer(
                     isTraversalGroup = true
                     traversalIndex = -1f
                 }
-                .then(beneathArchived),
         ) {
             // Revealed by the list's scroll, so the list at rest reads clear.
             DrawerHeaderBackdrop(
@@ -461,77 +356,26 @@ fun HomeDrawer(
                 SelectionHeaderSwap(
                     active = selection.isActive,
                     bar = {
-                        val (main, overflow) = selectionActions(store, selection, pins = !inboxSidebarOn)
+                        val (main, overflow) = selectionActions(store, selection)
                         DrawerSelectionBar(count = shownCount, onClose = selection::clear, actions = main, overflow = overflow)
                     },
                 ) {
-                    if (isIslands) {
-                        if (viewState.search.isSearching) {
-                            DrawerSearchPill(
-                                state = viewState.search,
-                                text = search,
-                                onTextChange = { store.send(HomeFeature.Action.SearchChanged(it)) },
-                                reducedMotion = reducedMotion,
-                                onEnd = viewState::endSearch,
-                                keyboardHold = viewState.keyboardHold,
-                            )
-                        } else {
-                            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                                ServerFlowTitle(
-                                    store = store,
-                                    onManage = viewState::manageServers,
-                                    modifier = Modifier.weight(1f).padding(start = DrawerMetrics.textInset),
-                                )
-                                if (phoneDrawer) OpenCodeIconButton(
-                                    SFSymbol.Xmark,
-                                    contentDescription = stringResource(R.string.drawer_close_description),
-                                    onClick = viewState::closeSessionDrawer,
-                                    style = OpenCodeIconButtonStyle.Standard,
-                                )
-                            }
-                        }
-                    } else {
-                        val titleModifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = DrawerMetrics.textInset, end = DrawerSearchPillDefaults.size + DrawerTunables.searchGap)
-                            .drawerSearchTitleFade(viewState.search)
-                        ServerFlowTitle(store = store, onManage = viewState::manageServers, modifier = titleModifier)
-                        DrawerSearchPill(
-                            state = viewState.search,
-                            text = search,
-                            onTextChange = { store.send(HomeFeature.Action.SearchChanged(it)) },
-                            reducedMotion = reducedMotion,
-                            onEnd = viewState::endSearch,
-                            keyboardHold = viewState.keyboardHold,
-                        )
-                    }
+                    val titleModifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = DrawerMetrics.textInset, end = DrawerSearchPillDefaults.size + DrawerTunables.searchGap)
+                        .drawerSearchTitleFade(viewState.search)
+                    ServerFlowTitle(store = store, onManage = viewState::manageServers, modifier = titleModifier)
+                    DrawerSearchPill(
+                        state = viewState.search,
+                        text = search,
+                        onTextChange = { store.send(HomeFeature.Action.SearchChanged(it)) },
+                        reducedMotion = reducedMotion,
+                        onEnd = viewState::endSearch,
+                        keyboardHold = viewState.keyboardHold,
+                    )
                 }
             }
         }
-
-        if (viewState.showsArchived || archivedTransition.isVisible) ArchivedPage(
-            store = store,
-            checkedIDs = selection.ids,
-            select = { id ->
-                if (selection.isActive) {
-                    select(id)
-                } else {
-                    store.send(HomeFeature.Action.InboxSidebar(InboxSidebarFeature.Action.ArchivedRowTapped(id)))
-                    viewState.selectSession(id)
-                }
-            },
-            held = selection::toggle,
-            onBack = { viewState.showsArchived = false },
-            contentPadding = PaddingValues(top = insetTop + DrawerHeaderTop, bottom = listPadding.calculateBottomPadding()),
-            modifier = Modifier
-                .archivedPage(archivedTransition, reducedMotion, rtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
-                .then(if (viewState.showsArchived) Modifier.swallowingTouches() else Modifier),
-            header = if (selection.isActive) {
-                { DrawerSelectionBar(count = selection.ids.size, onClose = selection::clear, actions = archivedSelectionActions(store, selection), overflow = emptyList()) }
-            } else {
-                null
-            },
-        )
 
         OpenCodeNoticePresence(
             failure,
@@ -554,32 +398,40 @@ fun HomeDrawer(
                     traversalIndex = 1f
                 },
         ) {
+            // From the buttons' top edge to the screen's bottom: rows run on behind their upper
+            // part (`controlsReach`), then fade into the drawer's colour.
             DrawerFooterBackdrop(
-                opaque = isIslands || hardBottomEdge,
-                reach = if (isIslands) 0.dp else controlsReach,
+                opaque = hardBottomEdge,
+                reach = controlsReach,
                 insetBottom = insetBottom,
                 modifier = Modifier.matchParentSize(),
             )
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = DrawerMetrics.rowEdge)
+                    .padding(bottom = insetBottom + footerBottom)
+                    // Their band takes its own touches, the disabled pill's included.
+                    .swallowingTouches(),
+            ) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = if (isIslands) 0.dp else DrawerMetrics.rowEdge)
-                    .padding(bottom = insetBottom + footerBottom)
-                    .swallowingTouches()
                     .onSizeChanged { controlsHeight = it.height / density.density }
-                    .then(if (isIslands) Modifier.padding(horizontal = OpenCodeSpacing.screenHorizontal, vertical = footerPadding) else Modifier),
-                horizontalArrangement = Arrangement.spacedBy(if (isIslands) OpenCodeSpacing.s4 else OpenCodeSpacing.s12),
+                    .then(if (isIslands) Modifier.padding(vertical = footerPadding) else Modifier),
+                horizontalArrangement = Arrangement.spacedBy(if (isIslands) OpenCodeSpacing.s4 else 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (!isIslands) {
-                    DrawerNewSessionButton(canCreate, viewState::startNewSessionFromDrawer)
-                    Spacer(Modifier.weight(1f))
-                }
-                DrawerFooterTools(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
                 if (isIslands) {
+                    DrawerFooterTrailing(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
                     Spacer(Modifier.weight(1f))
-                    DrawerNewSessionButton(canCreate, viewState::startNewSessionFromDrawer)
+                    DrawerNewSessionButton(enabled = canCreate, onClick = viewState::startNewSessionFromDrawer)
+                } else {
+                    DrawerNewSessionButton(enabled = canCreate, onClick = viewState::startNewSessionFromDrawer)
+                    Spacer(Modifier.weight(1f))
+                    DrawerFooterTrailing(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
                 }
+            }
             }
         }
     }
@@ -589,6 +441,24 @@ fun HomeDrawer(
         HomeRenamePrompt(store)
     }
     DeleteSelectionConfirmation(store, selection)
+    HomeSidebarOverlays(store)
+    if (showsListOptions) {
+        val sections by store.observe { it.sidebar.sections }
+        DrawerListOptionsSheet(
+            sort = preferences.sort,
+            sections = sections,
+            grouping = preferences.grouping(grouping),
+            showsTime = showsTime,
+            showsProject = showsProject,
+            showsCount = showsCount,
+            onGroupingChange = { store.send(HomeFeature.Action.SessionListGroupingChanged(it)) },
+            onShowsTimeChange = { store.send(HomeFeature.Action.SessionListShowsTimeChanged(it)) },
+            onShowsProjectChange = { store.send(HomeFeature.Action.SessionListShowsProjectChanged(it)) },
+            onShowsCountChange = { store.send(HomeFeature.Action.SessionListShowsCountChanged(it)) },
+            onSidebar = { store.send(HomeFeature.Action.Sidebar(it)) },
+            onDismiss = { showsListOptions = false },
+        )
+    }
 }
 
 /**
@@ -662,6 +532,12 @@ fun HomeRenamePrompt(store: StoreOf<HomeFeature.State, HomeFeature.Action>) {
         modifier = Modifier.testTag("drawer-rename-prompt"),
     )
 }
+
+/**
+ * New Session's pill. The symbol's ink sits as far from the pill's leading end as from its top at
+ * every text size, so its leading padding shrinks as the symbol grows; the trailing stays
+ * `footerPadding`. Disconnected, the label dims (not the capsule) and it takes no taps.
+ */
 @Composable
 private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
     val colors = OpenCodeTheme.colors
@@ -680,7 +556,9 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
         else -> colors.text
     }
     Surface(
-        shape = if (isIslands) OpenCodeShape.capsule else OpenCodeShape.panel,
+        // The desktop's floating control: the popover fill, hairline ring and a soft shadow, at the
+        // floating panels' radius so the tall footer buttons don't read as keys.
+        shape = if (isIslands) OpenCodeShape.capsule else RoundedCornerShape(OpenCodeRadius.panel),
         color = when {
             !isIslands -> OpenCodeSurfaces.color
             enabled -> scheme.primary
@@ -702,27 +580,27 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
             },
     ) {
         Row(
-            Modifier.heightIn(min = DrawerTunables.footerHeight).padding(
-                start = if (isIslands) OpenCodeSpacing.s16 else max(4f, (height - glyph) / 2 - bearing).dp,
-                end = if (isIslands) OpenCodeSpacing.s20 else DrawerTunables.footerPadding,
-            ),
+            Modifier
+                .heightIn(min = DrawerTunables.footerHeight)
+                .padding(
+                    start = if (isIslands) OpenCodeSpacing.s16 else max(4f, (height - glyph) / 2 - bearing).dp,
+                    end = if (isIslands) OpenCodeSpacing.s20 else DrawerTunables.footerPadding,
+                ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (isIslands) OpenCodeSpacing.s8 else OpenCodeSpacing.s6),
+            horizontalArrangement = Arrangement.spacedBy(if (isIslands) OpenCodeSpacing.s8 else 6.dp),
         ) {
             OpenCodeIcon(
                 SFSymbol.SquareAndPencil,
                 contentDescription = null,
-                size = if (isIslands) OpenCodeIconSize.medium else glyph.dp,
+                size = glyph.dp,
                 tint = tint,
-                modifier = if (isIslands) Modifier else Modifier.offset(y = -rise.dp),
+                modifier = Modifier.offset(y = -rise.dp),
             )
             Text(
-                if (isIslands) stringResource(R.string.drawer_new_session_short) else newSession,
-                style = if (isIslands) OpenCodeTextStyles.headline
-                    else OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium),
+                newSession,
+                style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium),
                 color = tint,
                 maxLines = 1,
-                overflow = if (isIslands) androidx.compose.ui.text.style.TextOverflow.Ellipsis else androidx.compose.ui.text.style.TextOverflow.Clip,
             )
         }
     }
@@ -735,8 +613,14 @@ private fun Modifier.swallowingTouches(): Modifier = pointerInput(Unit) {
     }
 }
 
+/**
+ * The footer's trailing controls: the call button and Settings in one tonal capsule, the New
+ * Session pill's colour and height, each a `footerHeight` square. Without the call button (during a
+ * call, or Voice not set up) the capsule is Settings' circle alone: Settings keeps its place, and
+ * the call's half folds into it.
+ */
 @Composable
-private fun DrawerFooterTools(
+private fun DrawerFooterTrailing(
     store: StoreOf<HomeFeature.State, HomeFeature.Action>,
     disconnected: Boolean,
     reducedMotion: Boolean,
@@ -753,52 +637,40 @@ private fun DrawerFooterTools(
             center.drawerCallButton = null
         }
     }
-    val isIslands = OpenCodeTheme.isIslands
     val square = DrawerTunables.footerHeight
-    val edge = if (isIslands) Alignment.Start else Alignment.End
-    Box {
+    Box(contentAlignment = Alignment.CenterEnd) {
         if (offersCall) {
-            // Keep the orb's landing spot beside Settings even while the call button is hidden.
+            // The call's half stands left of Settings, shown or not, so a call ending with the
+            // drawer open lands back there. The circle a floating call breaks out of and lands in,
+            // as the composer's call button's.
             Box(
-                Modifier.align(if (isIslands) Alignment.CenterStart else Alignment.CenterEnd)
-                    .offset(x = if (isIslands) square else -square).size(square),
+                Modifier.align(Alignment.CenterEnd).offset(x = -square).size(square),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(Modifier.size(ComposerTunables.buttonDiameter.dp).floatingCallDrawerButton())
             }
         }
         Surface(
-            shape = if (isIslands) OpenCodeShape.capsule else RoundedCornerShape(OpenCodeTheme.panelRadius),
+            shape = RoundedCornerShape(OpenCodeRadius.panel),
             color = OpenCodeSurfaces.color,
             border = OpenCodeSurfaces.border,
-            shadowElevation = if (isIslands) 0.dp else OpenCodeSurfaces.raisedShadow,
+            shadowElevation = OpenCodeSurfaces.raisedShadow,
             contentColor = OpenCodeTheme.colors.text,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val settings: @Composable () -> Unit = {
-                    OpenCodeIconButton(
-                        symbol = if (isIslands) SFSymbol.Gearshape else SFSymbol.GearshapeFill,
-                        contentDescription = stringResource(CoreR.string.common_settings),
-                        onClick = onOpenSettings,
-                        style = OpenCodeIconButtonStyle.Standard,
-                        size = square,
-                        modifier = Modifier.testTag("drawer-settings"),
-                    )
-                }
-                if (isIslands) settings()
                 AnimatedVisibility(
                     visible = offersCall && showsCall,
                     // The call button comes on layout and goes on collapse.
                     enter = if (reducedMotion) {
                         fadeIn(MotionRole.Layout.animation(reduceMotion = true))
                     } else {
-                        expandHorizontally(MotionRole.Layout.animation(visibilityThreshold = IntSize.VisibilityThreshold), expandFrom = edge) +
+                        expandHorizontally(MotionRole.Layout.animation(visibilityThreshold = IntSize.VisibilityThreshold), expandFrom = Alignment.End) +
                             fadeIn(MotionRole.Layout.animation())
                     },
                     exit = if (reducedMotion) {
                         fadeOut(MotionRole.Layout.animation(MotionPhase.Exit, reduceMotion = true))
                     } else {
-                        shrinkHorizontally(MotionRole.Layout.animation(MotionPhase.Exit, visibilityThreshold = IntSize.VisibilityThreshold), shrinkTowards = edge) +
+                        shrinkHorizontally(MotionRole.Layout.animation(MotionPhase.Exit, visibilityThreshold = IntSize.VisibilityThreshold), shrinkTowards = Alignment.End) +
                             fadeOut(MotionRole.Layout.animation(MotionPhase.Exit))
                     },
                 ) {
@@ -816,7 +688,14 @@ private fun DrawerFooterTools(
                         modifier = Modifier.testTag("drawer-call"),
                     )
                 }
-                if (!isIslands) settings()
+                OpenCodeIconButton(
+                    symbol = SFSymbol.GearshapeFill,
+                    contentDescription = stringResource(CoreR.string.common_settings),
+                    onClick = onOpenSettings,
+                    style = OpenCodeIconButtonStyle.Standard,
+                    size = square,
+                    modifier = Modifier.testTag("drawer-settings"),
+                )
             }
         }
     }
